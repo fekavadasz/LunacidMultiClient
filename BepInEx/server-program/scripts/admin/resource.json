@@ -1,0 +1,6 @@
+{
+  "name": "Admin",
+  "description": "The admin menu: F5 or /admin. Scripts, people, bans, settings and the server's console",
+  "server": "server.lua",
+  "client": "client.lua"
+}

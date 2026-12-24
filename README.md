@@ -1,2 +1,318 @@
 # LunacidMultiClient
-Multiplayer client for Lunacid on BepInEx, supporting Lua scripts server and client side and Lua modding
+
+A multiplayer client for [Lunacid](https://store.steampowered.com/app/1745510/Lunacid/), built on BepInEx. It turns the game into something like MTA:SA or FiveM: you start it, pick a server from a list and join, and the server decides what is played there. That can be the story together with friends, or a server with its own rules, maps, weapons and menus, all written in Lua.
+
+You can also host a server yourself, straight out of the game, and write your own mods in Lua without compiling anything.
+
+**Contents:** [What it does](#what-it-does) · [What you need](#what-you-need) · [Installing](#installing) · [Updating](#updating) · [Joining a server](#joining-a-server) · [Hosting a server](#hosting-a-server) · [Keys](#keys) · [Console](#the-f8-console) · [Settings](#settings) · [Lua mods](#writing-lua-mods) · [Server scripts](#writing-server-scripts) · [Safety and privacy](#safety-and-privacy) · [When something doesn't work](#when-something-doesnt-work) · [Uninstalling](#uninstalling) · [What's in the folders](#whats-in-the-folders) · [Credits](#credits-and-licences)
+
+## What it does
+
+**Playing together**
+- A server browser in place of the title menu: public servers, your local network, favourites and recent ones. You can also join by code or address.
+- You see the other players walk, fight, cast and get hurt. Enemies, levers and, if the server wants it, loot are shared.
+- PvP, if the server switches it on.
+- Text chat and voice chat: push to talk, on and off, or always open. You can mute anybody for yourself.
+- Whatever a server needs (scripts, maps, models, sounds) is downloaded while you join. You don't install anything for a single server.
+
+**Hosting**
+- Share one of your saves, start a temporary server for one evening, or keep a server in a folder of its own.
+- The server is a separate small program. It runs without the game, without Steam and without a graphics card, so it can move to another PC.
+- An admin menu in the game, bans, passwords, and characters that live on the server.
+
+**The game itself**
+- Two keys for everything, first and third person, crouching, a crosshair editor, field of view and weapon position.
+- Drawing with Direct3D 11, Vulkan, Direct3D 12 or OpenGL. Window modes, frame limit, optional ray traced reflections.
+- "Play the story" still opens the normal single player game with your normal saves.
+
+**Modding**
+- Lua mods in plain text files, reloaded while the game runs.
+- Server scripts in the same language, with a part for the server and a part for the players.
+
+## What you need
+
+- Lunacid on Steam, on Windows 10 or 11, 64 bit. **The game is not part of this download.**
+- Everybody who plays together needs a client that speaks the same version of the network protocol. The easy way is that everybody uses the newest one. A server that doesn't match says "other version" in the list.
+- If you already use BepInEx 5 with other mods: this comes with BepInEx 5.4 and its files replace yours in `BepInEx/core`. Your other plugins stay where they are. Whether they get along with this client is not tested.
+
+## Installing
+
+1. Close the game.
+2. On this page click the green **Code** button, then **Download ZIP**.
+3. Find your Lunacid folder: in Steam, right click Lunacid > **Manage** > **Browse local files**. It's the folder with `LUNACID.exe` in it.
+4. Open the ZIP. There is **one folder inside, `LunacidMultiClient-main`. Open that one too.**
+5. Select everything in it (`BepInEx`, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `steam_appid.txt`) and drag it into the Lunacid folder, next to `LUNACID.exe`. If Windows asks, let it replace the files.
+6. Start the game. The first start takes longer than usual.
+
+It should look like this:
+
+```
+Lunacid/
+├─ LUNACID.exe            the game
+├─ LUNACID_Data/          the game
+├─ BepInEx/               from the ZIP
+├─ winhttp.dll            from the ZIP
+├─ doorstop_config.ini    from the ZIP
+└─ steam_appid.txt        from the ZIP
+```
+
+You know it worked when the game shows the client's own menu with **Servers**, **Host a server** and **Settings**, and the window title says "Multiplayer Client" with the version.
+
+> If you see the normal title menu, the files are most likely one folder too deep. `winhttp.dll` has to lie directly beside `LUNACID.exe`.
+
+## Updating
+
+From version 2.39.0 on the client does this itself:
+
+1. In the main menu it compares its version with this repository, once at the start and then once an hour.
+2. If there is a newer one, a green bar appears with the button **Update and restart**. Nothing is downloaded before you click it.
+3. It downloads only the files that changed and checks each one against its SHA-256 in [`BepInEx/client-files.json`](BepInEx/client-files.json).
+4. The game closes, the files are swapped, and the game starts again. This takes a few seconds.
+
+If a file can't be replaced, the old files are put back and the menu tells you. The replaced files stay in `BepInEx/update/old` until the next update.
+
+**What stays yours:** your settings in `BepInEx/config`, your saves, your servers, and other mods are never touched. A client file you changed yourself also stays, as long as the new version didn't change the same file.
+
+**By hand:** the same steps as [Installing](#installing), over the old files. That also repairs a client that is missing something, and it is how you get from an older version to the first one with the updater.
+
+## Joining a server
+
+1. In the main menu open **Settings > Account** and choose a name.
+2. Open **Servers** and pick one from **Public**, **Local network**, **Favorites** or **Recent**. If a friend gave you a code (`XXXX-XXXX-XXXX`) or an address, type it into the field at the bottom and click **Connect**.
+3. On the right, choose which of your saves to bring along. You bring that character's things. Some servers keep a character of their own for you instead.
+4. Click **Join**. The server's files are downloaded, then the level loads.
+
+Your save is not changed by playing on a server unless you switch on **Save into this slot**.
+
+To leave: **F10 > Disconnect**, or type `dc` in the F8 console.
+
+## Hosting a server
+
+Open **Host a server** in the main menu. There are three ways:
+
+| | What it is |
+|---|---|
+| **Share a save** | Friends come into the world of one of your saves, at the place where you saved it, each with a character of their own. A copy of the save is kept first. |
+| **Temporary server** | For one evening. What people did there is gone afterwards, the settings on the page stay. |
+| **Saved servers** | A folder beside `LUNACID.exe` with its own settings, scripts and players. **Save a basic server** makes a new one. |
+
+Set the name, password and number of players, click **Start and join**, and send your friends the code from **How people join**.
+
+### Letting friends in from outside
+
+- **Internet:** your router has to forward **UDP port 27777** to your PC, and Windows Firewall has to let the server through.
+- **Same network:** your server shows up under **Local network** by itself.
+- **VPN** (Radmin, Hamachi, ZeroTier, Tailscale): choose the tab **VPN** for the right code. No port forwarding needed.
+
+A code is your IP address and port written differently, and it can be turned back into them. Give it only to people who may know your address.
+
+### Running it on another PC
+
+Copy the folder of a saved server there and start `start-server.cmd`. To make yourself an admin, type `serial` in your F8 console, right click the line to copy it, and type this in the server's window:
+
+```
+admin add YOUR-SERIAL
+```
+
+After that, **F5** in the game opens the admin menu. `help` in the server's window lists every command.
+
+After a client update, copy the new `LunacidServer.exe` from `BepInEx/server-program` into the folders of servers you start with `start-server.cmd`. Servers started from the game always use the new one.
+
+### `server.json`
+
+Every server has one. Most of it can be set in the menu.
+
+| Key | Meaning |
+|---|---|
+| `name`, `description`, `password`, `port`, `players` | what they say |
+| `spawn` | where everybody starts, for example `{ "level": "HUB_01" }` |
+| `characters` | `"own"`: people bring a save. `"server"`: characters live on the server |
+| `pvp`, `loot` | hurting each other, shared pickups |
+| `roam`, `warp` | may people leave the level, may they jump to each other |
+| `voice`, `voice_range` | `"all"`, `"near"` (with a distance in metres) or `"off"` |
+| `scripts` | the script folders that start with the server |
+
+## Keys
+
+These are the keys at the start. You can change most of them under **Settings > Keys**, and give everything a second key.
+
+| Key | |
+|---|---|
+| **F10** | the main menu, anywhere |
+| **F8** | the console, anywhere |
+| **Esc** | opens the menu too, or goes back |
+| **T** | chat |
+| **B** | voice chat |
+| **X** | first person, over the left or right shoulder. Hold it to look around yourself |
+| **1**, **2** | weapon slots, and **3** on servers that have a third one |
+| **Q**, **F** | next quick item, use it |
+| **C**, **V** | left and right ring |
+| **Ctrl**, **Shift** | crouch, sprint on and off |
+| **R**, **Z** | reload, inspect the weapon |
+| **Tab**, **I** | inventory. On servers with a scoreboard Tab shows that instead |
+| **F1** | Lua mods: list, reload, console |
+| **F5**, **F7** | admin menu and PvP menu, on servers that have them |
+
+Servers can add keys of their own. They are listed under **Settings > Server settings** while you are there.
+
+## The F8 console
+
+| Command | |
+|---|---|
+| `help` | lists the commands |
+| `connect ADDRESS [password]` | join by address or code |
+| `disconnect` or `dc` | leave the server |
+| `reconnect` | the last server again |
+| `name NEW NAME` | change your name |
+| `players` | who is here |
+| `say TEXT` | write into the chat |
+| `serial` | your serial. Only you see it, and only here |
+| `clear`, `quit` | empty the console, close the game |
+
+Anything else goes to the server as a command: `heal` is the same as `/heal` in the chat.
+
+## Settings
+
+**F10 > Settings** has these pages: Account, General, Gameplay, Video, Audio, Crosshair, Keys, Camera, and Server settings while you are on a server.
+
+- **Drawing API** (Video > Rendering): Direct3D 11 is what the game was made for. Vulkan, Direct3D 12 and OpenGL can be faster or slower depending on your PC, so try them. A change counts from the next start, and if the game doesn't come up with it, the start after that goes back to Direct3D 11. Vulkan downloads [DXVK](https://github.com/doitsujin/dxvk) once.
+- **Window mode and resolution** change when you click **Apply**, and go back by themselves after 15 seconds if you don't confirm.
+- **Sliders:** hold Shift while dragging for finer steps. The round arrow puts the normal value back.
+
+Settings are kept in `BepInEx/config`, in the files called `lunacid.*`. Deleting one puts that part back to how it was at the start. Leave `lunacid.identity` alone: it is what servers recognise you by.
+
+## Writing Lua mods
+
+A mod is a folder in `BepInEx/plugins` with two text files.
+
+`BepInEx/plugins/MyMod/mod.json`
+```json
+{
+  "id": "me.mymod",
+  "name": "My Mod",
+  "version": "1.0.0",
+  "author": "Me",
+  "description": "What it does",
+  "main": "main.lua"
+}
+```
+
+`BepInEx/plugins/MyMod/main.lua`
+```lua
+print("Hello from " .. mod.name)
+
+events.on("playerJump", function(player)
+  player.jumpHeight = 6          -- moon boots
+end)
+```
+
+Start the game and press **F1**. Your mod is in the list. Change the file, press **Reload all mods**, and the change is there without a restart.
+
+Mods can hook any function of the game, add items and weapons, load models, maps and sounds, and draw menus. This comes with the client:
+
+| In `BepInEx/plugins/LunacidLua/docs` | |
+|---|---|
+| `Guide.html` | the whole guide: mods, menus, maps, server scripts |
+| `Game classes.html` | every class of the game, with a search box |
+| `autocomplete/` | completion for Visual Studio Code |
+| `examples/` | four small mods to start from |
+
+## Writing server scripts
+
+A server script is a folder in the server's `scripts` folder, like a resource in MTA or FiveM:
+
+```
+scripts/my-thing/
+├─ resource.json     name, and which files belong to it
+├─ server.lua        runs only on the server, players never get it
+├─ client.lua        sent to every player and runs on their PC
+└─ files/            pictures, sounds and models that are sent along
+```
+
+`resource.json`
+```json
+{
+  "name": "My thing",
+  "description": "Shown in the list",
+  "server": "server.lua"
+}
+```
+
+`server.lua`
+```lua
+server.on("join", function(player)
+  server.say(player.name .. " is here")
+end)
+
+server.command("gold", function(player, words)
+  player:give("gold", tonumber(words[1]) or 10)
+end, { help = "how much", admin = true })
+```
+
+Switch it on in **Host a server**, in **F5 > Scripts**, or with `start my-thing` in the server's window. `BepInEx/server-program/scripts` has two finished ones to look at: `welcome` and `admin`. Everything a script can do is in `Guide.html`.
+
+## Safety and privacy
+
+- **Scripts from servers are fenced in.** They can't read or write your files or reach the game's own objects, only what the client offers them. Files are checked against their hash before they are used.
+- **Lua mods you install yourself are not.** A mod in `BepInEx/plugins` can do anything a program can. Only install mods from people you trust.
+- **Your serial** is how servers recognise you, for bans and saved characters. It is made from your mainboard and system disk, and only hashes leave your PC. It is shown in one place, your own F8 console.
+- **The client doesn't stop cheaters.** It runs on the player's PC, so somebody who changes it can cheat. Use a password if you want to play among friends.
+- **What it connects to:** the servers you join and those in the lists you look at, and GitHub for updates, the public server list and, if you choose Vulkan, DXVK.
+
+## When something doesn't work
+
+The first place to look is `BepInEx/LogOutput.log`. It is written anew at every start.
+
+| Problem | What to try |
+|---|---|
+| The normal title menu shows up | `winhttp.dll` and `BepInEx` have to lie directly beside `LUNACID.exe`. Some virus scanners remove `winhttp.dll`: check their quarantine. |
+| "The server program isn't here" | `BepInEx/server-program` is missing. Install again over the old files. |
+| A server says "other version" | One of you has an older client. Update both. |
+| Friends can't join from outside | UDP 27777 isn't forwarded, or the firewall blocks it. A VPN works without either. |
+| A server is "offline", but it is running | The same as above, or its address changed. |
+| The game crashes or stays black after changing the drawing API | Start it again, it goes back to Direct3D 11. Or delete `BepInEx/config/lunacid.vulkan.txt`. |
+| The update says GitHub still hands out an older file | GitHub needs a few minutes after a new version. Try again in five. |
+| The update couldn't replace a file | Close everything that uses the game folder and try again, or install by hand. |
+| Something is strange after a server's update | Delete `BepInEx/server-resources` with the game closed. It is downloaded again. |
+
+If you report a problem under [Issues](https://github.com/fekavadasz/LunacidMultiClient/issues), say which version you have (it's in the window title) and what you did. Look through `LogOutput.log` before you attach it, it can contain addresses of servers and folder names of your PC.
+
+## Uninstalling
+
+- **Only for now:** open `doorstop_config.ini` and change `enabled = true` to `enabled = false`. The game starts as it came from Steam.
+- **For good:** delete `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `steam_appid.txt` and the folder `BepInEx`. This also removes your settings, other BepInEx mods, and the copies of shared saves in `BepInEx/hosting`. The game's own saves are not in there. The client also added one line to `LUNACID_Data/boot.config` and kept the original beside it as `boot.config.original`. Steam's **Verify integrity of game files** puts everything of the game back.
+
+## What's in the folders
+
+| Path | |
+|---|---|
+| `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` | Unity Doorstop, starts BepInEx with the game |
+| `steam_appid.txt` | tells Steam which game this is when it starts from its folder |
+| `BepInEx/core` | BepInEx, the mod loader |
+| `BepInEx/patchers` | chooses the drawing API before the engine starts |
+| `BepInEx/plugins/LunacidLua` | the core: Lua, menus, network, models, sound, voice |
+| `BepInEx/plugins/LunacidClient` | the main menu, server browser, hosting, console, keys, crosshair, updates |
+| `BepInEx/plugins/LunacidTogether` | playing together, all in Lua |
+| `BepInEx/server-program` | the server and a basic server's scripts |
+| `BepInEx/opengl` | the files for drawing with OpenGL |
+| `BepInEx/client-files.json` | the version and the checksum of every file, for the updater |
+
+Made while you play, and not in this repository: `BepInEx/config` (your settings), `BepInEx/server-resources` (what servers sent), `BepInEx/hosting` (servers started from the game), `BepInEx/update` (the last update).
+
+## Credits and licences
+
+Lunacid is made by KIRA LLC. This is an unofficial fan project and has nothing to do with them. Nothing of the game's own files is in here.
+
+It is built on the work of others:
+
+| | |
+|---|---|
+| [BepInEx](https://github.com/BepInEx/BepInEx) 5 and [Unity Doorstop](https://github.com/NeighTools/UnityDoorstop) | LGPL 2.1 |
+| [HarmonyX](https://github.com/BepInEx/HarmonyX), [MonoMod](https://github.com/MonoMod/MonoMod), [Mono.Cecil](https://github.com/jbevain/cecil) | MIT |
+| [MoonSharp](https://www.moonsharp.org), the Lua inside | BSD 3-Clause |
+| [LiteNetLib](https://github.com/RevenantX/LiteNetLib), the network | MIT |
+| [Concentus](https://github.com/lostromb/concentus), Opus for the voice chat | BSD 3-Clause, see `docs/Concentus-LICENSE.txt` |
+| [WineD3D](https://www.winehq.org), Direct3D through OpenGL, slightly changed | LGPL 2.1, see `BepInEx/opengl` |
+| Pirata One, Alegreya, Alegreya SC | SIL Open Font License 1.1 |
+
+The licence texts are in `BepInEx/plugins/LunacidLua/docs`, `BepInEx/plugins/LunacidLua/lua/fonts/LICENSES.txt` and `BepInEx/opengl`.

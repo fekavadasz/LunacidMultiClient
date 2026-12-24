@@ -1,0 +1,1 @@
+{ "id": "example.sword", "name": "Example: Sword and potion", "description": "A new material, a sword made from it, a drink, and a shop that sells it", "main": "main.lua" }

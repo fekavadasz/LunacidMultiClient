@@ -1,0 +1,1 @@
+{ "id": "example.hello", "name": "Example: Hello", "description": "Double jump and a small sign on screen", "main": "main.lua" }

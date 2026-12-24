@@ -1,0 +1,1 @@
+{ "id": "example.map", "name": "Example: Custom map", "description": "A small keep to walk around in. F4 goes there and back", "main": "main.lua" }

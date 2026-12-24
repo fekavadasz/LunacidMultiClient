@@ -1,0 +1,1 @@
+{ "id": "example.meaner", "name": "Example: Meaner enemies", "description": "Bigger, faster, and they fight back harder. F5", "main": "main.lua" }

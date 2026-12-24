@@ -1,0 +1,1403 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lunacid Lua guide</title><style>*{box-sizing:border-box}body{margin:0;background:#0e0d18;color:#e6e4f0;font:16px/1.6 "Segoe UI",system-ui,sans-serif}a{color:#a99bff}main{max-width:900px;margin:0 auto;padding:40px 28px 120px}
+h1,h2,h3{font-family:"Palatino Linotype",Georgia,serif;line-height:1.25;color:#fff}h1{font-size:2.4rem}h2{margin-top:3rem;padding-top:1.2rem;border-top:1px solid #ffffff1c}code{background:#ffffff12;border-radius:5px;padding:.1em .35em;font:.88em Consolas,monospace}
+pre{background:#080712;border:1px solid #ffffff1a;border-radius:12px;padding:16px 18px;overflow:auto}pre code{background:none;padding:0;font-size:14px}table{border-collapse:collapse;width:100%;margin:1rem 0;display:block;overflow-x:auto}td,th{border-bottom:1px solid #ffffff16;padding:8px 12px 8px 0;text-align:left;vertical-align:top}th{color:#a9a5bd;font-weight:600}
+nav{position:fixed;top:0;bottom:0;left:0;width:240px;overflow:auto;padding:28px 18px;background:#141226;border-right:1px solid #ffffff14}nav a{display:block;padding:5px 10px;border-radius:7px;text-decoration:none;color:#cfcbe2;font-size:14.5px}nav a:hover{background:#ffffff10}@media(min-width:1100px){.side main{margin-left:280px}}@media(max-width:1099px){nav{display:none}}</style><body class="side"><nav><a href="#your-first-mod">Your first mod</a><a href="#how-your-files-are-read-and-run">How your files are read and run</a><a href="#talking-to-the-game">Talking to the game</a><a href="#hooks-change-what-any-function-does">Hooks: change what any function does</a><a href="#events-the-common-hooks-ready-to-use">Events: the common hooks, ready to use</a><a href="#the-running-game-game">The running game: <code>game</code></a><a href="#new-things-content">New things: <code>content</code></a><a href="#pictures-sounds-models-assets">Pictures, sounds, models: <code>assets</code></a><a href="#custom-maps-maps">Custom maps: <code>maps</code></a><a href="#your-own-scripts-on-objects">Your own scripts on objects</a><a href="#menus-and-things-on-screen-ui">Menus and things on screen: <code>ui</code></a><a href="#settings">Settings</a><a href="#multiplayer">Multiplayer</a><a href="#your-own-server">Your own server</a><a href="#server-scripts">Server scripts</a><a href="#your-own-maps-gear-and-characters-on-a-server">Your own maps, gear and characters on a server</a><a href="#your-own-maps-step-by-step">Your own maps, step by step</a><a href="#small-helpers">Small helpers</a><a href="#what-isnt-possible">What isn't possible</a><a href="#autocomplete-in-visual-studio-code">Autocomplete in Visual Studio Code</a><a href="#performance-light-and-the-weapons-lens">Performance, light and the weapon's lens</a><a href="#keys-of-a-server">Keys of a server</a><a href="#people-of-the-game-who-say-something-else">People of the game who say something else</a><a href="#voice-chat">Voice chat</a><a href="#sounds-and-music-from-the-server">Sounds and music from the server</a><a href="#money-locks-the-shop-progress-shop-scoreboard-hub">Money, locks, the shop: <code>progress</code>, <code>shop</code>, <code>scoreboard</code>, <code>hub</code></a><a href="#weapons-that-shine-and-glow">Weapons that shine and glow</a><a href="#when-it-stutters">When it stutters</a><a href="#vulkan">Vulkan</a><a href="Game classes.html">Game classes</a></nav><main><h1 id="lunacid-lua">Lunacid Lua</h1>
+<p>Mods for Lunacid as plain text. A mod is a folder with two files, and changes show up in the running game without a restart.</p>
+<h2 id="your-first-mod">Your first mod</h2>
+<p>Make a folder in <code>BepInEx/plugins</code>, for example <code>MyMod</code>, with these two files.</p>
+<p><strong>mod.json</strong></p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;me.mymod&quot;,
+  &quot;name&quot;: &quot;My Mod&quot;,
+  &quot;version&quot;: &quot;1.0.0&quot;,
+  &quot;author&quot;: &quot;Me&quot;,
+  &quot;description&quot;: &quot;What it does&quot;,
+  &quot;main&quot;: &quot;main.lua&quot;
+}
+</code></pre>
+<p><strong>main.lua</strong></p>
+<pre><code class="language-lua">print(&quot;Hello from &quot; .. mod.name)
+
+events.on(&quot;playerJump&quot;, function(player)
+  player.jumpHeight = 6          <span style="color:#8a86a3">-- moon boots</span>
+end)
+</code></pre>
+<p>Start the game, press <strong>F1</strong>. Your mod is in the list. Change something in <code>main.lua</code>, press <strong>Reload all mods</strong>, done. The <strong>Console</strong> tab shows what your mod prints and every error with its line, and you can try single lines there:</p>
+<pre><code class="language-lua">game.give(&quot;weapon&quot;, &quot;RAPIER&quot;)
+game.player().transform.position
+</code></pre>
+<h3 id="modjson">mod.json</h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Unique, never changes. Settings are saved under it.</td>
+</tr>
+<tr>
+<td><code>name</code>, <code>version</code>, <code>author</code>, <code>description</code></td>
+<td>Shown in F1</td>
+</tr>
+<tr>
+<td><code>main</code></td>
+<td>The file to run, <code>main.lua</code> if left out</td>
+</tr>
+<tr>
+<td><code>depends</code></td>
+<td><code>["other.id"]</code>: won't start without these</td>
+</tr>
+<tr>
+<td><code>after</code></td>
+<td><code>["other.id"]</code>: start after these if they're there</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td><code>false</code> switches it off</td>
+</tr>
+</tbody>
+</table>
+<p>A mod can have more files: <code>require "stuff.enemies"</code> runs <code>stuff/enemies.lua</code> once and returns what it returned. What <code>main.lua</code> returns is what other mods get from <code>mods.get("your.id")</code>. Each mod has its own global variables, so two mods never get in each other's way.</p>
+<p>A BepInEx plugin written in C# can run a Lua file too: <code>LunacidLua.Core.RunFile(this, "script.lua")</code>, next to its DLL.</p>
+<h2 id="how-your-files-are-read-and-run">How your files are read and run</h2>
+<ol>
+<li>BepInEx starts <code>LunacidLua.dll</code>. That creates one Lua machine (MoonSharp, a Lua written in C#) inside the game and
+   gives it the core's functions. A name nobody defined, like <code>Player_Control_scr</code> or <code>Rigidbody</code>, is looked up among the
+   game's classes.</li>
+<li>It looks for every <code>mod.json</code> below <code>BepInEx/plugins</code> and sorts them, so a mod starts after what it <code>depends</code> on.</li>
+<li>Each mod gets its own table of globals. It sees everything in the core, but its own globals can't get in another mod's way.</li>
+<li><code>main.lua</code> is read as text, compiled in memory and run once, top to bottom. Nothing is written to disk. That one run
+   <em>registers</em> things: hooks, events, timers, menus, items.</li>
+<li>From then on the core calls your functions: 60 times a second for <code>update</code>, or whenever the game is about to run a
+   method you hooked. When you touch an object of the game, a bridge turns it into the real C# object and back.</li>
+<li>An error stops only that one call. It's written to F1 with file and line, the game carries on.</li>
+<li>Everything a mod registered is remembered. <strong>Reload all mods</strong> in F1 undoes it all and reads the files again.</li>
+</ol>
+<h2 id="talking-to-the-game">Talking to the game</h2>
+<p>Every class of the game and of Unity is there under its own name. Private things too. <strong>Game classes.html</strong> next to this guide lists them all, with a search box.</p>
+<pre><code class="language-lua">local p = game.player()              <span style="color:#8a86a3">-- a Player_Control_scr</span>
+p.speed = 8                          <span style="color:#8a86a3">-- read and change any field</span>
+p:Hurt(Vector2(10, 0))               <span style="color:#8a86a3">-- call functions with a colon</span>
+Time.timeScale = 0.5                 <span style="color:#8a86a3">-- static things with a dot</span>
+local go = GameObject(&quot;thing&quot;)       <span style="color:#8a86a3">-- call a class to make one</span>
+go:AddComponent(Light).color = &quot;#ff8800&quot;
+</code></pre>
+<ul>
+<li><strong>Colon or dot:</strong> <code>object:Function()</code> for objects, <code>Class.Function()</code> for classes.</li>
+<li><strong>Numbers in lists of the game start at 0</strong>, Lua's own tables at 1. <code>each(list)</code> walks through the game's lists, <code>totable(list)</code> copies one into a Lua table.</li>
+<li><strong>Tables turn into what's needed:</strong> <code>{1, 2, 3}</code> for a Vector3, <code>"#ff0000"</code> for a color, <code>"Point"</code> for an enum value, <code>{ item = "Bomb", cost = 5 }</code> for a struct, a function for a callback.</li>
+<li><strong><code>out</code> values come back as extra results:</strong> <code>local hit, info = Physics.Raycast(from, dir, 100)</code></li>
+<li><strong>Structs are copies.</strong> To change one inside a list, take it out, change it, put it back: <code>local l = t.LOOTS[0]  l.CHANCE = 50  t.LOOTS[0] = l</code></li>
+<li><strong>Things that got destroyed are nil.</strong> For something you kept in a variable use <code>alive(x)</code>.</li>
+<li><code>import("Full.Name")</code> gets a class whose short name is taken twice, for example <code>import("System.Random")</code>.</li>
+<li><code>generic(object, "Get", "Single")</code> calls a generic function, <code>list("GameObject")</code> and <code>array("String", 5)</code> make the game's own lists.</li>
+<li><code>is(x, AI_simple)</code>, <code>typeof(x)</code> and <code>members(x)</code> tell you what something is and has.</li>
+</ul>
+<p>Lua's text patterns have a limit of about 200 characters per match here. For longer text use <code>split</code>, <code>lines</code> and <code>string.find(s, x, 1, true)</code>.</p>
+<h2 id="hooks-change-what-any-function-does">Hooks: change what any function does</h2>
+<pre><code class="language-lua">hook.before(&quot;AI_simple&quot;, &quot;Hurt&quot;, function(enemy, call)
+  call.damage = call.damage * 2                  <span style="color:#8a86a3">-- change an argument, by name or number: call[1]</span>
+end)
+
+hook.after(&quot;StaticFuncs&quot;, &quot;calcStat&quot;, function(_, call)
+  call.result = call.result * 1.5                <span style="color:#8a86a3">-- change what comes back</span>
+end)
+
+hook.before(&quot;Player_Control_scr&quot;, &quot;Die&quot;, function(player)
+  return false                                   <span style="color:#8a86a3">-- the original doesn't run</span>
+end)
+
+hook.replace(&quot;GOTO_LEVEL&quot;, &quot;OnEnable&quot;, function(self, call)
+  print(&quot;nope&quot;)                                  <span style="color:#8a86a3">-- instead of the original</span>
+end)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th><code>call.</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[1]</code>, <code>[2]</code>, <code>name</code></td>
+<td>The arguments. Can be changed in <code>before</code>.</td>
+</tr>
+<tr>
+<td><code>result</code></td>
+<td>What the function returns. In <code>before</code>, set it and return <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>ran</code></td>
+<td>In <code>after</code>: did the original run?</td>
+</tr>
+<tr>
+<td><code>skip</code></td>
+<td>Did another mod already stop it?</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td>A table to carry something from <code>before</code> to <code>after</code></td>
+</tr>
+<tr>
+<td><code>original(...)</code></td>
+<td>Call the original yourself</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>hook.finally</code> runs even if the function crashed.</li>
+<li>Two functions with the same name? Say which: <code>hook.before("Physics", "Raycast", {"Vector3", "Vector3", "Single"}, f)</code></li>
+<li>The last argument is the order, lower runs first: <code>hook.before(class, name, f, -100)</code></li>
+<li>Every hook returns a handle: <code>h.remove()</code>. Reloading removes them by itself.</li>
+<li>Properties are functions called <code>get_name</code> and <code>set_name</code>.</li>
+<li>What can't be hooked: functions inside Unity's engine itself, functions without code of their own, and generic ones.</li>
+</ul>
+<h2 id="events-the-common-hooks-ready-to-use">Events: the common hooks, ready to use</h2>
+<p><code>events.on(name, function, order)</code> and <code>events.once(...)</code>. Where it says <em>stoppable</em>, return <code>false</code> to stop it.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>You get</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>playerReady</code></td>
+<td>player, control</td>
+<td>A save finished loading or you entered a level</td>
+</tr>
+<tr>
+<td><code>playerHurt</code></td>
+<td>player, amount, element</td>
+<td>Return a number to change the damage. Stoppable</td>
+</tr>
+<tr>
+<td><code>playerDied</code>, <code>playerJump</code></td>
+<td>player</td>
+<td>Stoppable</td>
+</tr>
+<tr>
+<td><code>weaponFire</code></td>
+<td>weapon, state</td>
+<td>0 = pressed, 1 = let go. Stoppable</td>
+</tr>
+<tr>
+<td><code>weaponAttack</code>, <code>spellCast</code></td>
+<td>weapon / ring</td>
+<td>Stoppable</td>
+</tr>
+<tr>
+<td><code>enemyStarted</code></td>
+<td>enemy</td>
+<td>One appeared</td>
+</tr>
+<tr>
+<td><code>enemyHurt</code></td>
+<td>enemy, amount</td>
+<td>Return a number to change it. Stoppable</td>
+</tr>
+<tr>
+<td><code>enemyDied</code>, <code>enemyAlerted</code></td>
+<td>enemy</td>
+<td>Stoppable</td>
+</tr>
+<tr>
+<td><code>objectHurt</code>, <code>objectBroken</code></td>
+<td>object</td>
+<td>Barrels, doors, limbs. Stoppable</td>
+</tr>
+<tr>
+<td><code>itemUsed</code></td>
+<td>item</td>
+<td>A quick item. Stoppable</td>
+</tr>
+<tr>
+<td><code>pickup</code></td>
+<td>pickup, type, name</td>
+<td>Stoppable</td>
+</tr>
+<tr>
+<td><code>lootRolled</code></td>
+<td>loot table</td>
+<td>Before it drops something. Stoppable</td>
+</tr>
+<tr>
+<td><code>levelLeaving</code></td>
+<td>GOTO_LEVEL, name</td>
+<td>Stoppable</td>
+</tr>
+<tr>
+<td><code>shopOpened</code>, <code>alchemyOpened</code>, <code>dialogStarted</code>, <code>menuOpened</code></td>
+<td>the object</td>
+<td></td>
+</tr>
+<tr>
+<td><code>saving</code>, <code>loaded</code></td>
+<td>control, slot / data, slot</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sceneLoaded</code></td>
+<td>scene, name, additive</td>
+<td>Before the level's things start</td>
+</tr>
+<tr>
+<td><code>mapLoaded</code></td>
+<td>map</td>
+<td>A custom map is built</td>
+</tr>
+<tr>
+<td><code>update</code>, <code>lateUpdate</code>, <code>fixedUpdate</code></td>
+<td>seconds since the last one</td>
+<td>Every frame / physics step</td>
+</tr>
+<tr>
+<td><code>modsLoaded</code>, <code>focus</code>, <code>gui</code>, <code>quit</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Your own: <code>events.fire("me.something", 1, 2)</code>. Other mods listen with <code>events.on("me.something", ...)</code>.</p>
+<h3 id="time">Time</h3>
+<pre><code class="language-lua">after(2, function() print(&quot;two seconds later&quot;) end)
+local t = every(0.5, function() end)     t.remove()
+start(function()
+  wait(1)                                       <span style="color:#8a86a3">-- seconds</span>
+  wait()                                        <span style="color:#8a86a3">-- one frame</span>
+  wait(function() return game.playing() end)    <span style="color:#8a86a3">-- until it's true</span>
+end)
+</code></pre>
+<p><code>after</code> and <code>every</code> take <code>true</code> as third argument to go on while the game is paused.</p>
+<h2 id="the-running-game-game">The running game: <code>game</code></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>game.player()</code>, <code>game.control()</code>, <code>game.data()</code></td>
+<td>Player, the game's CONTROL, and everything that gets saved. Nil in menus</td>
+</tr>
+<tr>
+<td><code>game.playing()</code>, <code>game.scene()</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.give("weapon", "RAPIER")</code></td>
+<td>Also <code>"ring"</code>, <code>"item"</code>, <code>"material"</code>, <code>"gold"</code>, with an amount as third argument</td>
+</tr>
+<tr>
+<td><code>game.has(kind, name)</code>, <code>game.bag(kind)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.teleport(vec(0, 1, 0), 90)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.go("HUB_01", vec(0, 1, 0), 90)</code></td>
+<td>To another level</td>
+</tr>
+<tr>
+<td><code>game.heal(0.5)</code>, <code>game.hurt(10)</code>, <code>game.message("Hi")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.all("AI_simple")</code></td>
+<td>Everything of a class in the level</td>
+</tr>
+<tr>
+<td><code>game.look(20)</code></td>
+<td>What the player looks at: <code>.collider</code>, <code>.point</code>, <code>.normal</code></td>
+</tr>
+<tr>
+<td><code>game.effect("IMPACTS/IMPACT_METAL", position)</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="new-things-content">New things: <code>content</code></h2>
+<pre><code class="language-lua">content.material(&quot;Star Iron&quot;, { description = &quot;Still warm from the fall.&quot; })
+
+content.weapon(&quot;STAR RAPIER&quot;, {
+  base = &quot;RAPIER&quot;,                       <span style="color:#8a86a3">-- what to copy</span>
+  name = &quot;Star Rapier&quot;, description = &quot;Light as a thought.&quot;,
+  damage = 14, reach = 3.5, cooldown = 0.35, charge_speed = 2, guard = 0.4, element = &quot;Light&quot;,
+  tint = &quot;#9FC8FF&quot;, scale = 1.1,         <span style="color:#8a86a3">-- or texture = &quot;blade.png&quot;, model = &quot;blade.glb&quot;</span>
+  recipe = { &quot;Star Iron&quot;, &quot;Star Iron&quot;, &quot;Star Iron&quot; },
+  setup = function(prefab, weapon) weapon.WEP_BACKSTEP = 0 end,
+})
+
+content.ring(&quot;STAR FLARE&quot;, { base = &quot;FLAME FLARE&quot;, damage = 12, cost = 8, hold_time = 0.5, element = &quot;Ice&quot;, color = &quot;#9FC8FF&quot;, icon = &quot;flare.png&quot; })
+
+content.item(&quot;Feather Tea&quot;, {
+  base = &quot;Bomb&quot;, icon = &quot;tea.png&quot;,
+  use = function(item) game.heal(0.5) return true end,      <span style="color:#8a86a3">-- true = one is used up</span>
+})
+</code></pre>
+<p>Names can't contain digits, <code>|</code>, <code>/</code> or <code>_</code>, because the game keeps levels and counts there. Besides the readable names any field of <code>Weapon_scr</code>, <code>Magic_scr</code> or <code>Useable_Item</code> works.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content.give("weapon", "STAR RAPIER")</code></td>
+<td>Into the bag, quick items onto a free slot</td>
+</tr>
+<tr>
+<td><code>content.edit("weapon", "RAPIER", { damage = 99 })</code></td>
+<td>Change one of the game's own</td>
+</tr>
+<tr>
+<td><code>content.recipe{ needs = {a, b, c}, gives = {"item", "Bomb", 5} }</code></td>
+<td><code>gives</code> can be a function</td>
+</tr>
+<tr>
+<td><code>content.loot{ from = "MUMMY", kind = "item", name = "Bomb", chance = 20 }</code></td>
+<td><code>from</code>: part of the enemy's or chest's name, or left out for all</td>
+</tr>
+<tr>
+<td><code>content.shop{ scene = "HUB_01", kind = "weapon", name = "STAR RAPIER", cost = 300 }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>content.drop("ring", "STAR FLARE", position)</code></td>
+<td>Lying in the level. <code>content.pickup(kind, name)</code> is the prefab</td>
+</tr>
+<tr>
+<td><code>content.class{ name = "Hermit", description = "", level = 5, strength = 8, defense = 8, speed = 12, dexterity = 12, intelligence = 14, resistance = 10 }</code></td>
+<td>A class on the character screen</td>
+</tr>
+<tr>
+<td><code>content.enemy("MUMMY", { health = 300, speed = 4, scale = 1.5, tint = "#f55", setup = f })</code></td>
+<td>Every enemy with that name</td>
+</tr>
+<tr>
+<td><code>content.dialog("DEMI", { [3] = "Hello there.", NAME = "Demi" })</code></td>
+<td>What people say</td>
+</tr>
+<tr>
+<td><code>content.text("Weapons/RAPIER", "Pointy Thing")</code></td>
+<td>Any text of the game</td>
+</tr>
+<tr>
+<td><code>content.names("weapon")</code>, <code>content.names("material")</code></td>
+<td>All that exist</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Saves are safe.</strong> The game crashes on things it doesn't know, so modded things never go into its save file. They're kept in <code>BepInEx/config/lua-saves</code> and put back on loading. Take a mod out and the save still works, put it back and its things return.</p>
+<pre><code class="language-lua">local data = saved{ visits = 0 }         <span style="color:#8a86a3">-- belongs to the save file</span>
+data.visits = data.visits + 1
+</code></pre>
+<h2 id="pictures-sounds-models-assets">Pictures, sounds, models: <code>assets</code></h2>
+<p>File names count from your mod's folder. They're loaded once and kept.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assets.texture("a.png", true)</code></td>
+<td>PNG or JPG. <code>true</code> keeps pixels sharp</td>
+</tr>
+<tr>
+<td><code>assets.sprite("a.png")</code></td>
+<td>For icons</td>
+</tr>
+<tr>
+<td><code>assets.sound("a.ogg")</code></td>
+<td>WAV, OGG, MP3. <code>assets.play("a.ogg", position, volume)</code></td>
+</tr>
+<tr>
+<td><code>assets.model("a.glb")</code></td>
+<td>GLB or OBJ from Blender. Copy it with <code>Object.Instantiate</code></td>
+</tr>
+<tr>
+<td><code>assets.bundle("things")</code></td>
+<td>A Unity asset bundle, made with <strong>Unity 2020.3</strong>. Animations and new shaders come this way</td>
+</tr>
+<tr>
+<td><code>assets.paint(64, 64, function(x, y) return r, g, b, a end)</code></td>
+<td>A picture from code</td>
+</tr>
+<tr>
+<td><code>assets.replace_texture("name", "mine.png")</code></td>
+<td>Everywhere in the game. Also <code>replace_sound</code>, <code>replace_sprite</code>, <code>replace_mesh</code></td>
+</tr>
+</tbody>
+</table>
+<p>Find the name of a texture by looking at it: <code>game.look(20).collider:GetComponent(Renderer).material.mainTexture.name</code></p>
+<p><code>resources.set("EFFECTS/ICE", prefab or function(original) ... end)</code> replaces or adds anything the game loads by name. The lists are in <strong>Game classes.html</strong> under <em>Things to load</em>.</p>
+<h2 id="custom-maps-maps">Custom maps: <code>maps</code></h2>
+<pre><code class="language-lua">maps.add(&quot;Old Cellar&quot;, {
+  base = &quot;PITT_A1&quot;,                      <span style="color:#8a86a3">-- the level it borrows you, the menus and the music from</span>
+  spawn = vec(0, 1, 0), yaw = 180,
+  sky = &quot;#0A0B16&quot;, light = &quot;#3A3F52&quot;, fog = { &quot;#0A0B16&quot;, 10, 60 },
+  music = &quot;cellar.ogg&quot;,
+  borrow = { SEWER_A1 = { slime = &quot;SLIME&quot; } },   <span style="color:#8a86a3">-- copies of things from other levels</span>
+  build = function(map)
+    map:model(&quot;cellar.glb&quot;, vec(0, 0, 0))        <span style="color:#8a86a3">-- your level from Blender, solid by itself</span>
+    map:room(vec(20, 0, 0), vec(10, 4, 10), { texture = &quot;bricks.png&quot;, tile = { 4, 2 }, doors = { west = true }, surface = &quot;STONE&quot; })
+    map:light(vec(0, 3, 0), { color = &quot;#FFC080&quot;, range = 14, flicker = 0.3 })
+    map:put(&quot;slime&quot;, vec(20, 0, 3))
+    map:drop(&quot;weapon&quot;, &quot;STAR RAPIER&quot;, vec(20, 0.5, 0))
+    map:exit(vec(0, 1, -8), vec(2, 3, 1), &quot;HUB_01&quot;, vec(0, 1, 0), 0)
+  end,
+})
+maps.gate{ level = &quot;HUB_01&quot;, at = vec(3, 0, 5), to = &quot;Old Cellar&quot; }     <span style="color:#8a86a3">-- a way in</span>
+</code></pre>
+<p><code>maps.go("Old Cellar")</code> goes there right away. Its name also works wherever the game takes the name of a level.</p>
+<table>
+<thead>
+<tr>
+<th>On <code>map</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>map:box(center, size, look)</code>, <code>map:ball</code>, <code>map:pillar</code></td>
+<td><code>look</code>: <code>color</code>, <code>texture</code>, <code>tile</code>, <code>rotation</code>, <code>surface</code>, <code>solid = false</code></td>
+</tr>
+<tr>
+<td><code>map:ramp(from, to, width, look)</code>, <code>map:room(center, size, look)</code></td>
+<td>A room can have <code>floor</code>, <code>ceiling = false</code> and <code>doors = { north = 3 }</code></td>
+</tr>
+<tr>
+<td><code>map:model(file or prefab, at, { scale, rotation, solid, surface })</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>map:put(what, at, { yaw, scale })</code></td>
+<td>A borrowed thing, a prefab, or a path of the game</td>
+</tr>
+<tr>
+<td><code>map:light(at, look)</code>, <code>map:sun(rotation, look)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>map:zone(at, size, enter, leave)</code></td>
+<td>Calls <code>enter(map)</code> when the player walks in</td>
+</tr>
+<tr>
+<td><code>map:use(object, "Open", f)</code></td>
+<td>Something to interact with</td>
+</tr>
+<tr>
+<td><code>map:exit(at, size, level, spawn, yaw)</code>, <code>map:drop(kind, name, at)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>map:navigation()</code></td>
+<td>Where enemies can walk. Happens by itself after <code>build</code></td>
+</tr>
+<tr>
+<td><code>map.root</code>, <code>map.player</code>, <code>map.control</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>One unit is one metre. The player is about two metres tall.</li>
+<li>From Blender: export as <strong>glTF Binary (.glb)</strong> with the textures inside. Unity asset bundles work too: <code>map:model(assets.bundle("level"):LoadAsset("Level"))</code></li>
+<li>Surfaces decide what footsteps and hits sound like: ASH, DEAD, DIRT, FIRE, FLESH, GHOST, MAGIC, METAL, PAPER, SLIME, SNAIL, SNOW, STONE, WATER, WOOD.</li>
+<li>To find something worth borrowing, go to a level and type <code>map(game.all("AI_simple"), function(e) return e.name end)</code> into the console.</li>
+<li>Saving inside a map works. Without the mod the save opens in the borrowed level.</li>
+<li>With Lunacid Together everybody needs the same map.</li>
+</ul>
+<h2 id="your-own-scripts-on-objects">Your own scripts on objects</h2>
+<pre><code class="language-lua">core.component(gameObject, {
+  Start = function(self) self.t = 0 end,
+  Update = function(self, dt) self.transform:Rotate(0, 90 * dt, 0) end,
+  OnTriggerEnter = function(self, other) end,
+  OnDestroy = function(self) end,
+})
+</code></pre>
+<p>Also <code>OnEnable</code>, <code>OnDisable</code>, <code>LateUpdate</code>, <code>FixedUpdate</code>, <code>OnTriggerStay</code>, <code>OnTriggerExit</code>, <code>OnCollisionEnter</code>, <code>OnCollisionExit</code>. Copies of the object get their own copy of the table.</p>
+<h2 id="menus-and-things-on-screen-ui">Menus and things on screen: <code>ui</code></h2>
+<pre><code class="language-lua">local on, size, name = true, 5, &quot;&quot;
+
+ui.window{
+  key = &quot;F5&quot;, title = &quot;My menu&quot;, width = 460, background = assets.texture(&quot;back.jpg&quot;),
+  draw = function(g)                              <span style="color:#8a86a3">-- runs every frame, top to bottom</span>
+    g:text(&quot;Hello&quot;, { size = 20, bold = true })
+    on = g:toggle(&quot;Switch&quot;, on, { note = &quot;What it does&quot; })
+    size = g:slider(&quot;Size&quot;, size, 1, 10, 0.5, &quot; m&quot;)
+    name = g:input(&quot;Name&quot;, name, { placeholder = &quot;nobody&quot; })
+    if g:button(&quot;Go&quot;, { style = &quot;primary&quot; }) then ui.toast(&quot;Gone!&quot;) end
+  end,
+}
+
+ui.hud(function(g, w, h)                          <span style="color:#8a86a3">-- always on screen</span>
+  g:rect(20, 20, 160, 30, { radius = 15, color = &quot;#000000aa&quot;, glow = 10, glow_color = &quot;#FF9A5A&quot; })
+  g:write(20, 20, 160, 30, &quot;Hi&quot;, { align = &quot;center&quot; })
+end)
+</code></pre>
+<p>The game goes on behind a menu. Beside it you can click the game's own buttons, and what lies under it can't be hit. While you're walking around, click beside the menu to look and fight again, and press Left Alt to get back to the menu. Menus can be dragged by their title. In a text box the keyboard belongs to the box, except for the F keys.</p>
+<table>
+<thead>
+<tr>
+<th>Down the page</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>g:text(s, {size, bold, color, align, title})</code>, <code>g:note(s)</code>, <code>g:title(s)</code>, <code>g:space(n)</code>, <code>g:line()</code></td>
+<td>Colors: <code>"#rrggbb"</code>, <code>"accent"</code>, <code>"dim"</code>, <code>"good"</code>, <code>"bad"</code></td>
+</tr>
+<tr>
+<td><code>g:button(s, {style, on, icon, enabled, tip, height})</code></td>
+<td>Returns <code>true</code> when clicked, and which mouse button. Styles: <code>"primary"</code>, <code>"danger"</code></td>
+</tr>
+<tr>
+<td><code>tab = g:tabs({"A", "B"}, tab)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>i = g:choice(s, { "A", "B" }, i)</code></td>
+<td>a line with an arrow on each side, like in the game's settings</td>
+</tr>
+<tr>
+<td><code>v = g:toggle(s, v, {note})</code>, <code>v = g:slider(s, v, min, max, step, unit or function, normal)</code></td>
+<td>Unit <code>"%"</code> shows 0.5 as 50%. A step below 1 always goes to 0.01, a whole step stays whole. Shift while dragging is ten times finer. The round arrow at the end puts back <code>normal</code>, or without it the value the slider had when it was first shown</td>
+</tr>
+<tr>
+<td><code>r, g, b = g:picker(r, g, b)</code></td>
+<td>A colour field, a bar for the hue and a box for <code>#RRGGBB</code>. Each number from 0 to 1</td>
+</tr>
+<tr>
+<td><code>v, enter, cancelled = g:input(s, v, {password, placeholder, max, big, upper, readonly, history, stay})</code></td>
+<td><code>history = "name"</code> remembers what was entered, up and down bring it back. <code>stay</code> keeps the cursor in the box after Enter</td>
+</tr>
+<tr>
+<td><code>g:item(s, {on, icon, right, note})</code></td>
+<td>A line of a list, <code>true</code> when clicked</td>
+</tr>
+<tr>
+<td><code>g:row({1, 2, 80}, f, f, f)</code></td>
+<td>Side by side: shares of the width, above 10 in pixels</td>
+</tr>
+<tr>
+<td><code>g:card(f, {color, glow, picture})</code>, <code>g:scroll(height, f, name)</code>, <code>g:disabled(yes, f)</code></td>
+<td>A list with a name knows where it was when it comes back</td>
+</tr>
+<tr>
+<td><code>i = g:grid(list, columns, height, function(item, i, x, y, w, h, over) end)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>g:picture(texture, height)</code>, <code>g:colors({...})</code>, <code>g:tip(text, height)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>x, y, w, h = g:place(height)</code></td>
+<td>Room for your own drawing</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Anywhere, with x, y, width, height</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>g:rect(x, y, w, h, {color, radius, border, glow, glow_color, hollow})</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>g:frame(x, y, w, h, texture, {bright})</code>, <code>g:plate(x, y, w, h)</code>, <code>g:bar(x, y, w, h, 0.7, {color})</code></td>
+<td>the pink frame around a face, the crimson name plate, a bar like the game's</td>
+</tr>
+<tr>
+<td><code>g:write(x, y, w, h, text, {size, bold, color, align, shadow, title})</code>, <code>g:image(x, y, w, h, texture, {radius, color, crop})</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>text, enter, cancelled = g:edit(x, y, w, h, text, {the same as g:input, and shadow})</code></td>
+<td>A text box without a frame</td>
+</tr>
+<tr>
+<td><code>g:spin(degrees, x, y, f)</code>, <code>g:alpha(0.5, f)</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>ui.toast(text, {color, time})</code>, <code>ui.copy(text)</code>, <code>ui.paste()</code>, <code>ui.typing()</code>, <code>ui.open()</code>, <code>ui.theme{ accent, font, title_font }</code>.</p>
+<p>Every text box knows Ctrl+A, C, X, V and Z, the arrow keys, Ctrl+arrows for whole words, Shift to select, Home and End, and the mouse.</p>
+<p>The menus are built from the game's own pieces: frames, boxes, arrows and letters are taken from what the game has loaded, nothing of it is in the mod's files. The letters are traced once and kept in <code>BepInEx/cache/menu-letters-1.ttf</code>; delete that file and they're made again. <code>title = true</code> writes in the game's capitals, from white to lavender. How it's done is in <code>src/Skin.cs</code> and <code>src/Lettering.cs</code>.</p>
+<p><strong>Colours inside of text</strong> work everywhere something is written: chat, names a script gives, toasts, buttons, labels. They're Minecraft's: <code>&amp;0</code> to <code>&amp;9</code> and <code>&amp;a</code> to <code>&amp;f</code> are colours, <code>&amp;l</code> bold, <code>&amp;o</code> italic, <code>&amp;n</code> underlined, <code>&amp;m</code> struck through, <code>&amp;k</code> scrambled, <code>&amp;r</code> back to normal. A colour also ends bold and the rest. Any other colour: <code>&amp;#FF8800</code>, <code>&amp;#FF880080</code> (the last two say how solid it is) or <code>&amp;rgba(255, 136, 0, 0.5)</code>. <code>&amp;&amp;</code> is a plain &amp;.</p>
+<pre><code class="language-lua">player:set_name(&quot;&amp;4[Admin] &amp;f&quot; .. player.account)
+server.say(&quot;&amp;6The hill is up. &amp;l&amp;#FF8800First to 60 wins!&quot;)
+player:say(&quot;careful&quot;, &quot;rgba(255, 80, 80, 0.8)&quot;)                      <span style="color:#8a86a3">-- the whole line</span>
+</code></pre>
+<p>Wherever a colour is asked for, <code>"#FF8800"</code>, <code>"#FF880080"</code>, <code>"rgba(255, 136, 0, 0.5)"</code> and <code>"&amp;6"</code> all do. <code>ui.plain(text)</code> takes the codes out, <code>ui.tags(text)</code> turns them into what the game's own texts understand. Names people give themselves lose their codes, only scripts can colour a name.</p>
+<p>Taken keys: F1 (Lua), F6 (content), F8 (console), F10 (menu). <code>ui.theme{ accent = "#7FE08A" }</code> changes the colour of everything.</p>
+<p>Keys: <code>keydown("K")</code>, <code>keyheld("K")</code>, <code>keyup("K")</code>. They stay quiet while somebody types.</p>
+<h2 id="settings">Settings</h2>
+<pre><code class="language-lua">local cfg = config{ speed = 5, name = &quot;&quot; }
+cfg.speed = 6                                    <span style="color:#8a86a3">-- that's it, it's saved</span>
+</code></pre>
+<p>In <code>BepInEx/config/&lt;id&gt;.json</code>.</p>
+<h2 id="multiplayer">Multiplayer</h2>
+<p>For mods that everybody has installed. What only your server should do belongs in a server script (below).</p>
+<pre><code>local together = mods.get("lunacid.together")
+if together and together.online() then together.send("my.channel", { what = "hello" }) end
+events.on("together.message", function(channel, sender, value) ... end)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>together.online()</code> <code>together.my_id()</code> <code>together.players()</code></td>
+<td><code>players</code> is <code>{ [number] = name }</code></td>
+</tr>
+<tr>
+<td><code>together.send(channel, value, to)</code></td>
+<td>to everybody in my area, or to one. Arrives as <code>together.message</code></td>
+</tr>
+<tr>
+<td><code>together.shared(key)</code></td>
+<td>what a server script put there with <code>server.share</code>. News arrive as <code>together.shared</code></td>
+</tr>
+<tr>
+<td><code>together.body(id)</code></td>
+<td>where somebody's body is, or nil</td>
+</tr>
+<tr>
+<td><code>together.pvp_on()</code> <code>together.is_admin()</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Events: <code>together.session</code> (joined or left) <code>together.playing</code> (in the level) <code>together.shared</code> <code>together.message</code> <code>together.respawned</code> <code>together.hit</code></p>
+<h2 id="your-own-server">Your own server</h2>
+<p><code>LunacidServer</code> is a program of its own. It doesn't need the game, a graphics card or Steam, only Windows 10 or 11.</p>
+<p><strong>From the game:</strong> main menu &gt; <em>Host a server</em>, pick one of three, <em>Start and join</em>. You're its first admin.</p>
+<ul>
+<li><em>Share a save</em>: friends come into the world of one of your saves, where you saved it, each with a character of their own. The save is copied to <code>BepInEx/hosting/save copies</code> first and only changes with <em>Save into this slot</em>.</li>
+<li><em>Temporary server</em>: nothing people do there is kept, only the settings on the page.</li>
+<li><em>Saved servers</em>: every folder beside LUNACID.exe with a <code>server.json</code> in it. <em>Save a basic server</em> makes a new one, with the admin menu and the script <code>welcome</code> to start from.</li>
+</ul>
+<p>The program for all of them is in <code>BepInEx/server-program</code> and comes with the client. A saved folder has its own copy for <code>start-server.cmd</code>: after an update, copy the new <code>LunacidServer.exe</code> from there.</p>
+<p><strong>On a server PC:</strong> copy the server's folder (a saved one, or <code>LunacidServer</code>) there and start <code>start-server.cmd</code> (or <code>LunacidServer.exe</code> in cmd). Forward
+the UDP port (27777) in the router. Type <code>serial</code> in your F8 console, click it to copy, and in the server's window: <code>admin add YOUR-SERIAL</code>. From then on you can do everything
+from inside the game with <strong>F5</strong> (the script <code>admin</code>).</p>
+<pre><code>LunacidServer.exe --port 27778 --name "Second server" --dir D:\\servers\\two      several on one PC
+dotnet build standalone -c Release -f net8.0                                    for Linux, from the source in LunacidLua
+</code></pre>
+<p>Files next to it: <code>server.json</code> (settings, with comments), <code>scripts/</code>, <code>data/</code> (admins, bans, keys, characters, what scripts
+store, logs). Commands: type <code>help</code>.</p>
+<p><strong>The admin menu is a script</strong> like any other: <code>scripts/admin</code>. F5 or <code>/admin</code> opens it for admins: people, scripts, settings, bans and the
+server's console. Admins are made by serial (<code>admin add SERIAL</code>, or F5 &gt; People), never by name, because anybody can change theirs. <code>admins</code> lists them
+with numbers, <code>admin remove 2</code> takes one off. Change it, replace it, or take <code>"admin"</code> out of <code>"scripts"</code> and nobody has one.</p>
+<h3 id="keys-in-the-game">Keys in the game</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F10</td>
+<td>the whole main menu, anywhere: servers, players, hosting, settings, character, disconnect. Crosshair and keys are in Settings and need no mod</td>
+</tr>
+<tr>
+<td>F10 &gt; Settings &gt; General, Gameplay, Video, Audio</td>
+<td>everything the game itself lets you set. "Stretched" under the resolution pulls a picture of another shape to the edges of the screen, without black bars: the screen itself is switched while the game is in front</td>
+</tr>
+<tr>
+<td>Esc</td>
+<td>the same menu. Two switches under Settings &gt; Keys: whether it comes before what Esc does in the inventory and in conversations, and whether it opens at all while Esc would do nothing</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>the console, anywhere, also without a server: <code>serial</code> <code>connect ADDRESS</code> <code>disconnect</code> (or <code>dc</code>) <code>reconnect</code> <code>name NEW</code> <code>players</code> <code>say TEXT</code> <code>clear</code> <code>quit</code>. Anything else goes to the server as a command. Click a line to copy it</td>
+</tr>
+<tr>
+<td>T</td>
+<td>chat. The mouse is free while it's open: mark what was said (two clicks for a word, three for a line) and copy it with Ctrl+C or a right click. Up and down bring back what you wrote, the wheel, Page Up and Page Down scroll</td>
+</tr>
+<tr>
+<td>F5, F7</td>
+<td>admin menu and PvP menu, on servers that run those scripts</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-a-server-puts-on-your-pc">What a server puts on your PC</h3>
+<p>Everything a server's scripts need lands in <code>BepInEx/server-resources/&lt;server&gt;/&lt;script&gt;/</code>: client.lua, models, pictures, maps, with their
+real names. Nobody has to install anything to play with a server's grappling hook, maps or weapons. A file is downloaded again only when it changed,
+and every file is checked before it runs, so editing one there just brings the server's version back. The folder can be deleted at any time.</p>
+<p>The combat is one of those scripts too: <code>scripts/pvp</code>, with everything it does in its <code>client</code> folder. There's no combat mod any more.</p>
+<p>Servers can only send scripts that run behind the fence (below), never whole mods. A whole mod can do anything on a PC, so any server
+you join could take it over.</p>
+<p><strong>Server list.</strong> Any server can keep a list: <code>"keep_list": true</code>. Others put its address into <code>"announce"</code>, players add it
+in the Public tab. A server is only listed if it really answers at its address.</p>
+<p><strong>The global list.</strong> The Public tab also reads <code>global_list.json</code> from github.com/S0m1BehindU/LunacidServerList:
+<code>[ { &quot;name&quot;: &quot;My server&quot;, &quot;code&quot;: &quot;XXXX-XXXX-XXXX&quot; } ]</code>. Only codes of public addresses count, and a code can be
+turned back into the address, so only list a server whose address may be known.</p>
+<h3 id="joining">Joining</h3>
+<p>Nobody joins out of a running save. You pick a character and a save in the main menu, connect, the files arrive, and only then your
+character is loaded, at the place the <strong>server</strong> decides. Dying brings you back there too. With <code>"characters": "own"</code> people bring
+the things from their save, which itself stays untouched unless they switch on <em>Save progress</em>. With <code>"characters": "server"</code> everybody has a
+character that lives on the server and starts as <code>"starter"</code>. <code>"roam": false</code> keeps people from leaving through doors.</p>
+<p>Your name in the game is the one from Settings &gt; Account. A script can give you another one with <code>player:set_name</code>.</p>
+<h3 id="serials">Serials</h3>
+<p>A serial is made from the mainboard and the system disk. Only hashes leave the PC. Each PC also has a private key that Windows locks to it, and
+joining means signing something with it, so a server that knows your serial can't use it elsewhere. A ban holds for the serial and for every
+single part, so a new disk doesn't get anybody back in. If somebody's key is lost (new Windows account, for example), <code>forget SERIAL</code>
+lets them back in.</p>
+<p>Your serial is shown in one place: type <code>serial</code> in your own F8 console. The server's window, the admin menu and other players never see it. Scripts on the
+server can read <code>player.serial</code> to remember somebody.</p>
+<p>What this can't do: the client runs on the player's PC. Somebody who changes the client itself can make up a serial, as with
+every serial system without a kernel driver. Use a password or <code>server.on("connect", ...)</code> with a list of known serials if it has to be tight.
+The same goes for health, bags and hits: the players' games report them.</p>
+<h2 id="server-scripts">Server scripts</h2>
+<p>Like a resource in MTA or FiveM, or a Script and LocalScript in Roblox.</p>
+<pre><code>LunacidServer/scripts/my-thing/
+  resource.json
+  server.lua        runs only on the server, nobody else ever gets it
+  client.lua        sent to every player and runs on their PC
+  files/logo.png    sent along
+
+{
+  "name": "My thing",
+  "description": "shown in the list",
+  "server": "server.lua",
+  "client": ["client.lua"],
+  "files": ["files/*.png"],
+  "watch": ["files/*"]
+}
+</code></pre>
+<p>Switch it on in the Host page, in F5 &gt; Scripts, or with <code>start my-thing</code>. <code>restart my-thing</code> reads it again while people play.
+<code>"watch"</code> is optional: when something changes there, the script is read again by itself, while people play. <code>on("stop")</code> gets <code>true</code> when it's only that.
+Files may be lua, json, txt, png, jpg, wav, ogg, mp3 and glb, as big as you like, 400 of them per script. A player downloads a
+file once; it's kept until it changes.</p>
+<h3 id="the-server-part">The server part</h3>
+<pre><code>server.on("join", function(player) server.say(player.name .. " is here") end)
+
+server.command("gold", function(player, words)
+  player:give("gold", tonumber(words[1]) or 10)
+end, { help = "how much", admin = true })
+
+server.receive("pressed", function(player, what)      -- from client.lua
+  server.broadcast("flash", player.name, what)         -- to every client.lua
+end)
+</code></pre>
+<p>The server has no game running, so there's no <code>GameObject</code> here. Plain Lua, <code>vec</code> <code>dist</code> <code>after</code> <code>every</code> <code>start</code> <code>wait</code> <code>time()</code> <code>json</code>
+<code>require</code> <code>pick</code> <code>filter</code> <code>map</code> <code>keys</code> <code>copy</code> <code>split</code> <code>trim</code> <code>clamp</code>, and:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server.on(event, f)</code></td>
+<td>see below</td>
+</tr>
+<tr>
+<td><code>server.on_call("Class.Function", f)</code></td>
+<td>any function of the game, on any player's PC: f(player, { object, at, args }). The names are in Game classes.html</td>
+</tr>
+<tr>
+<td><code>server.command(name, f, { help, admin })</code></td>
+<td><code>/name</code> in chat and in the console. f gets the player, the words, the whole rest</td>
+</tr>
+<tr>
+<td><code>server.say(text, color)</code> <code>server.say_as(name, text)</code></td>
+<td>into everybody's chat</td>
+</tr>
+<tr>
+<td><code>server.spawn(level, at, yaw)</code></td>
+<td>where newcomers start, and where people come back who are on a map without a spawn of its own. A custom map works too</td>
+</tr>
+<tr>
+<td><code>server.map_spawn(level, at, yaw)</code></td>
+<td>a spawn for one map: whoever is on it comes back there, so people can play on different maps at once. <code>true</code> instead of a place: the start the map was made with, <code>false</code>: none. Only the name: what's set</td>
+</tr>
+<tr>
+<td><code>server.camera{ view, side, height }</code></td>
+<td>how everybody sees themselves: <code>view</code> is <code>"first"</code>, <code>"left"</code>, <code>"right"</code> or <code>"third"</code> (either side), <code>side</code> 0 to 1.2, <code>height</code> 0 to 0.8. What you leave out stays the player's choice, <code>server.camera()</code> gives it all back. How far back the camera is comes from the field of view</td>
+</tr>
+<tr>
+<td><code>server.send(player, event, ...)</code> <code>server.broadcast(event, ...)</code></td>
+<td>to client.lua. Numbers, text, true/false, vec and tables of them</td>
+</tr>
+<tr>
+<td><code>server.receive(event, f)</code></td>
+<td>from client.lua. f gets the player first</td>
+</tr>
+<tr>
+<td><code>server.players()</code> <code>server.player("nam")</code></td>
+<td>who's here; the start of a name, a serial or a number</td>
+</tr>
+<tr>
+<td><code>server.store(defaults)</code></td>
+<td>a table that's still there next time, saved by itself</td>
+</tr>
+<tr>
+<td><code>server.rules{ pvp, loot, roam, warp, damage }</code></td>
+<td>until the server closes. <code>server.setting("name")</code> reads server.json</td>
+</tr>
+<tr>
+<td><code>server.share(key, value)</code></td>
+<td>for mods the players have: whatever key they listen to</td>
+</tr>
+<tr>
+<td><code>server.start(id)</code> <code>server.stop(id)</code> <code>server.running(id)</code> <code>server.get(id)</code></td>
+<td>other scripts; <code>get</code> is what their server.lua returned</td>
+</tr>
+<tr>
+<td><code>server.read(file)</code> <code>server.write(file, text)</code></td>
+<td>in the script's own folder</td>
+</tr>
+<tr>
+<td><code>server.console("ban Bob 24 cheating", by)</code> <code>server.log(...)</code></td>
+<td>runs a line of the server's console and returns what it answered</td>
+</tr>
+<tr>
+<td><code>server.settings()</code> <code>server.set(key, value)</code></td>
+<td>what's in server.json; <code>set</code> changes it for good</td>
+</tr>
+<tr>
+<td><code>server.scripts()</code> <code>server.switch(id, on)</code> <code>server.bans()</code> <code>server.unban(id)</code></td>
+<td>what the admin menu is made of</td>
+</tr>
+<tr>
+<td><code>server.stamp(file)</code></td>
+<td>a text that changes whenever the file does</td>
+</tr>
+<tr>
+<td><code>server.files(folder)</code></td>
+<td>the files in the script's folder</td>
+</tr>
+</tbody>
+</table>
+<p>A player: <code>p.id</code> <code>p.name</code> <code>p.account</code> <code>p.serial</code> <code>p.address</code> <code>p.data</code> (an empty table for you)</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>know</td>
+<td><code>p:pos()</code> <code>p:yaw()</code> <code>p:level()</code> <code>p:health()</code> <code>p:max_health()</code> <code>p:mana()</code> <code>p:gold()</code> <code>p:stat("strength")</code> <code>p:bag("weapon")</code> <code>p:has("item", "Bomb")</code> <code>p:equipped("weapon1")</code> <code>p:ping()</code> <code>p:is_admin()</code></td>
+</tr>
+<tr>
+<td>tell</td>
+<td><code>p:say(text, color)</code> <code>p:message(text)</code> <code>p:toast(text)</code> <code>p:send(event, ...)</code></td>
+</tr>
+<tr>
+<td>things</td>
+<td><code>p:give(kind, name, n)</code> <code>p:take(kind, name, n)</code> <code>p:clear(kind)</code> <code>p:equip(kind, name, slot)</code> <code>p:wear{ weapon1 = "RAPIER", item3 = "Bomb" }</code> (the whole equipment page, <code>weapon1</code> to <code>weapon3</code>, <code>ring1</code>, <code>ring2</code>, <code>item1</code> to <code>item5</code>; <code>worn</code> says when it's done). The kinds: weapon, ring, item, material, gold</td>
+</tr>
+<tr>
+<td>body</td>
+<td><code>p:noclip(on)</code> <code>p:heal(share)</code> <code>p:hurt(n)</code> <code>p:kill()</code> <code>p:respawn()</code> <code>p:to_spawn()</code> (health stays as it is) <code>p:reload()</code> (builds the level anew) <code>p:set("strength", 40)</code> <code>p:speed(2)</code> <code>p:jump(2)</code> <code>p:gravity(0.5)</code> <code>p:freeze(on)</code> <code>p:god(on)</code> <code>p:model("Frog Knight")</code> <code>p:set_name("Sir Ati")</code></td>
+</tr>
+<tr>
+<td>place</td>
+<td><code>p:teleport(at, yaw, level)</code> <code>p:push(vec(0, 10, 0))</code> <code>p:set_spawn(level, at, yaw)</code> <code>p:camera{ view = "third", side = 0.6 }</code> (like server.camera, for one). <code>p:respawn(true)</code> and <code>p:to_spawn(true)</code> go to the server's spawn instead of the map's</td>
+</tr>
+<tr>
+<td>out</td>
+<td><code>p:kick(reason)</code> <code>p:ban(reason, hours)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Events, all with the player first:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>server</td>
+<td><code>spawn</code> (somebody moved the server's spawn: { level, at, yaw }) <code>join</code> <code>leave</code> <code>connect</code> (before they're in: { name, serial, address, mods }; return a text to refuse) <code>ready</code> (their client.lua runs) <code>chat</code> (text; return false to swallow it, a text to change it) <code>died</code> (killer or nil) <code>respawn</code> <code>hit</code> (attacker, damage, died) <code>level</code> (name) <code>inventory</code> <code>admin</code> <code>tick</code> (dt) <code>start</code> <code>stop</code></td>
+</tr>
+<tr>
+<td>player</td>
+<td><code>playerHurt</code> (what, damage, element) <code>playerJump</code> <code>landed</code> <code>interact</code> <code>xpGained</code> <code>statsChanged</code> <code>refilled</code> <code>lunacyChanged</code> <code>poisoned</code></td>
+</tr>
+<tr>
+<td>fighting</td>
+<td><code>weaponFire</code> <code>weaponAttack</code> <code>weaponBlock</code> <code>weaponSwapped</code> <code>spellCast</code> <code>ringsChanged</code> <code>enemyStarted</code> <code>enemyHurt</code> <code>enemyDied</code> <code>enemyAlerted</code> <code>bossStarted</code> <code>bossPhase</code> <code>bossEnded</code> <code>companionHurt</code> <code>companionDied</code></td>
+</tr>
+<tr>
+<td>things</td>
+<td><code>itemUsed</code> <code>nextItem</code> <code>pickup</code> <code>lootRolled</code> <code>shopOpened</code> <code>shopBuy</code> <code>shopClosed</code> <code>alchemyOpened</code> <code>forged</code> <code>fishCaught</code> <code>fishLost</code></td>
+</tr>
+<tr>
+<td>world</td>
+<td><code>doorUsed</code> <code>buttonPressed</code> <code>platePressed</code> <code>elevatorMoved</code> <code>secretFound</code> <code>portalUsed</code> <code>boatStarted</code> <code>fountainUsed</code> <code>keyUsed</code> <code>loreRead</code> <code>objectHurt</code> <code>objectBroken</code> <code>levelLeaving</code></td>
+</tr>
+<tr>
+<td>talking</td>
+<td><code>npcTalked</code> <code>dialogStarted</code> <code>dialogLine</code> <code>dialogYes</code> <code>dialogNo</code> <code>dialogEnded</code> <code>menuOpened</code> <code>gameMessage</code></td>
+</tr>
+</tbody>
+</table>
+<p>Things of the game arrive as <code>{ name, at }</code>. By the time you hear of something it has happened. To <strong>stop</strong> or change it, listen in client.lua,
+where the same events exist and an answer counts: <code>on("playerHurt", function() return false end)</code>.</p>
+<p>Never believe a number a client sends you. Let the client say what the player <em>wants</em>, and decide on the server.</p>
+<h3 id="the-client-part">The client part</h3>
+<p>It comes from somebody else's PC, so it runs behind a fence: no files, no real objects of the game, no <code>import</code>, no
+other mods, and a call that never ends is stopped. This is what it has, besides plain Lua:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on(event, f)</code></td>
+<td>whatever the server sends, every event from above, and <code>update</code> (dt) <code>level</code> (name) <code>jump</code> <code>hit</code> <code>landed</code> <code>respawn</code> <code>knocked</code>. <code>move</code> (dt) comes every physics step: return false and you moved them yourself</td>
+</tr>
+<tr>
+<td><code>on_call("Class.Function", f)</code></td>
+<td>f(object, args) before it runs. Return false to stop it</td>
+</tr>
+<tr>
+<td><code>server.send(event, ...)</code></td>
+<td>to <code>server.receive</code>. From <code>on("ready")</code> on the server's side both can talk</td>
+</tr>
+<tr>
+<td><code>content</code></td>
+<td>see the next chapter</td>
+</tr>
+<tr>
+<td><code>me</code></td>
+<td><code>id()</code> <code>name()</code> <code>playing()</code> <code>level()</code> <code>pos()</code> <code>look()</code> <code>eyes()</code> <code>velocity()</code> <code>grounded()</code> <code>crouching()</code> <code>health()</code> <code>max_health()</code> <code>weapon()</code> <code>model()</code> <code>admin()</code>, and <code>set_velocity(v)</code> <code>push(v)</code> <code>teleport(v, yaw)</code> <code>heal(n)</code> <code>hurt(n)</code> <code>speed(x)</code> <code>jump(x)</code> <code>gravity(x)</code> <code>freeze(on)</code> <code>message(text)</code>. For moving somebody yourself: <code>touching()</code> <code>swimming()</code> <code>frozen()</code> <code>wish()</code> (where the keys point) <code>walk_speed()</code> <code>jump_speed()</code> <code>fall_gravity()</code> <code>no_fall()</code> <code>jump_sound()</code> <code>hand()</code> (where the hand is). <code>safe(on)</code>: nothing can hurt them. <code>feet(f)</code>: f("step"), f("land"), f("jump") in place of the game's own sounds. <code>picture()</code>: their account picture as text, <code>ui.picture(text)</code> makes a picture of it again</td>
+</tr>
+<tr>
+<td><code>players()</code></td>
+<td><code>{ id, name, level, pos, health, me, here, grounded, crouching }</code> each</td>
+</tr>
+<tr>
+<td><code>world</code></td>
+<td><code>box{ at, size, color, rotation, solid, image }</code> <code>ball{}</code> <code>pillar{}</code> <code>model{ file, at, scale, solid }</code> <code>light{ at, color, range, intensity }</code> <code>zone{ at, size, enter, leave }</code> <code>sound(file, at, volume)</code> <code>effect("EFFECTS/...", at)</code> <code>ray(from, dir, distance, { radius, solid })</code> <code>line{ width, image, color }</code> <code>screen(at)</code> <code>hide("LEVEL/...")</code> (a thing of the level, gone until the script ends)</td>
+</tr>
+<tr>
+<td>what those return</td>
+<td><code>remove()</code> <code>move(v)</code> <code>turn(x, y, z)</code> <code>size(v)</code> <code>color("#ff0000")</code> <code>pos()</code> <code>alive()</code></td>
+</tr>
+<tr>
+<td><code>files("maps/")</code> <code>read("maps/arena.json")</code></td>
+<td>what came along with the script</td>
+</tr>
+<tr>
+<td><code>ui</code></td>
+<td><code>window{ title, width, key, draw }</code> <code>hud(f)</code> <code>toast(text)</code> <code>image(file)</code>, drawn with the same <code>g</code> as in the chapter about <code>ui</code></td>
+</tr>
+<tr>
+<td><code>game</code></td>
+<td><code>player()</code> <code>control()</code> <code>alive(x)</code> <code>clock()</code> <code>step()</code> <code>stat(which, points)</code>: stand-ins for the game's <code>Player_Control_scr</code> and <code>CONTROL</code>, see below</td>
+</tr>
+<tr>
+<td><code>hook</code></td>
+<td><code>hook.before("Weapon_scr", "OnFire", function(weapon, call) end, order)</code>, also <code>after</code> and <code>finally</code></td>
+</tr>
+<tr>
+<td><code>fight{ attack, accept, push, landed, block, delay }</code></td>
+<td>this script decides what a hit between players does</td>
+</tr>
+<tr>
+<td>the rest</td>
+<td><code>vec</code> with <code>:len()</code> <code>:unit()</code> <code>:dot(v)</code>, <code>dist</code> <code>after</code> <code>every</code> <code>start</code> <code>wait</code> <code>keydown</code> <code>keyheld</code> <code>json</code> <code>print</code> <code>clamp</code> <code>lerp</code> <code>round</code> <code>split</code> <code>trim</code> <code>keys</code> <code>filter</code> <code>copy</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Changing the fighting itself.</strong> <code>game.player()</code>, <code>game.control().EQ_WEP</code> and what hooks hand you are stand-ins: they show the numbers, texts, switches and
+vectors of the real thing, under the names from Game classes.html, and take numbers, switches and vectors. Of the functions only these work: <code>weapon:OnFire(state)</code> <code>weapon:Block(stage)</code> <code>weapon:Reset(on)</code>
+<code>weapon:cancel_wait()</code> <code>ring:Cast()</code> <code>ring:dim(on)</code>. Hooks work on <code>Player_Control_scr</code>, <code>CONTROL</code>, <code>Weapon_scr</code>, <code>Magic_scr</code> and <code>AI_simple</code>; <code>call.data</code> is a table of your own for that one call.</p>
+<pre><code>hook.before("Weapon_scr", "OnFire", function(weapon, call)
+  if weapon.name:find("AXE") then weapon.cooling = 0 end        -- axes never have to wait
+end)
+</code></pre>
+<p>And <code>me</code> can do more for it: <code>me.crouch(on, share)</code> shrinks the hitbox, body and view, <code>me.crouch_key()</code> and <code>me.reload_key()</code> (is it down? everybody's own key), <code>me.kit{ health, mana, no_weapons, ... }</code> lends everybody the same gear
+and gives their own back afterwards, <code>me.facing_player(distance, angle)</code>, <code>me.set_velocity(v, on_foot)</code>. The scripts <code>pvp</code> and <code>grappling-hook</code> are the best examples.</p>
+<p>Things made with <code>world</code> are only on that one screen. Every player's client part makes its own, so they all see the same.
+They're gone after a change of level: make them again in <code>on("level", ...)</code>.</p>
+<h2 id="your-own-maps-gear-and-characters-on-a-server">Your own maps, gear and characters on a server</h2>
+<p>Everything goes into one script: the files into its folder, <code>client.lua</code> says what they are, <code>server.lua</code> says who gets them.
+Players download it all when they join. <code>scripts/example-content</code> has one of each.</p>
+<pre><code>-- client.lua
+content.weapon("ICE FANG", { base = "RAPIER", name = "Ice Fang", damage = 18, tint = "#88CCFF", model = "files/fang.glb" })
+content.ring("COLD MOON", { base = "ICE SPEAR", name = "Cold Moon", damage = 10, cost = 5, icon = "files/moon.png" })
+content.item("Moon Biscuit", { base = "Health Vial", icon = "files/biscuit.png", use = function() me.jump(2.5) return true end })
+content.character("Frog Knight", { portrait = "files/frog.png" })
+content.map("Arena", { model = "files/arena.glb", spawn = vec(0, 1, 0), sky = "#101018", music = "files/arena.ogg" })
+
+-- server.lua
+server.spawn("Arena", vec(0, 1, 0))
+server.on("join", function(player) player:give("weapon", "ICE FANG") player:model("Frog Knight") end)
+</code></pre>
+<ul>
+<li><strong>base</strong> is the game's thing it starts from. Names are in F1 or with <code>content.names("weapon")</code>. Weapon and ring names are in capitals, and names can't contain digits, <code>|</code>, <code>/</code> or <code>_</code>.</li>
+<li><strong>Weapons, rings, items</strong> take the same values as in the chapter about <code>content</code>: damage, reach, cooldown, element, cost, hold_time, recipe and so on.</li>
+<li><strong>Models</strong> are .glb files. In Blender: File &gt; Export &gt; glTF 2.0, format <em>glTF Binary</em>, with <em>+Y up</em>. One unit is one metre.</li>
+<li><strong>Maps</strong>: the easy way is the next chapter. In a script of your own, <code>content.map("Arena", { model = "files/arena.glb" })</code> does the same. Or build it from boxes with <code>build = function(map) ... end</code>, or both: the model for the walls, <code>build</code> for lights, zones, exits and things to use. <code>map:exit(at, size, "HUB_01")</code> leads back out.</li>
+<li><strong>Characters</strong>: a portrait like the game's own (upright, face in the upper half) is enough, the body is made from it. With <code>model = "files/frog.glb"</code> others see your own model instead, and the portrait can be left out: one is taken of the model. A model with bones walks, runs, crouches, swings and aims like everybody else; the bones are found by their names (Mixamo, Unreal, Valorant, VRM, Blender), in whatever pose and size it comes. Without bones it just stands there.</li>
+<li><strong>content.edit("weapon", "RAPIER", { damage = 40 })</strong> changes one of the game's own, only on your server.</li>
+</ul>
+<h3 id="playermodels-the-characters-script">Playermodels: the characters script</h3>
+<p>Drop a <code>.glb</code> into <code>LunacidServer/scripts/characters/models</code>, save, done: it's in everybody's F3 menu. A <code>.png</code> with the same name
+is its picture. <code>models/names.json</code> gives it a nicer name and says who made it: <code>{ "frog": { "name": "Frog Knight", "by": "somebody" } }</code>,
+also <code>"scale": 1.1</code>, and <code>"arms": 0.7</code> when its sleeves hide the weapon.
+In first person you see the arms of that model. They need bones for the fingers to hold things nicely (index, middle, ring, pinky, thumb, 1 to 3). What somebody picks is kept by serial. Smaller files join faster: textures of 1024 are plenty.</p>
+<h3 id="guns-and-knives-the-arsenal-script">Guns and knives: the arsenal script</h3>
+<p><code>scripts/arsenal/client/weapons.lua</code> is one table with everything: damage by distance and body part, rate, magazine, spread, recoil,
+zoom, where it sits in the hand. Change a number, save, and everybody has it. <code>client/tracks.lua</code> has every
+movement as a list of moments. <code>server.lua</code> has the switches at the top.
+How a model has to look is in <code>scripts/arsenal/README.txt</code>.</p>
+<p>To make a weapon like that in a script of your own:</p>
+<pre><code>content.weapon("BOOM STICK", { base = "RITUAL DAGGER", name = "Boom Stick", hold = "rifle",       -- rifle, pistol or knife: how the others see you hold it
+  model = { file = "models/boom.glb", grip = true, position = vec(0, 0, 0), scale = 1 },          -- grip: metres, seen from the fist, z ahead
+  left_hand = { position = vec(0, 0.03, 0.25), rotation = vec(-90, 0, 0) } })
+me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, second = function(down) end })
+</code></pre>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>me.claim(names, { fire, second })</code></td>
+<td>the game does nothing with these weapons any more, you hear both mouse buttons. <code>me.claimed()</code>: is one in the hand?</td>
+</tr>
+<tr>
+<td><code>me.shoot{ weapon, dir, range, radius, tiers, back, monsters }</code></td>
+<td>one bullet or stab. <code>tiers = { { 30, 160, 40, 34 }, ... }</code>: up to 30 m, damage to the head, body, legs, for somebody with 100 health. Returns <code>kind</code> ("wall", "thing", "player"), <code>pos</code>, <code>player</code>, <code>zone</code>, <code>distance</code>, <code>material</code> (stone, metal, wood, dirt, glass, water, flesh, cloth; on maps without tags it goes by the names of the materials). <code>quiet = true</code>: sparks, no sound</td>
+</tr>
+<tr>
+<td><code>on("landed", f)</code></td>
+<td>f(player, weapon, zone, killed): your bullet did hurt them. <code>on("hit")</code> tells the other side: from, damage, died, weapon, zone</td>
+</tr>
+<tr>
+<td><code>me.view.pose(at, turn)</code></td>
+<td>every frame: where the fist sits, seen from the eyes</td>
+</tr>
+<tr>
+<td><code>me.view.turn(at, turn)</code></td>
+<td>any weapon, also the game's, moved on top of what the game does. Nothing given: back</td>
+</tr>
+<tr>
+<td><code>me.view.part(name, at, turn)</code></td>
+<td>a piece of the model by its name in Blender. <code>me.view.left(at, turn)</code> <code>me.view.show(on)</code> <code>me.view.point(name)</code></td>
+</tr>
+<tr>
+<td><code>me.view.arm(a, b, k)</code></td>
+<td>the left hand by itself: <code>{ "gun", place, degrees }</code> from where it holds the weapon, or <code>{ "eye", ... }</code> seen from the eyes. With two and a number from 0 to 1 it's on the way between them</td>
+</tr>
+<tr>
+<td><code>me.view.trigger(at)</code></td>
+<td>where the right index finger lies, <code>vec(0, 0.02, 0.05)</code> seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist</td>
+</tr>
+<tr>
+<td><code>me.view.right(at, turn)</code> <code>me.view.open(right, left)</code></td>
+<td>the right hand lets go this far; 0 a fist, 1 flat</td>
+</tr>
+<tr>
+<td><code>me.view.trail(on, "TIP", color, width)</code></td>
+<td>a streak behind a point of the model</td>
+</tr>
+<tr>
+<td><code>left_hand = { model, at, turn, scale, link, links }</code></td>
+<td>the left hand holds something too, and a chain of links between the points END and END_LEFT</td>
+</tr>
+<tr>
+<td><code>inspect = { seconds = 4 }</code> in <code>content.weapon</code></td>
+<td>you show it yourself: <code>me.inspecting()</code> says how many seconds they've been looking. The key stays theirs. <code>hold = { 2, 3 }</code> beside it: while they hold the key it goes round from second 2 to 3 (the same picture at both), with <code>rock = true</code> slowly back and forth</td>
+</tr>
+<tr>
+<td><code>inspect = "karambit"</code> in <code>content.weapon</code></td>
+<td>how it's shown when a player inspects it: <code>karambit</code> (turns the piece MODEL), <code>butterfly</code> (BLADE and HANDLE), <code>gun</code> or <code>sword</code>. The key and the animation are the player's own, F10 &gt; Settings &gt; Keys, and work with every weapon</td>
+</tr>
+<tr>
+<td><code>me.busy(on)</code> <code>me.inspecting()</code></td>
+<td>every frame while your weapon does something and can't be inspected; is somebody looking at it right now</td>
+</tr>
+<tr>
+<td><code>me.third_person()</code></td>
+<td>are they looking over their own shoulder? That's the player's choice (X goes round: first person, over the left shoulder, over the right one; F10 &gt; Settings &gt; Camera). Aiming, bullets and <code>me.axes()</code> go to what the crosshair is on either way, and <code>me.view.point("MUZZLE")</code> is the barrel everybody sees</td>
+</tr>
+<tr>
+<td><code>me.camera{ view, side, height }</code></td>
+<td>decides it for them while your script runs, the same as <code>server.camera</code>. <code>me.camera()</code> gives it back</td>
+</tr>
+<tr>
+<td><code>me.inventory{ weapons = 3, settings = false }</code></td>
+<td>changes the inventory while your script runs: a third place for a weapon, no settings page. Without it the inventory is the game's own. <code>me.inventory()</code> gives it back</td>
+</tr>
+<tr>
+<td><code>me.zoom(2.5)</code> <code>me.kick(up, right)</code> <code>me.swing()</code> <code>me.axes()</code></td>
+<td>closer, recoil, swinging arms for the others, and the directions ahead, right, up</td>
+</tr>
+<tr>
+<td><code>world.shot(id)</code></td>
+<td>that player's arms jump, and you get the place where their barrel ends</td>
+</tr>
+<tr>
+<td><code>world.sound(file, at, volume, { pitch, far })</code></td>
+<td>far: how many metres away it can still be heard</td>
+</tr>
+<tr>
+<td><code>content.portraits()</code></td>
+<td>everybody there is to be: <code>{ name, image, new }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="your-own-maps-step-by-step">Your own maps, step by step</h2>
+<p>You need Blender (free) and the script <code>maps</code>, which is in <code>LunacidServer/scripts</code> already. No Lua.</p>
+<p><strong>1. Build it.</strong> One Blender unit is one metre and a player is about 2 m tall: doors 2.5 m, corridors 3 m, a step at most 0.3 m.
+Every mesh is solid. Faces are visible from the front only, so if a wall is invisible in the game, select it in Edit Mode and press Shift+N.
+Textures belong into <em>Base Color</em> of the material (Principled BSDF) and are packed into the file by the export. Small ones, 128 or 256 pixels, look most like Lunacid.</p>
+<p><strong>2. Say where people start.</strong> <em>Add &gt; Empty &gt; Arrows</em>, press F2, call it <code>SPAWN</code>, put it on the floor. Several are fine (<code>SPAWN.001</code> and so on).</p>
+<p><strong>3. Name what should do something.</strong> Blender's endings like <code>.001</code> don't matter.</p>
+<table>
+<thead>
+<tr>
+<th>Name of the object</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SPAWN</code></td>
+<td>people start here, looking along Blender's -Y</td>
+</tr>
+<tr>
+<td><code>LIGHT</code> or <code>LIGHT #FF8040</code></td>
+<td>a light; its scale is how far it reaches</td>
+</tr>
+<tr>
+<td><code>NOSOLID</code> ...</td>
+<td>you can walk through it: banners, grass</td>
+</tr>
+<tr>
+<td><code>HIDDEN</code> ...</td>
+<td>invisible but solid: borders</td>
+</tr>
+<tr>
+<td><code>EXIT HUB_01</code></td>
+<td>a box as big as the door. Whoever walks in goes to that level or map</td>
+</tr>
+<tr>
+<td><code>ITEM Bomb</code> <code>WEAPON RAPIER</code> <code>RING ICE SPEAR</code></td>
+<td>something to pick up. The names are in F1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>4. Export.</strong> <em>File &gt; Export &gt; glTF 2.0</em>. Format: <strong>glTF Binary (.glb)</strong>. Under <em>Transform</em>: <strong>+Y Up</strong> on. Under <em>Data</em>: <strong>Compression off</strong>. Call it <code>arena.glb</code>. It may be as big as you like, but everybody downloads it once.</p>
+<p><strong>5. Put it on the server:</strong> <code>LunacidServer/scripts/maps/maps/arena.glb</code></p>
+<p><strong>6. Switch it on</strong>, once, in F5 &gt; Scripts or in the server's window: <code>start maps</code>. From then on the server notices new and changed files by itself, a few seconds after you've saved them.</p>
+<p><strong>7. Play it.</strong> In the chat, as an admin:</p>
+<pre><code>/map                which maps there are
+/map arena          everybody goes there, and starts there from now on
+/map FOREST_A1      works with the game's own levels too. /map sewer is enough if only one fits
+/map off            back to the usual place
+</code></pre>
+<p>The server remembers the map after a restart. Players get it by themselves, also while they play.
+You may leave a test on while you work: export over the old file, and a moment later you're standing in the new version.</p>
+<p><strong>The mood</strong> goes into a file with the same name, <code>arena.json</code>. Leave out what you don't need:</p>
+<pre><code>{
+  "sky": "#0B0A12",
+  "light": "#4A4656",
+  "fog": ["#0B0A12", 30, 120],
+  "sun": "#B8B4E0",
+  "music": "arena.ogg",
+  "scale": 1,
+  "spawn": [0, 1, 0],
+  "yaw": 90
+}
+</code></pre>
+<p><code>light</code> is how bright the shadows are. <code>fog</code> is the colour, where it begins and where nothing is visible any more. <code>"fog": false</code> and <code>"sun": false</code> switch
+them off, for caves. The music lies in the same folder. <code>spawn</code> is for maps without a <code>SPAWN</code> object.</p>
+<p><strong>What things are made of</strong> (from 2.17.0). Metallic, roughness, normal map, emission and transmission of Blender's Principled BSDF come along in the
+<code>.glb</code> by themselves. Or say it in <code>arena.json</code>, by a word in the name of the material:</p>
+<pre><code>{
+  "materials": {
+    "floor":  { "gloss": 0.9 },
+    "pipe":   { "metal": 1, "gloss": 0.7 },
+    "lamp":   { "glow": "#FF8040", "strength": 2, "pulse": 0.3 },
+    "window": { "glass": 0.3, "gloss": 1 }
+  }
+}
+</code></pre>
+<p><code>metal</code>, <code>gloss</code>, <code>reflect</code>, <code>pulse</code> and <code>glass</code> go from 0 to 1 (<code>glass</code> is how solid it looks), <code>strength</code> from 0 to 8. In scripts,
+<code>world.model</code> takes the same list as <code>materials</code>, and a mod can use <code>core.dress(model, "floor", { gloss = 0.9 })</code>, which returns how many parts it found.</p>
+<p><strong>With a script.</strong> Another server script can use the same maps:</p>
+<pre><code>server.command("arena", function(player)
+  player:teleport(vec(0, 1, 0), 0, "arena")            -- only this player
+end)
+</code></pre>
+<p><strong>When it doesn't work</strong></p>
+<ul>
+<li><em>There's no map called ...</em>: the file isn't in <code>scripts/maps/maps</code>, or its name has letters other than A to Z, digits, spaces, <code>_</code> and <code>-</code>.</li>
+<li>You fall forever: there's no <code>SPAWN</code>, or no floor under it.</li>
+<li>Everything is huge or tiny: select all in Blender, <em>Ctrl+A &gt; Scale</em>, export again, or set <code>scale</code> in the .json.</li>
+<li>Something is missing: compression was on, or it was hidden in Blender. What a map couldn't load is in the F8 console.</li>
+</ul>
+<p><code>FFA.glb</code> with <code>FFA.json</code> is an example: <code>/map FFA</code>.</p>
+<p><strong>Where people start</strong> you can also decide in the game, as an admin: <code>/setspawn</code> makes the place where you stand the spawn of
+that map (<code>/setspawn off</code> takes it back), <code>/setserverspawn</code> makes newcomers start on this map, right there. Every map keeps its
+own, and who dies comes back on the map they were on. <code>/bring NAME</code> or <code>/bring all</code> fetches people from any map to you.
+<code>/noclip</code> is flying like in CS2: where you look, Space up, crouch down, Shift fast, through everything; again to stop, and with a name for
+somebody else. The script <code>nofalldamage</code> keeps falls from hurting on the maps in its <code>client.lua</code>, only FFA at first.</p>
+<h2 id="small-helpers">Small helpers</h2>
+<p><code>vec(x, y, z)</code>, <code>clamp</code>, <code>lerp</code>, <code>round(v, step)</code>, <code>approach(v, goal, step)</code>, <code>copy</code>, <code>map</code>, <code>filter</code>, <code>contains</code>, <code>keys</code>, <code>count</code>, <code>split</code>, <code>lines</code>, <code>trim</code>, <code>class()</code>, <code>components(object, "Light")</code>, <code>json.encode</code>, <code>json.decode</code>, <code>core.read(path)</code>, <code>core.write(path, text)</code>, <code>core.files(folder, "*.png")</code>, <code>core.undo(function() end)</code> to clean up when your mod is reloaded.</p>
+<h2 id="what-isnt-possible">What isn't possible</h2>
+<ul>
+<li>Hooking the inside of Unity's engine. Everything the game's own code does can be hooked.</li>
+<li>New shaders from text. They need a Unity asset bundle.</li>
+<li>Some rarely used parts of Unity were cut out when the game was built. What's listed in <em>Game classes.html</em> is there. Fog, sky and ambient light were cut out too, but <code>RenderSettings</code> works through the core.</li>
+<li>Lua mods can do whatever a DLL mod can, including reading and writing files. Only install ones you trust.</li>
+<li>Lua is slower than C#. A few hundred things per frame are fine, a loop over every pixel of a big picture isn't.</li>
+</ul>
+<h2 id="autocomplete-in-visual-studio-code">Autocomplete in Visual Studio Code</h2>
+<p>Install the extension <strong>Lua</strong> by sumneko, open your mod's folder and add the <code>docs/autocomplete</code> folder under <em>Lua &gt; Workspace: Library</em> in its settings. Then <code>game.</code>, <code>content.</code> and every class of the game complete themselves.</p>
+<h2 id="performance-light-and-the-weapons-lens">Performance, light and the weapon's lens</h2>
+<p>A server weapon is seen through three quarters of the "Weapon field of view" from 16 cm further away; the game's own weapons get the setting as it is.</p>
+<p>What F10 &gt; Settings shows here is everybody's own. <em>General &gt; Stats overlay</em>: FPS, 1% low, time per frame, load, temperature, power and memory of CPU
+and GPU, and the ping; where, how big and in which colours. <em>Video &gt; Rendering</em>: what draws the picture (Direct3D 11, that can't be switched),
+reflections in the floor, glow, shade in corners, smooth edges, shiny weapons, and what the game does with lamps, shadows and textures.
+Settings &gt; Camera has the field of view of what you hold. It doesn't change the world's.
+Hold the camera key (X) and the mouse goes around you without turning you; a short press goes on to the next view.</p>
+<p>The mouse is read and the head turned for every picture, not 50 times a second like in the game, and the camera's bobbing and
+shaking is glided between those steps as walking already was. <code>core.steer().On = false</code> gives the game's way back.</p>
+<p>From Lua: <code>core.gauge()</code> has <code>Fps</code>, <code>Low</code>, <code>Frame</code>, <code>Cpu</code>, <code>CpuGame</code>, <code>CpuHeat</code>, <code>Gpu</code>, <code>GpuHeat</code>, <code>GpuWatt</code>, <code>GpuClock</code>, <code>Vram</code>, <code>Ram</code>, <code>RamGame</code>; -1
+is what the PC doesn't tell. <code>core.shine()</code> has <code>Mirror</code>, <code>Blur</code>, <code>Glow</code>, <code>Shade</code>, <code>Metal</code>, <code>Smooth</code>. <code>core.lens():Through(point)</code> says where the
+world has to draw something that belongs on the weapon.</p>
+<h2 id="keys-of-a-server">Keys of a server</h2>
+<p>A server can put keys of its own on everybody's keyboard. They show up under F10 &gt; Settings &gt; Server settings while somebody is there; every
+player can move them, and the server remembers where to, by serial (<code>data/scripts/server-keybinds.json</code>).</p>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- on the server: hears about the key</span>
+server.keybind{ id = &quot;shop&quot;, name = &quot;Shop&quot;, key = &quot;B&quot;, help = &quot;Buy things&quot;, down = function(player) open_shop(player) end }
+
+<span style="color:#8a86a3">-- in a client script: for what only happens on the screen</span>
+keybind{ id = &quot;board&quot;, name = &quot;Scoreboard&quot;, key = &quot;TAB&quot;, override = true, down = function() shown = true end, up = function() shown = false end }
+</code></pre>
+<p><code>key</code> is a name like <code>TAB</code>, <code>G</code>, <code>F3</code> or <code>MOUSE4</code>. With <code>override = true</code> the key does nothing else of the player's while they play there; a green
+gem marks it in both lists. Esc, F1, F6, F8 and F10 can't be used. The script <code>scoreboard</code> is an example: hold TAB.
+<code>ui.mouse(true)</code> frees the mouse without a menu while your key is held; walking goes on.</p>
+<h2 id="people-of-the-game-who-say-something-else">People of the game who say something else</h2>
+<p>In a client script:</p>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- no conversation at all, this happens instead</span>
+talk(&quot;SHERYL&quot;, { open = function() server.send(&quot;visit&quot;) end })
+
+<span style="color:#8a86a3">-- the game's own window with your words and two answers on the right</span>
+talk(&quot;ETNA&quot;, { level = &quot;HUB_01&quot;, text = &quot;Hello there!&quot;, yes = &quot;Go to FFA&quot;, no = &quot;Stay Here&quot;,
+  answer = function(yes) if yes then server.send(&quot;fight&quot;) end end })
+
+<span style="color:#8a86a3">-- up to twelve answers, one above the other. Closing the window counts as the last one</span>
+talk(&quot;CLIVE&quot;, { level = &quot;HUB_01&quot;, text = &quot;Where to?&quot;, choices = { &quot;Bind&quot;, &quot;Haven&quot;, &quot;Stay Here&quot; }, answer = function(n) server.send(&quot;travel&quot;, n) end })
+</code></pre>
+<p>The first thing is a part of the name the game has for them. <code>level</code> leaves the others alone, <code>name</code> writes another name over the window.
+It ends with the script.</p>
+<h2 id="voice-chat">Voice chat</h2>
+<p>Everybody on a server can talk. F10 &gt; Settings &gt; Server settings has the microphone, the key (B at first) and how it works: hold the key, press it
+on and off, or always open. The symbol next to a name, over the head and on the scoreboard: a microphone with waves is speaking, one without can
+speak, a crossed one has none or keeps it off, a red one is muted by you (F10 &gt; Players).</p>
+<p>Who hears whom is the server's choice, in its <code>server.json</code> or under F5 &gt; Settings:</p>
+<table>
+<thead>
+<tr>
+<th><code>"voice"</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"all"</code></td>
+<td>everybody hears everybody, on every map</td>
+</tr>
+<tr>
+<td><code>"near"</code></td>
+<td>only who's on the same map and closer than <code>"voice_range"</code> metres, out of the mouth of whoever speaks</td>
+</tr>
+<tr>
+<td><code>"off"</code></td>
+<td>nobody</td>
+</tr>
+</tbody>
+</table>
+<p><code>/mute NAME</code> and <code>/unmute NAME</code> are for admins; in a script that's <code>player:mute(true)</code>, <code>player:mute(false)</code> and <code>player:muted()</code>. A client script
+sees it in <code>players()</code> as <code>.voice</code> ("speaking", "idle", "none" or "muted"), and <code>ui.voice(id)</code> gives the symbol and its colour for <code>g:image</code>.</p>
+<h2 id="sounds-and-music-from-the-server">Sounds and music from the server</h2>
+<p>The script <code>music</code> does it without a line of Lua: put .ogg, .mp3 or .wav into <code>LunacidServer/scripts/music/files</code>, then <code>/music NAME</code>, <code>/music off</code>,
+<code>/sound NAME</code> or <code>/sound NAME PLAYER</code>. In a script of your own the files have to be among its <code>"files"</code> in resource.json:</p>
+<pre><code class="language-lua">server.music(nil, &quot;files/song.ogg&quot;, { volume = 0.7, loop = true, fade = 2 })   <span style="color:#8a86a3">-- nil: everybody, also who joins later. Or a player, or a list</span>
+server.music(nil)                                                              <span style="color:#8a86a3">-- ends it</span>
+server.sound(player, &quot;files/gong.wav&quot;, { volume = 1, pitch = 1.2 })
+local s = server.sound(nil, &quot;files/fire.ogg&quot;, { at = vec(3, 1, 8), far = 25, loop = true })
+s.stop()
+</code></pre>
+<p>There's one piece of music at a time. While it plays the game's own is quiet, and how loud it is depends on everybody's own music setting.</p>
+<h2 id="money-locks-the-shop-progress-shop-scoreboard-hub">Money, locks, the shop: <code>progress</code>, <code>shop</code>, <code>scoreboard</code>, <code>hub</code></h2>
+<p><code>progress</code> keeps everybody's money, kills, deaths, playtime and unlocked weapons by serial in <code>data/scripts/progress.json</code>. What a kill pays and
+what everybody starts with is at the top of its <code>server.lua</code>. A weapon that isn't unlocked is taken out of the bag again, wherever it came from.
+<code>/give NAME weapon PRIME VANDAL BLUE</code>, <code>/give NAME item Health Vial 3</code>, <code>/give NAME ring TORNADO</code> and <code>/give NAME money 100</code> are for admins.</p>
+<p><code>shop</code> has its shelves and prices at the top of <code>server.lua</code>: weapon, price, picture. A new weapon of the arsenal needs a line there to be sold.</p>
+<p>Another script gets at all of it:</p>
+<pre><code class="language-lua">local p = server.get(&quot;progress&quot;)
+p.pay(player, 25)  p.unlock(player, &quot;BAYONET&quot;)  print(p.of(player).money, p.owns(player, &quot;BAYONET&quot;))
+</code></pre>
+<p>With <code>"lend": false</code> in <code>data/scripts/pvp.json</code> the PvP mode only sets health, mana and speed, and everybody carries what's theirs. The numbers in
+<code>arsenal/client/weapons.lua</code> are then exactly what a hit takes, however much health the rules give.</p>
+<h2 id="weapons-that-shine-and-glow">Weapons that shine and glow</h2>
+<p>A <code>.glb</code> can have coats over its paint: more meshes with the same shape, in nodes whose name starts with <code>COAT_</code>, whose material says in its extras
+(Blender: custom properties, exported with "Custom Properties" on) <code>coat = "shine"</code> with <code>gloss</code> from 0 to 1, or <code>coat = "glow"</code>. Shine reflects a small
+photo studio that only weapons see (<code>src/Studio.cs</code>), in the colours of its picture: gold needs a golden one, dark spots don't shine. Glow is light, and
+blooms with Settings &gt; Video &gt; Rendering &gt; Glow of bright things.</p>
+<h2 id="when-it-stutters">When it stutters</h2>
+<p>The log (<code>BepInEx/LogOutput.log</code>) gets a line at most once a minute when pictures got stuck: how many, for how long, how much memory was thrown away
+and which scripts took the most time. The memory is tidied in slices of a millisecond; that needs the line <code>gc-max-time-slice=3</code> in
+<code>LUNACID_Data/boot.config</code>, which is put there by itself on the first start and counts from the second. The word <code>off</code> in
+<code>BepInEx/config/lunacid.smooth.txt</code> takes it out again.</p>
+<h2 id="vulkan">Vulkan</h2>
+<p>The game was built for Direct3D 11 only. Settings &gt; Video &gt; Rendering can fetch DXVK 2.7.1 from its own page on GitHub, which draws Direct3D 11
+through Vulkan. The choice counts from the next start. <code>BepInEx/patchers/LunacidVulkan.dll</code> loads it before the engine opens Direct3D, from
+<code>BepInEx/vulkan</code>; the original files stay as they are. If the game doesn't come up with it, the start after that is Direct3D 11 again.</p></main></body></html>
