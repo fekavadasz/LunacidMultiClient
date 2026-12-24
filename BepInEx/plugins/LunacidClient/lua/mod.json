@@ -1,0 +1,7 @@
+{
+  "id": "lunacid.basics",
+  "name": "Lunacid Client",
+  "version": "2.39.0",
+  "description": "Your crosshair, your keys, and a good look at your weapon. Built into the client; the main menu shows them under Settings",
+  "main": "main.lua"
+}

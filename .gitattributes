@@ -1,0 +1,5 @@
+# Every byte has to stay what client-files.json says it is: no line endings changed
+* -text
+# Not part of the game folder, so not in "Download ZIP"
+.gitattributes export-ignore
+README.md export-ignore

@@ -1,0 +1,5 @@
+{
+  "name": "Welcome",
+  "description": "Greets people, counts kills, and adds /heal, /goto and /kills",
+  "server": "server.lua"
+}
