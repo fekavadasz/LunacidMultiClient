@@ -579,6 +579,10 @@ end)
 <td>a line with an arrow on each side, like in the game's settings</td>
 </tr>
 <tr>
+<td><code>i = g:dropdown(s, { "A", "B" }, i, {custom, hint})</code></td>
+<td>A line with a button that opens a list with a search box in it. Returns <code>i</code> while nothing was picked, the number of the row that was, or what the player typed. <code>i</code> can also be a text of your own that is no row. <code>custom</code> is optional: <code>custom(text)</code> gives back the text to take, or <code>nil</code> and why not, and adds the row &quot;Custom value…&quot;. <code>hint</code> is the grey text in the search box. Client only, server scripts don't have it</td>
+</tr>
+<tr>
 <td><code>v = g:toggle(s, v, {note})</code>, <code>v = g:slider(s, v, min, max, step, unit or function, normal)</code></td>
 <td>Unit <code>"%"</code> shows 0.5 as 50%. A step below 1 always goes to 0.01, a whole step stays whole. Shift while dragging is ten times finer. The round arrow at the end puts back <code>normal</code>, or without it the value the slider had when it was first shown</td>
 </tr>

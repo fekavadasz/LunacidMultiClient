@@ -290,6 +290,7 @@ function g:button(...) end
 function g:tabs(...) end
 function g:toggle(...) end
 function g:choice(...) end
+function g:dropdown(...) end
 function g:slider(...) end
 function g:picker(r, g, b) end
 function g:input(...) end
