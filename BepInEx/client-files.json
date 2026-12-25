@@ -1,5 +1,5 @@
 {
- "version": "2.43.0",
+ "version": "2.44.0",
  "files": {
   ".doorstop_version": {
    "sha256": "aab86e1db7618ee7d82b374862d73b7494e0267fa201410012a775de66f5eaba",
@@ -106,7 +106,7 @@
    "size": 12288
   },
   "BepInEx/plugins/LunacidClient/LunacidClient.dll": {
-   "sha256": "4d190e562bf854397b10bafab9e24c3a9faea548cc8f301f40cea8b420067643",
+   "sha256": "36fa5cff1b49e848d32a69fa91a70c258479339faf3bd32a61ffdc626aba6a62",
    "size": 638976
   },
   "BepInEx/plugins/LunacidLua/Concentus.dll": {
@@ -118,7 +118,7 @@
    "size": 98816
   },
   "BepInEx/plugins/LunacidLua/LunacidLua.dll": {
-   "sha256": "6050aa27566382441bcb1edafc66c544262edb95cf144868198d205b12d4e773",
+   "sha256": "35b36a71a6a109004a3b6d1e39116b3a22ae845e055fae248669b46fa1700b5b",
    "size": 455680
   },
   "BepInEx/plugins/LunacidLua/MoonSharp.Interpreter.dll": {
@@ -246,7 +246,7 @@
    "size": 98304
   },
   "BepInEx/server-program/LunacidServer.exe": {
-   "sha256": "6c220e02b84fe10b8155a4132f2defb18f413060ac4e0b59dde7b0e84e4cea3e",
+   "sha256": "63bfa4cdb5a91ab281f59547895091d9e8dbffa1d67c2277b201b88bb3b91e13",
    "size": 147456
   },
   "BepInEx/server-program/LunacidServer.exe.config": {

@@ -176,7 +176,7 @@ Servers can add keys of their own. They are listed under **Settings > Server set
 
 Anything else goes to the server as a command: `heal` is the same as `/heal` in the chat.
 
-The chat (**T**) also opens in single player. Nobody else reads it there, and it knows four commands of its own: `/help`, `/clear`, `/heal` and `/noclip`.
+The chat (**T**) also opens in single player. Nobody else reads it there, and it knows three commands of its own: `/help`, `/clear` and `/noclip`.
 
 ## Settings
 
