@@ -19,6 +19,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 
 **Hosting**
 - Share one of your saves, start a temporary server for one evening, or keep a server in a folder of its own.
+- Friends from outside can usually join without you touching your router: the server opens its port by itself, and where that doesn't work there is a way through Steam.
 - The server is a separate small program. It runs without the game, without Steam and without a graphics card, so it can move to another PC.
 - An admin menu in the game, bans, passwords, and characters that live on the server.
 
@@ -85,7 +86,7 @@ If a file can't be replaced, the old files are put back and the menu tells you. 
 ## Joining a server
 
 1. In the main menu open **Settings > Account** and choose a name.
-2. Open **Servers** and pick one from **Public**, **Local network**, **Favorites** or **Recent**. If a friend gave you a code (`XXXX-XXXX-XXXX`) or an address, type it into the field at the bottom and click **Connect**.
+2. Open **Servers** and pick one from **Public**, **Local network**, **Favorites** or **Recent**. If a friend gave you a code (`XXXX-XXXX-XXXX`, or `S-XXXX-XXXX-XXXX` for one through Steam) or an address, type it into the field at the bottom and click **Connect**.
 3. On the right, choose which of your saves to bring along. You bring that character's things. Some servers keep a character of their own for you instead.
 4. Click **Join**. The server's files are downloaded, then the level loads. A full screen loading page stays until everything the server runs is ready and its keys count, so nothing is half there when you come in. If a script is broken or a server doesn't answer, you get in anyway after a while and are told what's missing.
 
@@ -107,11 +108,16 @@ Set the name, password and number of players, click **Start and join**, and send
 
 ### Letting friends in from outside
 
-- **Internet:** your router has to forward **UDP port 27777** to your PC, and Windows Firewall has to let the server through.
-- **Same network:** your server shows up under **Local network** by itself.
-- **VPN** (Radmin, Hamachi, ZeroTier, Tailscale): choose the tab **VPN** for the right code. No port forwarding needed.
+Nobody has to go into the router's settings if one of the first two works. Windows Firewall has to let the server through: say yes if it asks.
 
-A code is your IP address and port written differently, and it can be turned back into them. Give it only to people who may know your address.
+- **Internet:** the server asks your router to open its port (UDP 27777) and takes that back when it stops. The page says whether it worked. This is the direct way, with the least delay. It can't work when the router has UPnP switched off, or when your provider shares one internet address between several customers. If your router can't do it, you can still forward the port by hand.
+- **Steam:** for when the port can't be opened. The code starts with **S**. Steam connects the two PCs directly if it can, and over Valve's servers if not. You and your friends need Steam running before the game starts, with an account that owns Lunacid, and with the same rights as the game: both as administrator, or neither. Everybody needs build 2.54.0 of the client or newer. It only works for servers started from the game.
+- **Same network:** your server shows up under **Local network** by itself.
+- **VPN** (Radmin, Hamachi, ZeroTier, Tailscale): choose the tab **VPN** for the right code.
+
+Don't want anybody from the internet? Switch off **Let people in from the internet** before you start the server.
+
+A normal code is your IP address and port written differently, and it can be turned back into them. A code with **S** is your Steam account written differently, and while you play together the two PCs can still see each other's address. Give codes only to people who may know that.
 
 ### Running it on another PC
 
@@ -123,7 +129,7 @@ admin add YOUR-SERIAL
 
 After that, **F5** in the game opens the admin menu. `help` in the server's window lists every command.
 
-After a client update, copy the new `LunacidServer.exe` from `BepInEx/server-program` into the folders of servers you start with `start-server.cmd`. Servers started from the game always use the new one.
+After a client update, copy the new `LunacidServer.exe` and `Mono.Nat.dll` from `BepInEx/server-program` into the folders of servers you start with `start-server.cmd`. Servers started from the game always use the new one.
 
 ### `server.json`
 
@@ -132,6 +138,7 @@ Every server has one. Most of it can be set in the menu.
 | Key | Meaning |
 |---|---|
 | `name`, `description`, `password`, `port`, `players` | what they say |
+| `open_port` | `true`: opens the port in the router by itself, and lets people in through Steam if the game started the server |
 | `spawn` | where everybody starts, for example `{ "level": "HUB_01" }` |
 | `characters` | `"own"`: people bring a save. `"server"`: characters live on the server |
 | `pvp`, `loot` | hurting each other, shared pickups |
@@ -280,7 +287,7 @@ Switch it on in **Host a server**, in **F5 > Scripts**, or with `start my-thing`
 - **Lua mods you install yourself are not.** A mod in `BepInEx/plugins` can do anything a program can. Only install mods from people you trust.
 - **Your serial** is how servers recognise you, for bans and saved characters. It is made from your mainboard and system disk, and only hashes leave your PC. It is shown in one place, your own F8 console.
 - **The client doesn't stop cheaters.** It runs on the player's PC, so somebody who changes it can cheat. Use a password if you want to play among friends.
-- **What it connects to:** the servers you join and those in the lists you look at, and GitHub for updates, the public server list and, if you choose Vulkan, DXVK.
+- **What it connects to:** the servers you join and those in the lists you look at, and GitHub for updates, the public server list and, if you choose Vulkan, DXVK. A public STUN server (Google or Cloudflare) tells the client its own internet address for the code. While you host, the server talks to your router, and the way through Steam uses Steam.
 
 ## When something doesn't work
 
@@ -291,7 +298,9 @@ The first place to look is `BepInEx/LogOutput.log`. It is written anew at every 
 | The normal title menu shows up | `winhttp.dll` and `BepInEx` have to lie directly beside `LUNACID.exe`. Some virus scanners remove `winhttp.dll`: check their quarantine. |
 | "The server program isn't here" | `BepInEx/server-program` is missing. Install again over the old files. |
 | A server says "other version" | One of you has an older client. Update both. |
-| Friends can't join from outside | UDP 27777 isn't forwarded, or the firewall blocks it. A VPN works without either. |
+| Friends can't join from outside | Look at **Host a server > Internet**: it says whether the router opened the port. If not, give them the code under **Steam**. If it did, the firewall may block the server. |
+| "Steam is running but didn't accept the game" | The account has to own Lunacid, and Steam and the game need the same rights: both as administrator, or neither. Then start the game again. |
+| Banned somebody by address and nobody gets in | People who come through Steam all have the address 127.0.0.1 on the server. `unban 127.0.0.1`, and ban by name or serial instead. |
 | A server is "offline", but it is running | The same as above, or its address changed. |
 | The game crashes or stays black after changing the drawing API | Start it again, it goes back to Direct3D 11. Or delete `BepInEx/config/lunacid.vulkan.txt`. |
 | The update says GitHub still hands out an older file | GitHub needs a few minutes after a new version. Try again in five. |
@@ -333,6 +342,7 @@ It is built on the work of others:
 | [HarmonyX](https://github.com/BepInEx/HarmonyX), [MonoMod](https://github.com/MonoMod/MonoMod), [Mono.Cecil](https://github.com/jbevain/cecil) | MIT |
 | [MoonSharp](https://www.moonsharp.org), the Lua inside | BSD 3-Clause |
 | [LiteNetLib](https://github.com/RevenantX/LiteNetLib), the network | MIT |
+| [Mono.Nat](https://github.com/mono/Mono.Nat), opening the port in the router | MIT, see `BepInEx/server-program/Mono.Nat-LICENSE.txt` |
 | [Concentus](https://github.com/lostromb/concentus), Opus for the voice chat | BSD 3-Clause, see `docs/Concentus-LICENSE.txt` |
 | [WineD3D](https://www.winehq.org), Direct3D through OpenGL, slightly changed | LGPL 2.1, see `BepInEx/opengl` |
 | Pirata One, Alegreya, Alegreya SC, [GNU Unifont](https://unifoundry.com/unifont/) (the last inside `Everything.ttf`, changed) | SIL Open Font License 1.1 |
