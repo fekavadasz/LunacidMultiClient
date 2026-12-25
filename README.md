@@ -150,6 +150,7 @@ These are the keys at the start. You can change most of them under **Settings > 
 | **B** | voice chat |
 | **X** | first person, over the left or right shoulder. Hold it to look around yourself |
 | **1**, **2** | weapon slots, and **3** on servers that have a third one |
+| **Mouse wheel** | next weapon (down), the one before (up) |
 | **Q**, **F** | next quick item, use it |
 | **C**, **V** | left and right ring |
 | **Ctrl**, **Shift** | crouch, sprint on and off |
