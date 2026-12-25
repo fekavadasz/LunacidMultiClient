@@ -157,7 +157,7 @@ function Remote:pose(k)
   head.localRotation = Quaternion.Slerp(head.localRotation, euler(clamp(self.pitch, -35, 30) * 0.7 - 20 * deep, 0, 0), k)
   local cloak = self.bones.Cloak
   if cloak then cloak.localRotation = Quaternion.Slerp(cloak.localRotation, euler(6 + 34 * run + 22 * air + sin(clock * 6 + self.id) * 5 * run, 0, 0), dt * 6) end
-  self.figure.localPosition = vec(0, self.feet + math.abs(sin(walk)) * 0.035 * run + 0.15 * down - hips * self.size, 0)
+  self.figure.localPosition = vec(0, self.feet + math.abs(sin(walk)) * 0.035 * run + 0.15 * down - hips * self.size, -(self.back or 0))
   self.figure.localRotation = euler(-88 * down + (self.swims and 35 or 0), 0, 0)
 
   if self.rig then self.rig.Drop = hips end

@@ -12,7 +12,8 @@ function chat.add(name, s, color)
   events.fire("together.chat", name and name .. "&r: " .. s or s)
 end
 
-local function clean(s) return trim((tostring(s):gsub("[%c<>]", ""))):sub(1, 200) end
+-- < and > would be read as tags on the way, here and on every server. These two look the same in our font.
+local function clean(s) return trim((tostring(s):gsub("%c", ""):gsub("<", "‹"):gsub(">", "›"))):sub(1, 200) end
 
 function chat.read_line(sender, r)
   if sender ~= 0 then return end
