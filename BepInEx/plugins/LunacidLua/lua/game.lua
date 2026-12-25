@@ -5,18 +5,18 @@ local con
 local nextLook, seen = 0, nil
 
 --- The game's CONTROL object while a save is being played, otherwise nil.
-function game.control() if alive(con) then return con end con = nil return nil end
+game.control = core.now.control
 --- Player_Control_scr, or nil in menus.
-function game.player() local c = game.control() return c and c.PL end
+game.player = core.now.player
 --- PlayerData: stats, bags, gold. What gets saved.
-function game.data() local c = game.control() return c and c.CURRENT_PL_DATA end
+game.data = core.now.data
 function game.scene() return SceneManager.GetActiveScene().name end
 function game.playing() local c = game.control() return c ~= nil and c.LOADED and c.Current_Gameplay_State == 0 end
 
-events.on("sceneLoaded", function(_, _, additive) if not additive then con = nil end end, -1000)
+events.on("sceneLoaded", function(_, _, additive) if not additive then con = nil core.now.set() end end, -1000)
 events.on("update", function()
   if con ~= nil and alive(con) then return end
-  con = nil
+  if con ~= nil then con = nil core.now.set() end
   if Time.unscaledTime < nextLook then return end
   nextLook = Time.unscaledTime + 0.25
   local c = Object.FindObjectOfType(CONTROL)
@@ -27,14 +27,12 @@ events.on("update", function()
   if not c.LOADED then print("The game didn't finish loading properly, carrying on without") c.LOADED = true end
   seen = nil
   con = c
+  core.now.set(c)
   events.fire("playerReady", c.PL, c)       -- the main menu has a CONTROL too, but nobody in it
 end, -1000)
 
 --- "RAPIER07" is a rapier at level 7, "Bomb12" twelve bombs: this gives the name alone.
-function game.bare(s)
-  if s == nil or StaticFuncs.IS_NULL(s) then return "" end
-  return trim((split(s, "|")[1]:gsub("%d", "")))
-end
+game.bare = core.now.bare
 
 local bags = { weapon = "WEPS", ring = "SPELLS", item = "ITEMS", material = "MATER" }
 local kinds = { weapon = 0, ring = 1, gold = 2, item = 3, material = 4 }

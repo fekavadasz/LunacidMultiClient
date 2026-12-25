@@ -26,6 +26,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 - Two keys for everything, first and third person, crouching, a crosshair editor, field of view and weapon position. If you like, you see your own body when you look down.
 - Drawing with Direct3D 11, Vulkan, Direct3D 12 or OpenGL. Window modes, frame limit, optional ray traced reflections.
 - "Play the story" still opens the normal single player game with your normal saves.
+- Pictures of your own as your character (`LUNACID_Data/EX1_IMG.png` to `EX3_IMG.png`) can have any size from 180 x 200 pixels up. The middle is shown, in the shape 9:10.
 
 **Modding**
 - Lua mods in plain text files, reloaded while the game runs.
@@ -145,7 +146,7 @@ These are the keys at the start. You can change most of them under **Settings > 
 | **F10** | the main menu, anywhere |
 | **F8** | the console, anywhere |
 | **Esc** | opens the menu too, or goes back |
-| **T** | chat |
+| **T** | chat, also in a game of your own |
 | **B** | voice chat |
 | **X** | first person, over the left or right shoulder. Hold it to look around yourself |
 | **1**, **2** | weapon slots, and **3** on servers that have a third one |
@@ -175,6 +176,8 @@ Servers can add keys of their own. They are listed under **Settings > Server set
 
 Anything else goes to the server as a command: `heal` is the same as `/heal` in the chat.
 
+The chat (**T**) also opens in single player. Nobody else reads it there, and it knows three commands of its own: `/help`, `/clear` and `/noclip`.
+
 ## Settings
 
 **F10 > Settings** has these pages: Account, General, Gameplay, Video, Audio, Crosshair, Keys, Camera, and Server settings while you are on a server.
@@ -183,6 +186,7 @@ Anything else goes to the server as a command: `heal` is the same as `/heal` in 
 - **Window mode and resolution** change when you click **Apply**, and go back by themselves after 15 seconds if you don't confirm.
 - **See your body** (Camera): in first person you see your feet and body when you look down. It is off at first.
 - **Menu sounds** (Audio): how loud the sounds of the client's own menus are. All the way down is silent.
+- **Enemy highlight** (Server settings): the color of the outline around enemies: red, cyan, yellow or purple. Only on servers that use it, and never through walls.
 - **Sliders:** hold Shift while dragging for finer steps. The round arrow puts the normal value back.
 
 Settings are kept in `BepInEx/config`, in the files called `lunacid.*`. Deleting one puts that part back to how it was at the start. Leave `lunacid.identity` alone: it is what servers recognise you by.
