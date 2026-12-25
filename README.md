@@ -13,6 +13,8 @@ You can also host a server yourself, straight out of the game, and write your ow
 - You see the other players walk, fight, cast and get hurt. Enemies, levers and, if the server wants it, loot are shared.
 - PvP, if the server switches it on.
 - Text chat and voice chat: push to talk, on and off, or always open. You can mute anybody for yourself.
+- Names and health bars above other players get smaller with the distance, and only show while you can see the player.
+- Names and chat show every typeable character, emoji too (in one colour). Arabic, Hebrew and Hindi are shown letter by letter, not joined.
 - Whatever a server needs (scripts, maps, models, sounds) is downloaded while you join. You don't install anything for a single server.
 
 **Hosting**
@@ -21,7 +23,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 - An admin menu in the game, bans, passwords, and characters that live on the server.
 
 **The game itself**
-- Two keys for everything, first and third person, crouching, a crosshair editor, field of view and weapon position.
+- Two keys for everything, first and third person, crouching, a crosshair editor, field of view and weapon position. If you like, you see your own body when you look down.
 - Drawing with Direct3D 11, Vulkan, Direct3D 12 or OpenGL. Window modes, frame limit, optional ray traced reflections.
 - "Play the story" still opens the normal single player game with your normal saves.
 
@@ -65,7 +67,7 @@ You know it worked when the game shows the client's own menu with **Servers**, *
 From version 2.39.0 on the client does this itself:
 
 1. In the main menu it compares its version with this repository, once at the start and then once an hour.
-2. If there is a newer one, a green bar appears with the button **Update and restart**. Nothing is downloaded before you click it.
+2. If there is a newer one, a green bar says "There is a newer version available", with its number, and asks "Do you want to update now?". Nothing is downloaded before you click **Yes**. **Not now** hides the bar until the next start of the game. (Version 2.39.0 has one button instead, **Update and restart**.)
 3. It downloads only the files that changed and checks each one against its SHA-256 in [`BepInEx/client-files.json`](BepInEx/client-files.json).
 4. The game closes, the files are swapped, and the game starts again. This takes a few seconds.
 
@@ -177,6 +179,8 @@ Anything else goes to the server as a command: `heal` is the same as `/heal` in 
 
 - **Drawing API** (Video > Rendering): Direct3D 11 is what the game was made for. Vulkan, Direct3D 12 and OpenGL can be faster or slower depending on your PC, so try them. A change counts from the next start, and if the game doesn't come up with it, the start after that goes back to Direct3D 11. Vulkan downloads [DXVK](https://github.com/doitsujin/dxvk) once.
 - **Window mode and resolution** change when you click **Apply**, and go back by themselves after 15 seconds if you don't confirm.
+- **See your body** (Camera): in first person you see your feet and body when you look down. It is off at first.
+- **Menu sounds** (Audio): how loud the sounds of the client's own menus are. All the way down is silent.
 - **Sliders:** hold Shift while dragging for finer steps. The round arrow puts the normal value back.
 
 Settings are kept in `BepInEx/config`, in the files called `lunacid.*`. Deleting one puts that part back to how it was at the start. Leave `lunacid.identity` alone: it is what servers recognise you by.
@@ -313,6 +317,6 @@ It is built on the work of others:
 | [LiteNetLib](https://github.com/RevenantX/LiteNetLib), the network | MIT |
 | [Concentus](https://github.com/lostromb/concentus), Opus for the voice chat | BSD 3-Clause, see `docs/Concentus-LICENSE.txt` |
 | [WineD3D](https://www.winehq.org), Direct3D through OpenGL, slightly changed | LGPL 2.1, see `BepInEx/opengl` |
-| Pirata One, Alegreya, Alegreya SC | SIL Open Font License 1.1 |
+| Pirata One, Alegreya, Alegreya SC, [GNU Unifont](https://unifoundry.com/unifont/) (the last inside `Everything.ttf`, changed) | SIL Open Font License 1.1 |
 
 The licence texts are in `BepInEx/plugins/LunacidLua/docs`, `BepInEx/plugins/LunacidLua/lua/fonts/LICENSES.txt` and `BepInEx/opengl`.

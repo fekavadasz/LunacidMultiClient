@@ -46,6 +46,7 @@ local shape = config({ stretched = false, cursor = 1, fps = 0 }, "lunacid.screen
 picture_shape = shape                                                              -- look.lua reads how the mouse should be read
 core.stretch(shape.stretched)
 core.cursor_size(shape.cursor or 1)
+ui.sounds(shape.menus or 0.6)
 core.undo(function() core.stretch(false) end)
 local function all_sizes()
   if sizes then return sizes end
@@ -182,6 +183,8 @@ function page.audio(g)
   local loud = 1 - d.SETT_MUSE                                                   -- the game writes down how much is missing
   local v = g:slider("Music", loud, 0, 1, 0.01, "%", 1)
   if v ~= loud then d.SETT_MUSE = 1 - v music(1 - v) keep() end
+  shape.menus = g:slider("Menu sounds", shape.menus or 0.6, 0, 1, 0.01, "%", 0.6)
+  ui.sounds(shape.menus)
   pick("Footsteps", "SETTING_EX0", STEPS, function() local p = me() local s = p and p:GetComponentInChildren(Player_Feet) if s then s:Reload() end end)
 end
 

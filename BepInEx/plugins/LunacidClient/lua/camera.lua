@@ -5,11 +5,12 @@
      basics.camera.third     are we looking from outside right now?
      basics.camera.free      is the key held to look around oneself?
      basics.camera.body      is there room to show the body?
+     basics.camera.below     looking through the eyes, and the own body should be there when one looks down
      basics.camera.eyes      a script: back into the head for now, there's a scope
      basics.camera.through(point)   where the world has to draw what should sit on the weapon: it has a lens of its own
      basics.camera.zoom      how much closer somebody aims ]]
-local camera = { third = false, body = false, eyes = false, zoom = 1 }
-local store = config({ third = false, side = 1, shoulder = 0.5, height = 0.12, lens = 60 }, "lunacid.camera")
+local camera = { third = false, body = false, below = false, eyes = false, zoom = 1 }
+local store = config({ third = false, side = 1, shoulder = 0.5, height = 0.12, lens = 60, legs = false }, "lunacid.camera")
 -- Where you hold your weapon, in centimetres: x to the right, y away from you, z up. "reach" is what y was called before 2.16, in metres and with 4 cm as its middle.
 store.x, store.z = store.x or 0, store.z or 0
 store.turn, store.tilt = store.turn or 0, store.tilt or 0            -- and how it's turned, in degrees: to the right, up
@@ -92,6 +93,7 @@ events.on("lateUpdate", function()
     core.lens():Turn(store.turn * level, store.tilt * level, long and 0.6 or 0.45)
     core.lens():Look(cam, HANDS, math.deg(2 * math.atan(math.tan(math.rad(store.lens * (long and 0.75 or 1)) / 2) / math.max(1, camera.zoom))), outside)
   end
+  camera.below = store.legs == true and cam ~= nil and c ~= nil and now == 1 and not camera.eyes
   if not cam or not c or not outside then off() return end
   if not view then view, rest = core.view(), cam.transform.localRotation end
   local dt = Time.unscaledDeltaTime
@@ -142,6 +144,7 @@ function camera.page(g)
     end
     if rule.side then g:text(string.format("To the side: %.2f", rule.side), { color = "dim" }) else store.shoulder = g:slider("To the side", store.shoulder, 0, 1.2, 0.05, nil, 0.5) end
     if rule.height then g:text(string.format("Height: %.2f", rule.height), { color = "dim" }) else store.height = g:slider("Height", store.height, 0, 0.8, 0.02, nil, 0.12) end
+    if contains(a, 1) then store.legs = g:toggle("See your body", store.legs == true, { note = "In first person: look down and your feet, legs and chest are there" }) end
     g:title("What you hold")
     store.lens = g:slider("Field of view", store.lens, 40, 100, 0.01, nil, 60)
     store.x = g:slider("X, left and right", store.x, -15, 15, 0.01, " cm", 0)
