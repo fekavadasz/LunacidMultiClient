@@ -746,7 +746,7 @@ with numbers, <code>admin remove 2</code> takes one off. Change it, replace it, 
 </tr>
 <tr>
 <td>F8</td>
-<td>the console, anywhere, also without a server: <code>serial</code> <code>connect ADDRESS</code> <code>disconnect</code> (or <code>dc</code>) <code>reconnect</code> <code>name NEW</code> <code>players</code> <code>say TEXT</code> <code>clear</code> <code>quit</code>. Anything else goes to the server as a command. Click a line to copy it</td>
+<td>the console, anywhere, also without a server: <code>serial</code> <code>connect ADDRESS</code> <code>disconnect</code> (or <code>dc</code>) <code>reconnect</code> <code>name NEW</code> <code>players</code> <code>say TEXT</code> <code>clear</code> <code>quit</code>, and keys: <code>bind mouse4 +jump</code> <code>unbind mouse4</code> <code>binds</code> <code>unbindall</code>, <code>actions</code> lists what a key can do. Anything else goes to the server as a command. Click a line to copy it</td>
 </tr>
 <tr>
 <td>T</td>
@@ -1326,7 +1326,7 @@ is what the PC doesn't tell. <code>core.shine()</code> has <code>Mirror</code>, 
 world has to draw something that belongs on the weapon.</p>
 <h2 id="keys-of-a-server">Keys of a server</h2>
 <p>A server can put keys of its own on everybody's keyboard. They show up under F10 &gt; Settings &gt; Server settings while somebody is there; every
-player can move them, and the server remembers where to, by serial (<code>data/scripts/server-keybinds.json</code>).</p>
+player can move them, and the server remembers where to, by serial (<code>data/scripts/server-keybinds.json</code>). In the F8 console they can put any number of further keys on it, <code>bind n +shop</code>: the <code>id</code> or the name is what to type, <code>actions</code> lists them.</p>
 <pre><code class="language-lua"><span style="color:#8a86a3">-- on the server: hears about the key</span>
 server.keybind{ id = &quot;shop&quot;, name = &quot;Shop&quot;, key = &quot;B&quot;, help = &quot;Buy things&quot;, down = function(player) open_shop(player) end }
 

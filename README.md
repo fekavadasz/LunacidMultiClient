@@ -76,7 +76,7 @@ If a file can't be replaced, the old files are put back and the menu tells you. 
 
 **What stays yours:** your settings in `BepInEx/config`, your saves, your servers, and other mods are never touched. A client file you changed yourself also stays, as long as the new version didn't change the same file.
 
-**1.0.0 is newer than every 2.x:** the numbers started again with release 1. A client from before calls that update v2.51.0, and shows 1.0.0 once it's installed.
+**1.0.0 is newer than every 2.x:** the numbers started again with release 1. A client from before calls that update by its inner number, something like v2.52.0, and shows 1.0.0 once it's installed.
 
 **From 2.40.0 or older to 2.41.0 or newer:** `LunacidTogether` and the Lua of the client are now inside `LunacidClient.dll`. At the first start the client moves the old folders `BepInEx/plugins/LunacidTogether` and `BepInEx/plugins/LunacidClient/lua` to `BepInEx/update/before 2.41.0`. Nothing in them is used any more. If you had changed something in there, it's still in that place, but it doesn't count now.
 
@@ -175,9 +175,16 @@ Servers can add keys of their own. They are listed under **Settings > Server set
 | `players` | who is here |
 | `say TEXT` | write into the chat |
 | `serial` | your serial. Only you see it, and only here |
+| `bind KEY ACTION` | one more key for something: `bind mouse4 +jump` |
+| `bind KEY COMMAND` | a key for a line of the console: `bind k say hello`. Several with `;` between them |
+| `bind KEY`, `unbind KEY` | shows what is on a key, takes it off |
+| `binds`, `unbindall` | lists all of them, takes all of them off |
+| `actions` | everything a key can do |
 | `clear`, `quit` | empty the console, close the game |
 
 Anything else goes to the server as a command: `heal` is the same as `/heal` in the chat.
+
+**Keys from the console** come on top of the ones in the settings, as many as you like. What a server put on a key of its own is in `actions` too while you are there: `bind n +shop`. That one only counts on servers that have it, anywhere else the key does what it did before. Keys are called `a`, `space`, `f3`, `leftshift`, `kp_5`, `mouse4`, `mwheelup`, `mwheeldown` and so on. Attack and Block can't be on the wheel.
 
 The chat (**T**) also opens in single player. Nobody else reads it there, and it knows three commands of its own: `/help`, `/clear` and `/noclip`.
 
