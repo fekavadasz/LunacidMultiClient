@@ -45,7 +45,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 3. Find your Lunacid folder: in Steam, right click Lunacid > **Manage** > **Browse local files**. It's the folder with `LUNACID.exe` in it.
 4. Open the ZIP. There is **one folder inside, `LunacidMultiClient-main`. Open that one too.**
 5. Select everything in it (`BepInEx`, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `steam_appid.txt`) and drag it into the Lunacid folder, next to `LUNACID.exe`. If Windows asks, let it replace the files.
-6. Start the game. The first start takes longer than usual.
+6. Start the game. The first start takes longer than usual. The client's menu comes after the game's own KIRA logo.
 
 It should look like this:
 
@@ -85,7 +85,7 @@ If a file can't be replaced, the old files are put back and the menu tells you. 
 1. In the main menu open **Settings > Account** and choose a name.
 2. Open **Servers** and pick one from **Public**, **Local network**, **Favorites** or **Recent**. If a friend gave you a code (`XXXX-XXXX-XXXX`) or an address, type it into the field at the bottom and click **Connect**.
 3. On the right, choose which of your saves to bring along. You bring that character's things. Some servers keep a character of their own for you instead.
-4. Click **Join**. The server's files are downloaded, then the level loads.
+4. Click **Join**. The server's files are downloaded, then the level loads. A full screen loading page stays until everything the server runs is ready and its keys count, so nothing is half there when you come in. If a script is broken or a server doesn't answer, you get in anyway after a while and are told what's missing.
 
 Your save is not changed by playing on a server unless you switch on **Save into this slot**.
 
@@ -187,6 +187,7 @@ The chat (**T**) also opens in single player. Nobody else reads it there, and it
 - **See your body** (Camera): in first person you see your feet and body when you look down. It is off at first.
 - **Menu sounds** (Audio): how loud the sounds of the client's own menus are. All the way down is silent.
 - **Enemy highlight** (Server settings): the color of the outline around enemies: red, cyan, yellow or purple. Only on servers that use it, and never through walls.
+- **Memory** (General): is tidied by itself whenever a level loads, and while you're in another window. The button does it right away.
 - **Sliders:** hold Shift while dragging for finer steps. The round arrow puts the normal value back.
 
 Settings are kept in `BepInEx/config`, in the files called `lunacid.*`. Deleting one puts that part back to how it was at the start. Leave `lunacid.identity` alone: it is what servers recognise you by.

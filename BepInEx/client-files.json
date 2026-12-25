@@ -1,5 +1,5 @@
 {
- "version": "2.45.0",
+ "version": "2.46.0",
  "files": {
   ".doorstop_version": {
    "sha256": "aab86e1db7618ee7d82b374862d73b7494e0267fa201410012a775de66f5eaba",
@@ -106,8 +106,8 @@
    "size": 12288
   },
   "BepInEx/plugins/LunacidClient/LunacidClient.dll": {
-   "sha256": "65363371a631b4540b6f9b326886bed190ca0ee89e8b66f7e0e92ecc6669a7c1",
-   "size": 641536
+   "sha256": "5b53f49527abec4a489759b624563a5c4e4784114d1f2ef4ce1cd34d75d7907b",
+   "size": 646656
   },
   "BepInEx/plugins/LunacidLua/Concentus.dll": {
    "sha256": "3cec4602cc795ef3729401e3a78f6ac50b56726e9746a77a5d328c2bf25007cc",
@@ -118,8 +118,8 @@
    "size": 98816
   },
   "BepInEx/plugins/LunacidLua/LunacidLua.dll": {
-   "sha256": "c48243819dda3d489f2ab8463813abc634bcb0cbc39295814433d8219f6b79e5",
-   "size": 458752
+   "sha256": "0aa9fbf9bfa23f6e69329824c0acbdda52e434cd74c7dfafbffe49424e54558b",
+   "size": 459264
   },
   "BepInEx/plugins/LunacidLua/MoonSharp.Interpreter.dll": {
    "sha256": "1db76110f21698639f55d28e21bddb536c0c497ceb741dee49fedcca9bcd1588",
@@ -134,8 +134,8 @@
    "size": 739147
   },
   "BepInEx/plugins/LunacidLua/docs/Guide.html": {
-   "sha256": "a6660dcc4cb4d3de813d198f192bd304b6a80bab1c5dec3aa19ca3cc0250f29f",
-   "size": 87093
+   "sha256": "c05099240d84b974ddf2a89b3b4da8d2aa683b9e835c8b0d8c32589ccd18045a",
+   "size": 87164
   },
   "BepInEx/plugins/LunacidLua/docs/THIRD-PARTY.txt": {
    "sha256": "568048ff0ab695e0fa1bdbe88375caee2d22c6d17f661e3a3af1add2ffef7b77",
@@ -230,8 +230,8 @@
    "size": 17640
   },
   "BepInEx/plugins/LunacidLua/lua/prelude.lua": {
-   "sha256": "b0de7ea94d17a34ef6e6df7f7434decb1cb4b8803d6d5644fe4c9e31b71b9fd0",
-   "size": 5875
+   "sha256": "e1ce6b45d04847989f8b3dae136b5b9ab62e07881301d1357d83956fc3174f58",
+   "size": 5939
   },
   "BepInEx/plugins/LunacidLua/lua/widgets.lua": {
    "sha256": "067d4404fae59838348f1d0214d763aae7a4a340f7755409e1db26d231ba2724",
@@ -246,7 +246,7 @@
    "size": 98304
   },
   "BepInEx/server-program/LunacidServer.exe": {
-   "sha256": "e4b83dfb4c702aecc8584132a892ebc5801aadc81468cba6260895758dde31bd",
+   "sha256": "f72233533bb7bf3daf4371c82b8cfcf177ef5d9098e82a67dd24a286a82a9628",
    "size": 147456
   },
   "BepInEx/server-program/LunacidServer.exe.config": {

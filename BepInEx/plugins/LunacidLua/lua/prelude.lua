@@ -51,8 +51,8 @@ function class(parent)
   end })
 end
 
---- Keys by the names of KeyCode: keydown("F5"), keyheld("LeftShift"). Always false while somebody types into a menu, except for the F keys.
-local function key(f) return function(k) if ui.typing() and not (type(k) == "string" and k:find("^F%d")) then return false end return f(type(k) == "string" and KeyCode[k] or k) end end
+--- Keys by the names of KeyCode: keydown("F5"), keyheld("LeftShift"). Always false while somebody types into a menu, except for the F keys, and behind a loading screen.
+local function key(f) return function(k) if ui.shut() then return false end if ui.typing() and not (type(k) == "string" and k:find("^F%d")) then return false end return f(type(k) == "string" and KeyCode[k] or k) end end
 keydown, keyheld, keyup = key(function(k) return Input.GetKeyDown(k) end), key(function(k) return Input.GetKey(k) end), key(function(k) return Input.GetKeyUp(k) end)
 --- "a/b/c.txt" -> "a/b", "c.txt"
 function splitpath(p) for i = #p, 1, -1 do local c = p:sub(i, i) if c == "/" or c == "\\" then return p:sub(1, i - 1), p:sub(i + 1) end end return "", p end
