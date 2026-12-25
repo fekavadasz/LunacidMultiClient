@@ -62,7 +62,7 @@ game.player().transform.position
 </tbody>
 </table>
 <p>A mod can have more files: <code>require "stuff.enemies"</code> runs <code>stuff/enemies.lua</code> once and returns what it returned. What <code>main.lua</code> returns is what other mods get from <code>mods.get("your.id")</code>. Each mod has its own global variables, so two mods never get in each other's way.</p>
-<p>A BepInEx plugin written in C# can run a Lua file too: <code>LunacidLua.Core.RunFile(this, "script.lua")</code>, next to its DLL.</p>
+<p>A BepInEx plugin written in C# can run a Lua file too: <code>LunacidLua.Core.RunFile(this, "script.lua")</code>, next to its DLL. <code>LunacidLua.Core.Embed(this)</code> runs whole mods that are inside the DLL, as resources called <code>mods/NAME/mod.json</code>, <code>mods/NAME/main.lua</code> and so on.</p>
 <h2 id="how-your-files-are-read-and-run">How your files are read and run</h2>
 <ol>
 <li>BepInEx starts <code>LunacidLua.dll</code>. That creates one Lua machine (MoonSharp, a Lua written in C#) inside the game and

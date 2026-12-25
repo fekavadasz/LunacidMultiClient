@@ -75,6 +75,8 @@ If a file can't be replaced, the old files are put back and the menu tells you. 
 
 **What stays yours:** your settings in `BepInEx/config`, your saves, your servers, and other mods are never touched. A client file you changed yourself also stays, as long as the new version didn't change the same file.
 
+**From 2.40.0 or older to 2.41.0 or newer:** `LunacidTogether` and the Lua of the client are now inside `LunacidClient.dll`. At the first start the client moves the old folders `BepInEx/plugins/LunacidTogether` and `BepInEx/plugins/LunacidClient/lua` to `BepInEx/update/before 2.41.0`. Nothing in them is used any more. If you had changed something in there, it's still in that place, but it doesn't count now.
+
 **By hand:** the same steps as [Installing](#installing), over the old files. That also repairs a client that is missing something, and it is how you get from an older version to the first one with the updater.
 
 ## Joining a server
@@ -295,8 +297,7 @@ If you report a problem under [Issues](https://github.com/fekavadasz/LunacidMult
 | `BepInEx/core` | BepInEx, the mod loader |
 | `BepInEx/patchers` | chooses the drawing API before the engine starts |
 | `BepInEx/plugins/LunacidLua` | the core: Lua, menus, network, models, sound, voice |
-| `BepInEx/plugins/LunacidClient` | the main menu, server browser, hosting, console, keys, crosshair, updates |
-| `BepInEx/plugins/LunacidTogether` | playing together, all in Lua |
+| `BepInEx/plugins/LunacidClient` | one file, `LunacidClient.dll`: the main menu, server browser, hosting, console, keys, crosshair, updates and playing together, with its Lua inside. An `icon.ico` you put next to it becomes the picture in the taskbar |
 | `BepInEx/server-program` | the server and a basic server's scripts |
 | `BepInEx/opengl` | the files for drawing with OpenGL |
 | `BepInEx/client-files.json` | the version and the checksum of every file, for the updater |

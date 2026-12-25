@@ -1,5 +1,5 @@
 {
- "version": "2.40.0",
+ "version": "2.41.0",
  "files": {
   ".doorstop_version": {
    "sha256": "aab86e1db7618ee7d82b374862d73b7494e0267fa201410012a775de66f5eaba",
@@ -106,68 +106,8 @@
    "size": 12288
   },
   "BepInEx/plugins/LunacidClient/LunacidClient.dll": {
-   "sha256": "f834b684c60c16391d5ba83e3a4bfc2cdbeb9461c6d31bebcd2c8df5f837fe19",
-   "size": 89088
-  },
-  "BepInEx/plugins/LunacidClient/icon.ico": {
-   "sha256": "5d9caa3743bd14ce2566e7b35af4fcf4dfe1161c13785419085c9c0aa9772a1f",
-   "size": 159353
-  },
-  "BepInEx/plugins/LunacidClient/lua/binds.lua": {
-   "sha256": "7e05442278000402e4ffd5f77b05d063017f7aea9333773a2180acb31da56ce5",
-   "size": 13646
-  },
-  "BepInEx/plugins/LunacidClient/lua/camera.lua": {
-   "sha256": "aad789eba06e40f7430f6853a4132ddec6765bcbf1cf4ad4cc7c89e0f7364800",
-   "size": 10563
-  },
-  "BepInEx/plugins/LunacidClient/lua/crosshair.lua": {
-   "sha256": "a869c7f04d959691c4396cbc85eeb1d211b8dc67d7ac836df034d04a176426da",
-   "size": 5083
-  },
-  "BepInEx/plugins/LunacidClient/lua/game_page.lua": {
-   "sha256": "c631091cf5cfd51cf1716c5e5be6bc83b5b5552411a2bdbadc0832b76a53b17b",
-   "size": 14935
-  },
-  "BepInEx/plugins/LunacidClient/lua/inspect.lua": {
-   "sha256": "6281022ef95b06f38cf0dcf73d67e092f97dacf9491c5bbca7dcb4f5f4832e58",
-   "size": 9597
-  },
-  "BepInEx/plugins/LunacidClient/lua/look.lua": {
-   "sha256": "ce94fbb750b5b3526d9358688598bfe4c91d67abb33488210b334eda1a2940ec",
-   "size": 1070
-  },
-  "BepInEx/plugins/LunacidClient/lua/main.lua": {
-   "sha256": "2d23f73fe88db3ec15bcab969afb1df06b38668331940aa9fbc6b4bb27fbe448",
-   "size": 4163
-  },
-  "BepInEx/plugins/LunacidClient/lua/mod.json": {
-   "sha256": "be1e1a4b26e8ac3467a3d4189df31577fc51abba6af3a8410e190e72df569e21",
-   "size": 244
-  },
-  "BepInEx/plugins/LunacidClient/lua/performance.lua": {
-   "sha256": "4a807dd60fa74a652d53d66cdcad099900e6215b1a017f33c0f09c2b2e926de5",
-   "size": 17884
-  },
-  "BepInEx/plugins/LunacidClient/lua/server_keys.lua": {
-   "sha256": "53557875b5f87a332fbdacf21bd7e1f4fae4aeb3b9834a161651e7089b55a203",
-   "size": 9438
-  },
-  "BepInEx/plugins/LunacidClient/lua/slots.lua": {
-   "sha256": "808d71b168acd5a88bde010f0100078e175b48886bc9b18a17e937a38f8ec4b8",
-   "size": 736
-  },
-  "BepInEx/plugins/LunacidClient/lua/sounds/cloth.wav": {
-   "sha256": "32667eaca9d05923190d0da0dadfe9fb63425b186322a4ed01e1948a4343f753",
-   "size": 19448
-  },
-  "BepInEx/plugins/LunacidClient/lua/sounds/flick.wav": {
-   "sha256": "556f47d90363f26c2a1d7c7f23f564a3530eb28a2d289d78d296da5c2d144316",
-   "size": 10628
-  },
-  "BepInEx/plugins/LunacidClient/lua/window_mode.lua": {
-   "sha256": "1abb7a0042174cc0cd24f01e6bf6f5d562b57a4aca353c65ba03fd4ff6d394b1",
-   "size": 3860
+   "sha256": "72a4b192203401ae3c129d588c887d265d6804a77136ed78020b8f960542997f",
+   "size": 636416
   },
   "BepInEx/plugins/LunacidLua/Concentus.dll": {
    "sha256": "3cec4602cc795ef3729401e3a78f6ac50b56726e9746a77a5d328c2bf25007cc",
@@ -178,8 +118,8 @@
    "size": 98816
   },
   "BepInEx/plugins/LunacidLua/LunacidLua.dll": {
-   "sha256": "f2f18a1103b4f44b91aaaf0de595f011c54bd17d03b2938612292afa7081f70a",
-   "size": 449024
+   "sha256": "3842b4e681f279fd36cadfc75c3827063cb6e31b6d6f5faab4d7fce1502a7084",
+   "size": 450560
   },
   "BepInEx/plugins/LunacidLua/MoonSharp.Interpreter.dll": {
    "sha256": "1db76110f21698639f55d28e21bddb536c0c497ceb741dee49fedcca9bcd1588",
@@ -194,8 +134,8 @@
    "size": 739147
   },
   "BepInEx/plugins/LunacidLua/docs/Guide.html": {
-   "sha256": "b3e10e77dfd686e215ca00306d3786d3f2469f3a2e6a1f2b30b4886c740d858c",
-   "size": 86582
+   "sha256": "662d64b08d70eb7a746969396fd21006e54097538e8cbf0e10835ac963fda436",
+   "size": 86760
   },
   "BepInEx/plugins/LunacidLua/docs/THIRD-PARTY.txt": {
    "sha256": "568048ff0ab695e0fa1bdbe88375caee2d22c6d17f661e3a3af1add2ffef7b77",
@@ -301,129 +241,13 @@
    "sha256": "885fb537c6896fb0304c74bc3f631e5d0c96fe443b40ce406af58619e6e133e7",
    "size": 8243
   },
-  "BepInEx/plugins/LunacidTogether/body.lua": {
-   "sha256": "cc0e5a7aca35a563305af70b476c982944ece7730546db377eea59b4fdf8352f",
-   "size": 2672
-  },
-  "BepInEx/plugins/LunacidTogether/bridge.lua": {
-   "sha256": "77780fc793d6cdc6e37696709e6fe4a2ae957f57ea85cd4552e6755b417b935c",
-   "size": 2846
-  },
-  "BepInEx/plugins/LunacidTogether/casts.lua": {
-   "sha256": "651824c83d4184cb3499006c1779056963a89e3ec51c474fcab13226948ad1c5",
-   "size": 11017
-  },
-  "BepInEx/plugins/LunacidTogether/chat.lua": {
-   "sha256": "6a008979893cc78cd53ebebc2685fb1f44db4cfd0506b3cff84876c81a544d6d",
-   "size": 3882
-  },
-  "BepInEx/plugins/LunacidTogether/fence.lua": {
-   "sha256": "5063570db44bf975209bc080e917becf82ee5c9246e8d298cf8a4f7de2b0eeae",
-   "size": 55777
-  },
-  "BepInEx/plugins/LunacidTogether/hands.lua": {
-   "sha256": "1a7e566d8acc12e3693237be2c0ac1118756571e627b4e988cb7ad33a25bf816",
-   "size": 1795
-  },
-  "BepInEx/plugins/LunacidTogether/hold.lua": {
-   "sha256": "f95a995ba38a09a7c9349eed8ad0aad2759928e8709248cc2c7c7571a90ac982",
-   "size": 12815
-  },
-  "BepInEx/plugins/LunacidTogether/join.lua": {
-   "sha256": "dcc1e3f0da05a0db4f4392add8604d3060c0012a56940ea829748d3e30f4f57e",
-   "size": 17419
-  },
-  "BepInEx/plugins/LunacidTogether/kit.lua": {
-   "sha256": "a3c1ced6b5f82d824bd19503d80ea8b7c95a2ad75cabfec147c37eb224057035",
-   "size": 13213
-  },
-  "BepInEx/plugins/LunacidTogether/looks.lua": {
-   "sha256": "ce008f478060aef818875f5329b08d60e7eaac940ca6962ce5138e36c480bb6d",
-   "size": 2348
-  },
-  "BepInEx/plugins/LunacidTogether/loot.lua": {
-   "sha256": "ed30f018470330bba38b555ec4ab67e0c334cb4e4a519bc27547c378d3b87226",
-   "size": 4098
-  },
-  "BepInEx/plugins/LunacidTogether/main.lua": {
-   "sha256": "3ab07ef0fa28da793523994230d2d7c02d48ce1ed338584af35c3878a0f98795",
-   "size": 16664
-  },
-  "BepInEx/plugins/LunacidTogether/menu.jpg": {
-   "sha256": "c8bacee3d48900ac3651ef515e0be0eaf07ba30d9100fbc1db078b275a9973a5",
-   "size": 129710
-  },
-  "BepInEx/plugins/LunacidTogether/menu.lua": {
-   "sha256": "4f12e33c77f6fc3cf1e4202fa3ed911a70dff656cf1ea0ffce95ab5ae92a34da",
-   "size": 5555
-  },
-  "BepInEx/plugins/LunacidTogether/mod.json": {
-   "sha256": "e19ebe3fb2fc5c8cf1771104d059c95185d3265a2de40a9b7184bdd8d5982dba",
-   "size": 211
-  },
-  "BepInEx/plugins/LunacidTogether/mybody.lua": {
-   "sha256": "c538f5f27dc555b5885b5aaca8cbecfb4761be64fbab465e9a4671d97465b0a1",
-   "size": 3982
-  },
-  "BepInEx/plugins/LunacidTogether/noclip.lua": {
-   "sha256": "1ae67785da905f3cff4dc34997598d4a1cb9ed2725ddad5ed3b3c025d2667b29",
-   "size": 2115
-  },
-  "BepInEx/plugins/LunacidTogether/ops.lua": {
-   "sha256": "7ea94cfbce9bccdda6aa7620e93f72f3c648ab1bb8c4a0c626053d80a851e446",
-   "size": 15273
-  },
-  "BepInEx/plugins/LunacidTogether/pvp.lua": {
-   "sha256": "013dea478fc30d016e06e7c01acd83c72de9f05012929e56b8f410b9e838e520",
-   "size": 15501
-  },
-  "BepInEx/plugins/LunacidTogether/remote.lua": {
-   "sha256": "0f183b4f45cada390e6511d8b9ca24512f945af647be1523fc9873505aad5aa4",
-   "size": 18573
-  },
-  "BepInEx/plugins/LunacidTogether/scripts.lua": {
-   "sha256": "d9dff84178edc5e8a77047bcaffbf798133948cd6fc22905421edf1ece8a6c0d",
-   "size": 8398
-  },
-  "BepInEx/plugins/LunacidTogether/sounds.lua": {
-   "sha256": "9bcb1f656282f92b6ba65763ac537b64c35ae7551daf4b5d2386c088f63015c3",
-   "size": 4344
-  },
-  "BepInEx/plugins/LunacidTogether/voice.lua": {
-   "sha256": "760cac27e5246ae0522caea570a4c1e7d2a5f4e259b2e19e1d8d348790d57e98",
-   "size": 5237
-  },
-  "BepInEx/plugins/LunacidTogether/voice/idle.png": {
-   "sha256": "3b01014d8f7e0c6ba3f13c287f920a650444795d35c38811d7de36752b6111f0",
-   "size": 971
-  },
-  "BepInEx/plugins/LunacidTogether/voice/muted.png": {
-   "sha256": "e93c797375c3d2ace3fd75d8a743502b3e7516c8f549399f7a69f534ab83ea50",
-   "size": 1644
-  },
-  "BepInEx/plugins/LunacidTogether/voice/none.png": {
-   "sha256": "e93c797375c3d2ace3fd75d8a743502b3e7516c8f549399f7a69f534ab83ea50",
-   "size": 1644
-  },
-  "BepInEx/plugins/LunacidTogether/voice/speaking.png": {
-   "sha256": "b15261e1bf0c339a1956bde334056bae289c351c6bb3613d321f1bddec6b0b88",
-   "size": 1805
-  },
-  "BepInEx/plugins/LunacidTogether/wild.lua": {
-   "sha256": "29c227d9f2220cd0018c6507537fc09be4b09a54b6c9768f80b89a52230b03d6",
-   "size": 6149
-  },
-  "BepInEx/plugins/LunacidTogether/world.lua": {
-   "sha256": "add9842169e4a16bdefdaa50ebc3c553964c862efb7f537c67a878525d5f537c",
-   "size": 27722
-  },
   "BepInEx/server-program/LiteNetLib.dll": {
    "sha256": "b39c2205fc6b09173928d24455acaad92964fd93fd86433ad98f9a26942ae54e",
    "size": 98304
   },
   "BepInEx/server-program/LunacidServer.exe": {
-   "sha256": "b2364fdeea73b9a2c4351b021eb8cd6abd34e5545afbc23cd9362456a16cf2b3",
-   "size": 147968
+   "sha256": "7527ba6b333404d539cd8cf06ee8758b3ba0d2a14456ec0d180d05deddf1b1a3",
+   "size": 147456
   },
   "BepInEx/server-program/LunacidServer.exe.config": {
    "sha256": "d3ac458f80301bf7e6b9428a5a479317a613e0145a23d98315a3a3906ba9436a",

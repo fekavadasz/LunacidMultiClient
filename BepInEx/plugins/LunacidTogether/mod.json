@@ -1,8 +1,0 @@
-{
-  "id": "lunacid.together",
-  "name": "Lunacid Together",
-  "version": "2.40.0",
-  "author": "fekavadasz",
-  "description": "Play with your friends, together or against each other. F8",
-  "main": "main.lua"
-}
