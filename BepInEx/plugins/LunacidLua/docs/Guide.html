@@ -1173,6 +1173,10 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <td>a coloured line around these players, only where they can be seen. Call it again when the list changes, <code>me.highlight()</code> ends it. Each player picks the colour under F10 &gt; Settings &gt; Server settings, which shows it while a script uses this. Needs 2.45.0</td>
 </tr>
 <tr>
+<td><code>me.map_title("The Arena")</code></td>
+<td>the big name in the middle when a map loads. <code>""</code> shows nothing at all, without the bars too. Set it once, or for each map in <code>on("level")</code>: the game shows it three seconds after a map begins. <code>me.map_title()</code> gives the game's own back from the next map on. Needs 2.47.0</td>
+</tr>
+<tr>
 <td><code>me.inventory{ weapons = 3, settings = false }</code></td>
 <td>changes the inventory while your script runs: a third place for a weapon, no settings page. Without it the inventory is the game's own. <code>me.inventory()</code> gives it back</td>
 </tr>
