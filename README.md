@@ -29,7 +29,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 - Pictures of your own as your character (`LUNACID_Data/EX1_IMG.png` to `EX3_IMG.png`) can have any size from 180 x 200 pixels up. The middle is shown, in the shape 9:10.
 
 **Modding**
-- Lua mods in plain text files, reloaded while the game runs.
+- Lua mods in plain text files. Turn each one off, on or start it again while the game runs. What's off stays off.
 - Server scripts in the same language, with a part for the server and a part for the players.
 
 ## What you need
@@ -155,7 +155,7 @@ These are the keys at the start. You can change most of them under **Settings > 
 | **Ctrl**, **Shift** | crouch, sprint on and off |
 | **R**, **Z** | reload, inspect the weapon |
 | **Tab**, **I** | inventory. On servers with a scoreboard Tab shows that instead |
-| **F1** | Lua mods: list, reload, console |
+| **F1** | Lua mods: turn them on and off, restart, console |
 | **F5**, **F7** | admin menu and PvP menu, on servers that have them |
 
 Servers can add keys of their own. They are listed under **Settings > Server settings** while you are there.
@@ -217,7 +217,7 @@ events.on("playerJump", function(player)
 end)
 ```
 
-Start the game and press **F1**. Your mod is in the list. Change the file, press **Reload all mods**, and the change is there without a restart.
+Start the game and press **F1**. Your mod is in the list. Change the file, press **Restart** beside it, and the change is there without a restart.
 
 Mods can hook any function of the game, add items and weapons, load models, maps and sounds, and draw menus. This comes with the client:
 
