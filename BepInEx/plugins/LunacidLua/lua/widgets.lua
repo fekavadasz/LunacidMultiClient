@@ -11,12 +11,26 @@ local function switch(m, on)
   end, true)
 end
 
+--- The client itself runs as two mods inside one DLL. To a player it's one thing, so it's one line here.
+local function listed()
+  local r, client = {}, nil
+  for _, m in ipairs(mods.list()) do
+    if m.id == "lunacid.basics" or m.id == "lunacid.together" then
+      if m.error then m.error = m.name .. ": " .. m.error end
+      if client then client.running, client.error = client.running and m.running, client.error or m.error
+      else client = m r[#r + 1] = m end
+      client.id, client.name, client.description = "lunacid.client", "Lunacid Client", "Playing with others, your keys, your crosshair and how you see your weapon. F10 opens its menu."
+    else r[#r + 1] = m end
+  end
+  return r
+end
+
 ui.window{
   id = "lua", key = "F1", title = "Lua", subtitle = "Lunacid Lua " .. LUNACID_LUA, width = 540,
   draw = function(g)
     tab = g:tabs({ "Mods", "Console" }, tab)
     if tab == 1 then
-      local l = mods.list()
+      local l = listed()
       if #l == 0 then g:note("No Lua mods yet. Put a folder with a mod.json and a main.lua into BepInEx/plugins.") end
       table.sort(l, function(a, b) if a.own ~= b.own then return a.own end return a.name:lower() < b.name:lower() end)      -- own ones first, and nothing jumps when one starts again
       for _, m in ipairs(l) do
@@ -35,7 +49,7 @@ ui.window{
           end
         end, (m.running or m.off) and {} or { color = "bad" })
       end
-      g:row({ 1, 1 }, function(g) if g:button("Reload all mods", { style = "primary", tip = "Reads every file again. Handy while writing a mod." }) then mods.reload() ui.toast("Lua mods reloaded") end end,
+      g:row({ 1, 1 }, function(g) if g:button("Reload all mods", { tip = "Reads every file again. Handy while writing a mod." }) then mods.reload() ui.toast("Lua mods reloaded") end end,
         function(g) if g:button("Open the mods folder") then core.show(core.game .. "/BepInEx/plugins") end end)
       g:note("The guide is in BepInEx/plugins/LunacidLua/docs.")
     else

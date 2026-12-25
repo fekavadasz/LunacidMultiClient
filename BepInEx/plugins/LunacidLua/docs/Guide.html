@@ -553,7 +553,7 @@ ui.hud(function(g, w, h)                          <span style="color:#8a86a3">--
   g:write(20, 20, 160, 30, &quot;Hi&quot;, { align = &quot;center&quot; })
 end)
 </code></pre>
-<p>The game goes on behind a menu. Beside it you can click the game's own buttons, and what lies under it can't be hit. While you're walking around, click beside the menu to look and fight again, and press Left Alt to get back to the menu. Menus can be dragged by their title. In a text box the keyboard belongs to the box, except for the F keys.</p>
+<p>The game goes on behind a menu. Beside it you can click the game's own buttons, and what lies under it can't be hit. While you're walking around, click beside the menu to look and fight again, and press Left Alt to get back to the menu. Menus can be dragged by their title. When a new level loads, the open one closes. In a text box the keyboard belongs to the box, except for the F keys.</p>
 <table>
 <thead>
 <tr>
@@ -577,6 +577,10 @@ end)
 <tr>
 <td><code>i = g:choice(s, { "A", "B" }, i)</code></td>
 <td>a line with an arrow on each side, like in the game's settings</td>
+</tr>
+<tr>
+<td><code>i = g:dropdown(s, { "A", "B" }, i, {custom, hint})</code></td>
+<td>A line with a button that opens a list with a search box in it. Returns <code>i</code> while nothing was picked, the number of the row that was, or what the player typed. <code>i</code> can also be a text of your own that is no row. <code>custom</code> is optional: <code>custom(text)</code> gives back the text to take, or <code>nil</code> and why not, and adds the row &quot;Custom value…&quot;. <code>hint</code> is the grey text in the search box. Client only, server scripts don't have it</td>
 </tr>
 <tr>
 <td><code>v = g:toggle(s, v, {note})</code>, <code>v = g:slider(s, v, min, max, step, unit or function, normal)</code></td>
@@ -742,7 +746,7 @@ with numbers, <code>admin remove 2</code> takes one off. Change it, replace it, 
 </tr>
 <tr>
 <td>F8</td>
-<td>the console, anywhere, also without a server: <code>serial</code> <code>connect ADDRESS</code> <code>disconnect</code> (or <code>dc</code>) <code>reconnect</code> <code>name NEW</code> <code>players</code> <code>say TEXT</code> <code>clear</code> <code>quit</code>. Anything else goes to the server as a command. Click a line to copy it</td>
+<td>the console, anywhere, also without a server: <code>serial</code> <code>connect ADDRESS</code> <code>disconnect</code> (or <code>dc</code>) <code>reconnect</code> <code>name NEW</code> <code>players</code> <code>say TEXT</code> <code>clear</code> <code>quit</code>, and keys: <code>bind mouse4 +jump</code> <code>unbind mouse4</code> <code>binds</code> <code>unbindall</code>, <code>actions</code> lists what a key can do. Anything else goes to the server as a command. Click a line to copy it</td>
 </tr>
 <tr>
 <td>T</td>
@@ -1322,7 +1326,7 @@ is what the PC doesn't tell. <code>core.shine()</code> has <code>Mirror</code>, 
 world has to draw something that belongs on the weapon.</p>
 <h2 id="keys-of-a-server">Keys of a server</h2>
 <p>A server can put keys of its own on everybody's keyboard. They show up under F10 &gt; Settings &gt; Server settings while somebody is there; every
-player can move them, and the server remembers where to, by serial (<code>data/scripts/server-keybinds.json</code>).</p>
+player can move them, and the server remembers where to, by serial (<code>data/scripts/server-keybinds.json</code>). In the F8 console they can put any number of further keys on it, <code>bind n +shop</code>: the <code>id</code> or the name is what to type, <code>actions</code> lists them.</p>
 <pre><code class="language-lua"><span style="color:#8a86a3">-- on the server: hears about the key</span>
 server.keybind{ id = &quot;shop&quot;, name = &quot;Shop&quot;, key = &quot;B&quot;, help = &quot;Buy things&quot;, down = function(player) open_shop(player) end }
 
