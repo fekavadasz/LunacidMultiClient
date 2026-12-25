@@ -186,6 +186,7 @@ The chat (**T**) also opens in single player. Nobody else reads it there, and it
 - **Window mode and resolution** change when you click **Apply**, and go back by themselves after 15 seconds if you don't confirm.
 - **See your body** (Camera): in first person you see your feet and body when you look down. It is off at first.
 - **Menu sounds** (Audio): how loud the sounds of the client's own menus are. All the way down is silent.
+- **Enemy highlight** (Server settings): the color of the outline around enemies: red, cyan, yellow or purple. Only on servers that use it, and never through walls.
 - **Sliders:** hold Shift while dragging for finer steps. The round arrow puts the normal value back.
 
 Settings are kept in `BepInEx/config`, in the files called `lunacid.*`. Deleting one puts that part back to how it was at the start. Leave `lunacid.identity` alone: it is what servers recognise you by.
