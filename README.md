@@ -26,6 +26,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 **The game itself**
 - Two keys for everything, first and third person, crouching, a crosshair editor, field of view and weapon position. If you like, you see your own body when you look down.
 - Drawing with Direct3D 11, Vulkan, Direct3D 12 or OpenGL. Window modes, frame limit, optional ray traced reflections.
+- Your Discord profile can show what you play: the story or a server, the map, and how many players are there. One switch turns it off.
 - "Play the story" still opens the normal single player game with your normal saves.
 - Pictures of your own as your character (`LUNACID_Data/EX1_IMG.png` to `EX3_IMG.png`) can have any size from 180 x 200 pixels up. The middle is shown, in the shape 9:10.
 
@@ -200,6 +201,7 @@ The chat (**T**) also opens in single player. Nobody else reads it there, and it
 **F10 > Settings** has these pages: Account, General, Gameplay, Video, Audio, Crosshair, Keys, Camera, and Server settings while you are on a server.
 
 - **Search settings** at the top finds a setting on any page, Server settings too, and you can change it right there. Other words for the same thing work as well: "refresh rate" finds the frame limit, "mouse speed" the sensitivity. Escape or **Clear** brings the pages back.
+- **Discord Rich Presence** (Account): shows on your Discord profile that you play Lunacid, where, and for how long. It is on at first. Discord has to run on the same PC, before or after the game.
 - **Drawing API** (Video > Rendering): Direct3D 11 is what the game was made for. Vulkan, Direct3D 12 and OpenGL can be faster or slower depending on your PC, so try them. A change counts from the next start, and if the game doesn't come up with it, the start after that goes back to Direct3D 11. Vulkan downloads [DXVK](https://github.com/doitsujin/dxvk) once.
 - **Frame limit** (Video > Screen): a list you can search. For a number that is not in it, type it, or pick **Custom value…**: anything from 10 to 1000. This is how many pictures the game draws in a second, it does not change your monitor.
 - **Window mode and resolution** change when you click **Apply**, and go back by themselves after 15 seconds if you don't confirm.
@@ -287,7 +289,8 @@ Switch it on in **Host a server**, in **F5 > Scripts**, or with `start my-thing`
 - **Lua mods you install yourself are not.** A mod in `BepInEx/plugins` can do anything a program can. Only install mods from people you trust.
 - **Your serial** is how servers recognise you, for bans and saved characters. It is made from your mainboard and system disk, and only hashes leave your PC. It is shown in one place, your own F8 console.
 - **The client doesn't stop cheaters.** It runs on the player's PC, so somebody who changes it can cheat. Use a password if you want to play among friends.
-- **What it connects to:** the servers you join and those in the lists you look at, and GitHub for updates, the public server list and, if you choose Vulkan, DXVK. A public STUN server (Google or Cloudflare) tells the client its own internet address for the code. While you host, the server talks to your router, and the way through Steam uses Steam.
+- **Discord:** anybody who can see your activity on Discord can read the server's name, the map, the number of players and how long you have been playing. Addresses and join codes are never sent, not even when they are part of a server's name. Switch it off under **Settings > Account**, and nothing is sent.
+- **What it connects to:** the servers you join and those in the lists you look at, and GitHub for updates, the public server list and, if you choose Vulkan, DXVK. A public STUN server (Google or Cloudflare) tells the client its own internet address for the code. While you host, the server talks to your router, and the way through Steam uses Steam. For Rich Presence it talks to the Discord app on your PC.
 
 ## When something doesn't work
 
