@@ -76,6 +76,8 @@ If a file can't be replaced, the old files are put back and the menu tells you. 
 
 **What stays yours:** your settings in `BepInEx/config`, your saves, your servers, and other mods are never touched. A client file you changed yourself also stays, as long as the new version didn't change the same file.
 
+**1.0.0 is newer than every 2.x:** the numbers started again with release 1. A client from before calls that update v2.51.0, and shows 1.0.0 once it's installed.
+
 **From 2.40.0 or older to 2.41.0 or newer:** `LunacidTogether` and the Lua of the client are now inside `LunacidClient.dll`. At the first start the client moves the old folders `BepInEx/plugins/LunacidTogether` and `BepInEx/plugins/LunacidClient/lua` to `BepInEx/update/before 2.41.0`. Nothing in them is used any more. If you had changed something in there, it's still in that place, but it doesn't count now.
 
 **By hand:** the same steps as [Installing](#installing), over the old files. That also repairs a client that is missing something, and it is how you get from an older version to the first one with the updater.
@@ -150,7 +152,7 @@ These are the keys at the start. You can change most of them under **Settings > 
 | **B** | voice chat |
 | **X** | first person, over the left or right shoulder. Hold it to look around yourself |
 | **1**, **2** | weapon slots, and **3** on servers that have a third one |
-| **Mouse wheel** | next weapon (down), the one before (up) |
+| **Mouse wheel** | next weapon (down), the one before (up). It can go on any key except Attack and Block |
 | **Q**, **F** | next quick item, use it |
 | **C**, **V** | left and right ring |
 | **Ctrl**, **Shift** | crouch, sprint on and off |
