@@ -26,6 +26,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 - Two keys for everything, first and third person, crouching, a crosshair editor, field of view and weapon position. If you like, you see your own body when you look down.
 - Drawing with Direct3D 11, Vulkan, Direct3D 12 or OpenGL. Window modes, frame limit, optional ray traced reflections.
 - "Play the story" still opens the normal single player game with your normal saves.
+- Pictures of your own as your character (`LUNACID_Data/EX1_IMG.png` to `EX3_IMG.png`) can have any size from 180 x 200 pixels up. The middle is shown, in the shape 9:10.
 
 **Modding**
 - Lua mods in plain text files, reloaded while the game runs.
@@ -145,7 +146,7 @@ These are the keys at the start. You can change most of them under **Settings > 
 | **F10** | the main menu, anywhere |
 | **F8** | the console, anywhere |
 | **Esc** | opens the menu too, or goes back |
-| **T** | chat |
+| **T** | chat, also in a game of your own |
 | **B** | voice chat |
 | **X** | first person, over the left or right shoulder. Hold it to look around yourself |
 | **1**, **2** | weapon slots, and **3** on servers that have a third one |
@@ -174,6 +175,8 @@ Servers can add keys of their own. They are listed under **Settings > Server set
 | `clear`, `quit` | empty the console, close the game |
 
 Anything else goes to the server as a command: `heal` is the same as `/heal` in the chat.
+
+The chat (**T**) also opens in single player. Nobody else reads it there, and it knows four commands of its own: `/help`, `/clear`, `/heal` and `/noclip`.
 
 ## Settings
 
