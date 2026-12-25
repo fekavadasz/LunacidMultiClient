@@ -1,6 +1,16 @@
 -- F1: which Lua mods run, what they say, and a line to try things in.
 local tab, search, line, history = 1, "", "", {}
 
+--- Turns a mod on or off, or starts it again (on == nil), and says how it went.
+local function switch(m, on)
+  if on == nil then mods.restart(m.id) else mods.set(m.id, on) end
+  after(0, function()                         -- behind the switching, that waits for the next picture as well
+    for _, n in ipairs(mods.list()) do
+      if n.id == m.id then ui.toast(n.name .. (n.error and " didn't start" or n.off and " is off" or on == nil and " restarted" or " is on"), { color = n.error and "bad" or nil }) end
+    end
+  end, true)
+end
+
 ui.window{
   id = "lua", key = "F1", title = "Lua", subtitle = "Lunacid Lua " .. LUNACID_LUA, width = 540,
   draw = function(g)
@@ -8,13 +18,22 @@ ui.window{
     if tab == 1 then
       local l = mods.list()
       if #l == 0 then g:note("No Lua mods yet. Put a folder with a mod.json and a main.lua into BepInEx/plugins.") end
+      table.sort(l, function(a, b) if a.own ~= b.own then return a.own end return a.name:lower() < b.name:lower() end)      -- own ones first, and nothing jumps when one starts again
       for _, m in ipairs(l) do
         g:card(function(g)
-          g:row({ 3, 90 }, function(g)
-            g:text(m.name .. "  " .. m.version, { gap = 2 })
-            g:note(m.error and "Stopped: " .. m.error or m.description ~= "" and m.description or (m.author ~= "" and "by " .. m.author or m.id))
-          end, function(g) g:text(m.running and "running" or "off", { color = m.running and "good" or "bad", align = "right" }) end)
-        end, m.running and {} or { color = "bad" })
+          local about = m.error and "Stopped: " .. m.error or m.description ~= "" and m.description or (m.author ~= "" and "by " .. m.author or m.id)
+          if m.own then
+            g:row({ 1, 84 }, function(g)
+              local on = g:toggle(m.name .. "  " .. m.version, not m.off, { note = about })
+              if on == m.off then switch(m, on) end
+            end, function(g) if not m.off then g:space(4) if g:button("Restart", { height = 28, tip = "Reads its files again" }) then switch(m) end end end)
+          else
+            g:row({ 3, 90 }, function(g)
+              g:text(m.name .. "  " .. m.version, { gap = 2 })
+              g:note(about)
+            end, function(g) g:text(m.running and "part of the client" or "off", { color = m.running and "dim" or "bad", align = "right" }) end)
+          end
+        end, (m.running or m.off) and {} or { color = "bad" })
       end
       g:row({ 1, 1 }, function(g) if g:button("Reload all mods", { style = "primary", tip = "Reads every file again. Handy while writing a mod." }) then mods.reload() ui.toast("Lua mods reloaded") end end,
         function(g) if g:button("Open the mods folder") then core.show(core.game .. "/BepInEx/plugins") end end)

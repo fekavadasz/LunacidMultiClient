@@ -242,6 +242,14 @@ function hook.after(class, method, f, order) end
 function hook.replace(class, method, f) end
 ---@param id string
 function mods.get(id) end
+---Turns a mod on or off, also after the next start. A moment later. false: no such mod, or part of the client
+---@return boolean
+function mods.set(id, on) end
+---Starts a mod again from its files
+---@return boolean
+function mods.restart(id) end
+---{ id, name, version, author, description, running, off, own, error, folder } of every mod
+function mods.list() end
 function after(seconds, f, real) end
 function every(seconds, f, real) end
 function start(f, ...) end

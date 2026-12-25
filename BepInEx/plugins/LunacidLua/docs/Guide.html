@@ -22,7 +22,7 @@ events.on(&quot;playerJump&quot;, function(player)
   player.jumpHeight = 6          <span style="color:#8a86a3">-- moon boots</span>
 end)
 </code></pre>
-<p>Start the game, press <strong>F1</strong>. Your mod is in the list. Change something in <code>main.lua</code>, press <strong>Reload all mods</strong>, done. The <strong>Console</strong> tab shows what your mod prints and every error with its line, and you can try single lines there:</p>
+<p>Start the game, press <strong>F1</strong>. Your mod is in the list. Change something in <code>main.lua</code>, press <strong>Restart</strong> beside it, done. The <strong>Console</strong> tab shows what your mod prints and every error with its line, and you can try single lines there:</p>
 <pre><code class="language-lua">game.give(&quot;weapon&quot;, &quot;RAPIER&quot;)
 game.player().transform.position
 </code></pre>
@@ -57,11 +57,12 @@ game.player().transform.position
 </tr>
 <tr>
 <td><code>enabled</code></td>
-<td><code>false</code> switches it off</td>
+<td><code>false</code> switches it off and hides it from F1. The switch in F1 is the easier way</td>
 </tr>
 </tbody>
 </table>
 <p>A mod can have more files: <code>require "stuff.enemies"</code> runs <code>stuff/enemies.lua</code> once and returns what it returned. What <code>main.lua</code> returns is what other mods get from <code>mods.get("your.id")</code>. Each mod has its own global variables, so two mods never get in each other's way.</p>
+<p>The switch beside a mod in F1 turns it off, also after the next start of the game, until somebody turns it on again. Mods that <code>depends</code> on it stop with it. For scripts: <code>mods.set("your.id", false)</code>, <code>mods.restart("your.id")</code>, <code>mods.list()</code>. The first two do it a moment later and return <code>false</code> for what's part of the client.</p>
 <p>A BepInEx plugin written in C# can run a Lua file too: <code>LunacidLua.Core.RunFile(this, "script.lua")</code>, next to its DLL. <code>LunacidLua.Core.Embed(this)</code> runs whole mods that are inside the DLL, as resources called <code>mods/NAME/mod.json</code>, <code>mods/NAME/main.lua</code> and so on.</p>
 <h2 id="how-your-files-are-read-and-run">How your files are read and run</h2>
 <ol>
@@ -75,7 +76,7 @@ game.player().transform.position
 <li>From then on the core calls your functions: 60 times a second for <code>update</code>, or whenever the game is about to run a
    method you hooked. When you touch an object of the game, a bridge turns it into the real C# object and back.</li>
 <li>An error stops only that one call. It's written to F1 with file and line, the game carries on.</li>
-<li>Everything a mod registered is remembered. <strong>Reload all mods</strong> in F1 undoes it all and reads the files again.</li>
+<li>Everything a mod registered is remembered. <strong>Reload all mods</strong> in F1 undoes it all and reads the files again. The switch and <strong>Restart</strong> beside each mod do the same for that one alone.</li>
 </ol>
 <h2 id="talking-to-the-game">Talking to the game</h2>
 <p>Every class of the game and of Unity is there under its own name. Private things too. <strong>Game classes.html</strong> next to this guide lists them all, with a search box.</p>
@@ -1171,6 +1172,10 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <tr>
 <td><code>me.highlight{ 2, 5 }</code></td>
 <td>a coloured line around these players, only where they can be seen. Call it again when the list changes, <code>me.highlight()</code> ends it. Each player picks the colour under F10 &gt; Settings &gt; Server settings, which shows it while a script uses this. Needs 2.45.0</td>
+</tr>
+<tr>
+<td><code>me.map_title("The Arena")</code></td>
+<td>the big name in the middle when a map loads. <code>""</code> shows nothing at all, without the bars too. Set it once, or for each map in <code>on("level")</code>: the game shows it three seconds after a map begins. <code>me.map_title()</code> gives the game's own back from the next map on. Needs 2.47.0</td>
 </tr>
 <tr>
 <td><code>me.inventory{ weapons = 3, settings = false }</code></td>
