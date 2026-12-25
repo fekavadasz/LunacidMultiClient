@@ -999,7 +999,7 @@ other mods, and a call that never ends is stopped. This is what it has, besides 
 </tr>
 <tr>
 <td><code>server.send(event, ...)</code></td>
-<td>to <code>server.receive</code>. From <code>on("ready")</code> on the server's side both can talk</td>
+<td>to <code>server.receive</code>. What a script sends while it loads arrives right after <code>on("ready")</code> on the server's side (before client 2.46.0 it was lost)</td>
 </tr>
 <tr>
 <td><code>content</code></td>
