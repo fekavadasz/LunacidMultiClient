@@ -209,6 +209,7 @@ The chat (**T**) also opens in single player. Nobody else reads it there, and it
 - **See your body** (Camera): in first person you see your feet and body when you look down. It is off at first.
 - **Menu sounds** (Audio): how loud the sounds of the client's own menus are. All the way down is silent.
 - **Enemy highlight** (Server settings): the color of the outline around enemies: red, cyan, yellow or purple. Only on servers that use it, and never through walls.
+- **Pause singleplayer in the background** (General): the game keeps running while you are in another window. Switch this on and the story stops until you come back. Menus, loading and servers never stop. It is off at first.
 - **Memory** (General): is tidied by itself whenever a level loads, and while you're in another window. The button does it right away.
 - **Sliders:** hold Shift while dragging for finer steps. The round arrow puts the normal value back.
 
