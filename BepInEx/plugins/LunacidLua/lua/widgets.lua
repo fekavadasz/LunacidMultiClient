@@ -60,7 +60,7 @@ ui.window{
       end)
       local enter
       line, enter = g:input("", line, { placeholder = "game.player().transform.position", max = 400, history = "lua", stay = true })
-      g:row({ 1, 1 }, function(g) if g:button("Run", { style = "primary" }) then enter = true end end, function(g) if g:button("Clear") then core.clear() end end)
+      g:row({ 1, 1 }, function(g) if g:button("Run") then enter = true end end, function(g) if g:button("Clear") then core.clear() end end)
       if enter and trim(line) ~= "" then
         print("> " .. line)
         local ok, r = pcall(core.eval, "return " .. line)

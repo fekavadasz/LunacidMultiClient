@@ -544,7 +544,7 @@ ui.window{
     on = g:toggle(&quot;Switch&quot;, on, { note = &quot;What it does&quot; })
     size = g:slider(&quot;Size&quot;, size, 1, 10, 0.5, &quot; m&quot;)
     name = g:input(&quot;Name&quot;, name, { placeholder = &quot;nobody&quot; })
-    if g:button(&quot;Go&quot;, { style = &quot;primary&quot; }) then ui.toast(&quot;Gone!&quot;) end
+    if g:button(&quot;Go&quot;) then ui.toast(&quot;Gone!&quot;) end
   end,
 }
 
@@ -568,7 +568,7 @@ end)
 </tr>
 <tr>
 <td><code>g:button(s, {style, on, icon, enabled, tip, height})</code></td>
-<td>Returns <code>true</code> when clicked, and which mouse button. Styles: <code>"primary"</code>, <code>"danger"</code></td>
+<td>Returns <code>true</code> when clicked, and which mouse button. Style: <code>"danger"</code>, red letters</td>
 </tr>
 <tr>
 <td><code>tab = g:tabs({"A", "B"}, tab)</code></td>
