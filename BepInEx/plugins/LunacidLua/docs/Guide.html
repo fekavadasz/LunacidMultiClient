@@ -770,6 +770,9 @@ in the Public tab. A server is only listed if it really answers at its address.<
 <p><strong>The global list.</strong> The Public tab also reads <code>global_list.json</code> from github.com/fekavadasz/LunacidServerList:
 <code>[ { &quot;name&quot;: &quot;My server&quot;, &quot;code&quot;: &quot;XXXX-XXXX-XXXX&quot; } ]</code>. Only codes of public addresses count, and a code can be
 turned back into the address, so only list a server whose address may be known.</p>
+<p><strong>The public switch.</strong> <em>Show it in the public server list</em> on the Host page (<code>"public": true</code> in server.json) puts a server that runs from the
+game's menu under Public for everybody who has Steam running, with its name, description and number of players. It uses a Steam lobby, so there's no list to run and
+nothing to forward. People join it through Steam. It's gone when the server stops. A server started with <code>start-server.cmd</code> can't be there.</p>
 <h3 id="joining">Joining</h3>
 <p>Nobody joins out of a running save. You pick a character and a save in the main menu, connect, the files arrive, and only then your
 character is loaded, at the place the <strong>server</strong> decides. Dying brings you back there too. With <code>"characters": "own"</code> people bring
