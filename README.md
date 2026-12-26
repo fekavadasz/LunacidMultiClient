@@ -20,6 +20,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 **Hosting**
 - Share one of your saves, start a temporary server for one evening, or keep a server in a folder of its own.
 - Friends from outside can usually join without you touching your router: the server opens its port by itself, and where that doesn't work there is a way through Steam.
+- You decide whether your server shows up in the public server list. It's off until you switch it on.
 - The server is a separate small program. It runs without the game, without Steam and without a graphics card, so it can move to another PC.
 - An admin menu in the game, bans, passwords, and characters that live on the server.
 
@@ -105,7 +106,7 @@ Open **Host a server** in the main menu. There are three ways:
 | **Temporary server** | For one evening. What people did there is gone afterwards, the settings on the page stay. |
 | **Saved servers** | A folder beside `LUNACID.exe` with its own settings, scripts and players. **Save a basic server** makes a new one. |
 
-Set the name, password and number of players, click **Start and join**, and send your friends the code from **How people join**.
+Set the name, password and number of players (without a name it's called after you, like "Ann's server"), click **Start and join**, and send your friends the code from **How people join**.
 
 ### Letting friends in from outside
 
@@ -119,6 +120,14 @@ Nobody has to go into the router's settings if one of the first two works. Windo
 Don't want anybody from the internet? Switch off **Let people in from the internet** before you start the server.
 
 A normal code is your IP address and port written differently, and it can be turned back into them. A code with **S** is your Steam account written differently, and while you play together the two PCs can still see each other's address. Give codes only to people who may know that.
+
+### The public server list
+
+**Show it in the public server list** is off at first. Switched on, everybody with the client finds your server under **Servers > Public** and can join, unless it has a password. You can change it while the server runs. It disappears when the server stops.
+
+- The list works through Steam: you and the people looking at it need Steam running before the game starts. It needs nothing from your router.
+- It shows the server's name, description and number of players. Your internet address isn't on it, but your Steam account can be found out, and while somebody plays with you the two PCs can see each other's address.
+- A server started with `start-server.cmd` can't be on it.
 
 ### Running it on another PC
 
@@ -140,6 +149,7 @@ Every server has one. Most of it can be set in the menu.
 |---|---|
 | `name`, `description`, `password`, `port`, `players` | what they say |
 | `open_port` | `true`: opens the port in the router by itself, and lets people in through Steam if the game started the server |
+| `public` | `true`: shows up in the public server list while it runs from the game's menu |
 | `spawn` | where everybody starts, for example `{ "level": "HUB_01" }` |
 | `characters` | `"own"`: people bring a save. `"server"`: characters live on the server |
 | `pvp`, `loot` | hurting each other, shared pickups |
@@ -209,6 +219,7 @@ The chat (**T**) also opens in single player. Nobody else reads it there, and it
 - **See your body** (Camera): in first person you see your feet and body when you look down. It is off at first.
 - **Menu sounds** (Audio): how loud the sounds of the client's own menus are. All the way down is silent.
 - **Enemy highlight** (Server settings): the color of the outline around enemies: red, cyan, yellow or purple. Only on servers that use it, and never through walls.
+- **Pause singleplayer in the background** (General): the game keeps running while you are in another window. Switch this on and the story stops until you come back. Menus, loading and servers never stop. It is off at first.
 - **Memory** (General): is tidied by itself whenever a level loads, and while you're in another window. The button does it right away.
 - **Sliders:** hold Shift while dragging for finer steps. The round arrow puts the normal value back.
 
