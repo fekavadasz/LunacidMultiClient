@@ -25,6 +25,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 - An admin menu in the game, bans, passwords, and characters that live on the server.
 
 **The game itself**
+- Everybody has a full body made from their portrait: it walks, runs, jumps, swims, blocks and casts, and it strikes differently with a sword, a spear, a dagger, a claw or a bow. Models a server brings along move the same way.
 - Two keys for everything, first and third person, crouching, a crosshair editor, field of view and weapon position. If you like, you see your own body when you look down.
 - Drawing with Direct3D 11, Vulkan, Direct3D 12 or OpenGL. Window modes, frame limit, optional ray traced reflections.
 - Your Discord profile can show what you play: the story or a server, the map, and how many players are there. One switch turns it off.
