@@ -121,6 +121,8 @@ Nobody has to go into the router's settings if one of the first two works. Windo
 - **Same network:** your server shows up under **Local network** by itself.
 - **VPN** (Radmin, Hamachi, ZeroTier, Tailscale): choose the tab **VPN** for the right code.
 
+The server's own window lists these codes too (since 1.0.20), with what each one is for. Type `code` in it to see them again.
+
 Don't want anybody from the internet? Switch off **Let people in from the internet** before you start the server.
 
 A normal code is your IP address and port written differently, and it can be turned back into them. A code with **S** is your Steam account written differently, and while you play together the two PCs can still see each other's address. Give codes only to people who may know that.
