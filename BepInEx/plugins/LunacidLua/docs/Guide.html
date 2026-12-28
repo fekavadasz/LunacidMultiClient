@@ -608,7 +608,7 @@ end)
 </tr>
 <tr>
 <td><code>i = g:grid(list, columns, height, function(item, i, x, y, w, h, over) end)</code></td>
-<td>0 columns: as many as fit</td>
+<td></td>
 </tr>
 <tr>
 <td><code>g:picture(texture, height)</code>, <code>g:colors({...})</code>, <code>g:tip(text, height)</code></td>
@@ -711,16 +711,15 @@ events.on("together.message", function(channel, sender, value) ... end)
 <li><em>Temporary server</em>: nothing people do there is kept, only the settings on the page.</li>
 <li><em>Saved servers</em>: every folder beside LUNACID.exe with a <code>server.json</code> in it. <em>Save a basic server</em> makes a new one, with the admin menu and the script <code>welcome</code> to start from.</li>
 </ul>
-<p>The program for all of them is in <code>BepInEx/server-program</code> and comes with the client. A saved folder has its own copy for <code>start-server.cmd</code>: <code>start-server.cmd</code> takes a newer one from there by itself, as long as the folder is beside LUNACID.exe. A folder saved before 1.0.10 needs the new <code>start-server.cmd</code> from there once, and on another PC you copy the program over by hand.</p>
+<p>The program for all of them is in <code>BepInEx/server-program</code> and comes with the client. A saved folder has its own copy for <code>start-server.cmd</code>: after an update, copy the new <code>LunacidServer.exe</code> from there.</p>
 <p><strong>On a server PC:</strong> copy the server's folder (a saved one, or <code>LunacidServer</code>) there and start <code>start-server.cmd</code> (or <code>LunacidServer.exe</code> in cmd). Forward
 the UDP port (27777) in the router. Type <code>serial</code> in your F8 console, click it to copy, and in the server's window: <code>admin add YOUR-SERIAL</code>. From then on you can do everything
 from inside the game with <strong>F5</strong> (the script <code>admin</code>).</p>
 <pre><code>LunacidServer.exe --port 27778 --name "Second server" --dir D:\\servers\\two      several on one PC
-sh start-server.sh                                                              on Linux, with the Linux program LunacidServer beside it
-dotnet publish standalone -c Release -f net8.0 -r linux-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true      makes that program, from the source in LunacidLua
+dotnet build standalone -c Release -f net8.0                                    for Linux, from the source in LunacidLua
 </code></pre>
 <p>Files next to it: <code>server.json</code> (settings, with comments), <code>scripts/</code>, <code>data/</code> (admins, bans, keys, characters, what scripts
-store, logs). Commands: type <code>help</code> in the line that starts with <code>&gt;</code>. <code>restart</code> closes the whole server and opens it again.</p>
+store, logs). Commands: type <code>help</code>.</p>
 <p><strong>The admin menu is a script</strong> like any other: <code>scripts/admin</code>. F5 or <code>/admin</code> opens it for admins: people, scripts, settings, bans and the
 server's console. Admins are made by serial (<code>admin add SERIAL</code>, or F5 &gt; People), never by name, because anybody can change theirs. <code>admins</code> lists them
 with numbers, <code>admin remove 2</code> takes one off. Change it, replace it, or take <code>"admin"</code> out of <code>"scripts"</code> and nobody has one.</p>
@@ -762,12 +761,7 @@ with numbers, <code>admin remove 2</code> takes one off. Change it, replace it, 
 <h3 id="what-a-server-puts-on-your-pc">What a server puts on your PC</h3>
 <p>Everything a server's scripts need lands in <code>BepInEx/server-resources/&lt;server&gt;/&lt;script&gt;/</code>: client.lua, models, pictures, maps, with their
 real names. Nobody has to install anything to play with a server's grappling hook, maps or weapons. A file is downloaded again only when it changed,
-and every file is checked before it runs, so editing one there just brings the server's version back. The folder can be deleted at any time.
-Everything is encrypted by the server and stays encrypted on your PC: models, pictures, sounds, texts and scripts. The <code>.lua</code> files of a script's <code>client</code> list are compiled as
-well. Only players who join get the keys, and files are opened in memory only. This makes stealing them hard, not impossible: your PC has to run and show it all, so somebody
-skilled who changes the client can still get at it. What nobody may see belongs in server.lua.</p>
-<p>For server owners: the key of the files is in the server's <code>data/files.key</code>. Keep it to yourself, and take it along when you move the server. Without it there is a new one, and
-everybody downloads everything once more.</p>
+and every file is checked before it runs, so editing one there just brings the server's version back. The folder can be deleted at any time.</p>
 <p>The combat is one of those scripts too: <code>scripts/pvp</code>, with everything it does in its <code>client</code> folder. There's no combat mod any more.</p>
 <p>Servers can only send scripts that run behind the fence (below), never whole mods. A whole mod can do anything on a PC, so any server
 you join could take it over.</p>
@@ -800,7 +794,7 @@ The same goes for health, bags and hits: the players' games report them.</p>
 <pre><code>LunacidServer/scripts/my-thing/
   resource.json
   server.lua        runs only on the server, nobody else ever gets it
-  client.lua        sent to every player and runs on their PC, compiled and encrypted
+  client.lua        sent to every player and runs on their PC
   files/logo.png    sent along
 
 {
@@ -875,7 +869,7 @@ end)
 </tr>
 <tr>
 <td><code>server.players()</code> <code>server.player("nam")</code></td>
-<td>who's here; the start of a name, a whole serial or a number</td>
+<td>who's here; the start of a name, a serial or a number</td>
 </tr>
 <tr>
 <td><code>server.store(defaults)</code></td>
@@ -1021,7 +1015,7 @@ other mods, and a call that never ends is stopped. This is what it has, besides 
 </tr>
 <tr>
 <td><code>me</code></td>
-<td><code>id()</code> <code>name()</code> <code>playing()</code> <code>level()</code> <code>pos()</code> <code>look()</code> <code>eyes()</code> <code>velocity()</code> <code>grounded()</code> <code>crouching()</code> <code>health()</code> <code>max_health()</code> <code>weapon()</code> <code>model()</code> <code>admin()</code>, and <code>set_velocity(v)</code> <code>push(v)</code> <code>teleport(v, yaw)</code> <code>heal(n)</code> <code>hurt(n)</code> <code>speed(x)</code> <code>jump(x)</code> <code>gravity(x)</code> <code>freeze(on)</code> <code>message(text)</code>. For moving somebody yourself: <code>touching()</code> <code>swimming()</code> <code>frozen()</code> <code>wish()</code> (where the keys point) <code>walk_speed()</code> <code>jump_speed()</code> <code>fall_gravity()</code> <code>no_fall()</code> <code>jump_sound()</code> <code>hand()</code> (where the hand is). <code>safe(on)</code>: nothing can hurt them. <code>feet(f)</code>: f("step"), f("land"), f("jump") in place of the game's own sounds. <code>picture()</code>: their profile picture as text, <code>ui.picture(text)</code> makes a picture of it again</td>
+<td><code>id()</code> <code>name()</code> <code>playing()</code> <code>level()</code> <code>pos()</code> <code>look()</code> <code>eyes()</code> <code>velocity()</code> <code>grounded()</code> <code>crouching()</code> <code>health()</code> <code>max_health()</code> <code>weapon()</code> <code>model()</code> <code>admin()</code>, and <code>set_velocity(v)</code> <code>push(v)</code> <code>teleport(v, yaw)</code> <code>heal(n)</code> <code>hurt(n)</code> <code>speed(x)</code> <code>jump(x)</code> <code>gravity(x)</code> <code>freeze(on)</code> <code>message(text)</code>. For moving somebody yourself: <code>touching()</code> <code>swimming()</code> <code>frozen()</code> <code>wish()</code> (where the keys point) <code>walk_speed()</code> <code>jump_speed()</code> <code>fall_gravity()</code> <code>no_fall()</code> <code>jump_sound()</code> <code>hand()</code> (where the hand is). <code>safe(on)</code>: nothing can hurt them. <code>feet(f)</code>: f("step"), f("land"), f("jump") in place of the game's own sounds. <code>picture()</code>: their account picture as text, <code>ui.picture(text)</code> makes a picture of it again</td>
 </tr>
 <tr>
 <td><code>players()</code></td>
@@ -1037,7 +1031,7 @@ other mods, and a call that never ends is stopped. This is what it has, besides 
 </tr>
 <tr>
 <td><code>files("maps/")</code> <code>read("maps/arena.json")</code></td>
-<td>what came along with the script, but not the Lua of the <code>client</code> list</td>
+<td>what came along with the script</td>
 </tr>
 <tr>
 <td><code>ui</code></td>
@@ -1201,8 +1195,8 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <td>closer, recoil, swinging arms for the others, and the directions ahead, right, up</td>
 </tr>
 <tr>
-<td><code>world.shot(id)</code></td>
-<td>that player's arms jump, and you get the place where their barrel ends</td>
+<td><code>world.shot(id, at)</code></td>
+<td>that player's arms jump, and you get the place where their barrel ends. <code>at</code> is what they hit: their gun points there</td>
 </tr>
 <tr>
 <td><code>world.sound(file, at, volume, { pitch, far })</code></td>
