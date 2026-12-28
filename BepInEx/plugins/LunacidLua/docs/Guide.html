@@ -1092,7 +1092,9 @@ server.on("join", function(player) player:give("weapon", "ICE FANG") player:mode
 <p>Drop a <code>.glb</code> into <code>LunacidServer/scripts/characters/models</code>, save, done: it's in everybody's F3 menu. A <code>.png</code> with the same name
 is its picture. <code>models/names.json</code> gives it a nicer name and says who made it: <code>{ "frog": { "name": "Frog Knight", "by": "somebody" } }</code>,
 also <code>"scale": 1.1</code>, and <code>"arms": 0.7</code> when its sleeves hide the weapon.
-In first person you see the arms of that model. They need bones for the fingers to hold things nicely (index, middle, ring, pinky, thumb, 1 to 3). What somebody picks is kept by serial. Smaller files join faster: textures of 1024 are plenty.</p>
+In first person you see the arms of that model. They need bones for the fingers to hold things nicely (index, middle, ring, pinky, thumb, 1 to 3). Hair, skirts, capes, ribbons, tails and ears swing by themselves when they have bones of their own. Which ones is read from the springs of a VRM file
+(rename the .vrm to .glb), in all other files from the names of the bones: <code>Hair_L_01</code>, <code>Skirt_Back_02</code>, <code>Tail1</code>, <code>Cape_01</code>, <code>Ear_L</code>. Without such bones nothing swings.
+What somebody picks is kept by serial. Smaller files join faster: textures of 1024 are plenty.</p>
 <h3 id="guns-and-knives-the-arsenal-script">Guns and knives: the arsenal script</h3>
 <p><code>scripts/arsenal/client/weapons.lua</code> is one table with everything: damage by distance and body part, rate, magazine, spread, recoil,
 zoom, where it sits in the hand. Change a number, save, and everybody has it. <code>client/tracks.lua</code> has every
@@ -1193,8 +1195,8 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <td>closer, recoil, swinging arms for the others, and the directions ahead, right, up</td>
 </tr>
 <tr>
-<td><code>world.shot(id)</code></td>
-<td>that player's arms jump, and you get the place where their barrel ends</td>
+<td><code>world.shot(id, at)</code></td>
+<td>that player's arms jump, and you get the place where their barrel ends. <code>at</code> is what they hit: their gun points there</td>
 </tr>
 <tr>
 <td><code>world.sound(file, at, volume, { pitch, far })</code></td>

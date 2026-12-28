@@ -25,11 +25,13 @@ You can also host a server yourself, straight out of the game, and write your ow
 - An admin menu in the game, bans, passwords, and characters that live on the server.
 
 **The game itself**
+- Everybody has a full body made from their portrait: it walks, runs, jumps, swims, blocks and casts, and it strikes differently with a sword, a spear, a dagger, a claw or a bow. Models a server brings along move the same way. Their hair, skirts, capes, tails and ears swing by themselves when the model has bones for them.
 - Two keys for everything, first and third person, crouching, a crosshair editor, field of view and weapon position. If you like, you see your own body when you look down.
 - Drawing with Direct3D 11, Vulkan, Direct3D 12 or OpenGL. Window modes, frame limit, optional ray traced reflections.
 - Your Discord profile can show what you play: the story or a server, the map, and how many players are there. One switch turns it off.
 - "Play the story" still opens the normal single player game with your normal saves.
 - Pictures of your own as your character (`LUNACID_Data/EX1_IMG.png` to `EX3_IMG.png`) can have any size from 180 x 200 pixels up. The middle is shown, in the shape 9:10.
+- A profile picture of its own, separate from your character: your Steam picture by itself, or any PNG or JPG you add.
 
 **Modding**
 - Lua mods in plain text files. Turn each one off, on or start it again while the game runs. What's off stays off.
@@ -96,6 +98,8 @@ Your save is not changed by playing on a server unless you switch on **Save into
 
 To leave: **F10 > Disconnect**, or type `dc` in the F8 console.
 
+If you get disconnected, kicked or banned, or can't get in, a window over the main menu says so and gives the reason.
+
 ## Hosting a server
 
 Open **Host a server** in the main menu. There are three ways:
@@ -137,9 +141,9 @@ Copy the folder of a saved server there and start `start-server.cmd`. To make yo
 admin add YOUR-SERIAL
 ```
 
-After that, **F5** in the game opens the admin menu. `help` in the server's window lists every command.
+After that, **F5** in the game opens the admin menu. `help` in the server's window lists every command, `restart` closes the server and opens it again. You type in the line at the bottom that starts with `>`.
 
-After a client update, copy the new `LunacidServer.exe` and `Mono.Nat.dll` from `BepInEx/server-program` into the folders of servers you start with `start-server.cmd`. Servers started from the game always use the new one.
+Servers started from the game always use the newest server program. `start-server.cmd` takes it from `BepInEx/server-program` by itself while the server's folder is beside `LUNACID.exe`. A server saved before 1.0.10 needs the new `start-server.cmd` from there once. On another PC, copy the `.exe`, `.dll` and `.config` files over after a client update.
 
 ### `server.json`
 
@@ -213,12 +217,16 @@ The chat (**T**) also opens in single player. Nobody else reads it there, and it
 
 - **Search settings** at the top finds a setting on any page, Server settings too, and you can change it right there. Other words for the same thing work as well: "refresh rate" finds the frame limit, "mouse speed" the sensitivity. Escape or **Clear** brings the pages back.
 - **Discord Rich Presence** (Account): shows on your Discord profile that you play Lunacid, where, and for how long. It is on at first. Discord has to run on the same PC, before or after the game.
+- **Profile picture** (Account): your Steam picture when Steam runs, until you pick another. **Add a picture** takes a PNG or JPG of any size from your PC, the middle of it is shown. The `EX1_IMG.png` pictures in `LUNACID_Data` are in the list too, and so is everything you put into `BepInEx/pictures`. Without Steam and without a picked one it is a question mark. Picking a character does not change it.
 - **Drawing API** (Video > Rendering): Direct3D 11 is what the game was made for. Vulkan, Direct3D 12 and OpenGL can be faster or slower depending on your PC, so try them. A change counts from the next start, and if the game doesn't come up with it, the start after that goes back to Direct3D 11. Vulkan downloads [DXVK](https://github.com/doitsujin/dxvk) once.
 - **Frame limit** (Video > Screen): a list you can search. For a number that is not in it, type it, or pick **Custom value…**: anything from 10 to 1000. This is how many pictures the game draws in a second, it does not change your monitor.
+- **Resolution** (Video > Screen): a list you can search. The first start takes your screen's own resolution.
 - **Window mode and resolution** change when you click **Apply**, and go back by themselves after 15 seconds if you don't confirm.
 - **See your body** (Camera): in first person you see your feet and body when you look down. It is off at first.
 - **Menu sounds** (Audio): how loud the sounds of the client's own menus are. All the way down is silent.
 - **Enemy highlight** (Server settings): the color of the outline around enemies: red, cyan, yellow or purple. Only on servers that use it, and never through walls.
+- **Crosshair codes** (Crosshair > Code): **Copy code** puts your crosshair into a short text you can send to somebody. Paste one you got and press **Use code**. The button that shows up then brings your old crosshair back.
+- **Stretch with the resolution** (Crosshair): when the picture is stretched (**Stretched** in Video), the crosshair is pulled wide with it. Switch this off and it keeps its shape. It is on at first.
 - **Pause singleplayer in the background** (General): the game keeps running while you are in another window. Switch this on and the story stops until you come back. Menus, loading and servers never stop. It is off at first.
 - **Memory** (General): is tidied by itself whenever a level loads, and while you're in another window. The button does it right away.
 - **Sliders:** hold Shift while dragging for finer steps. The round arrow puts the normal value back.
@@ -293,15 +301,17 @@ server.command("gold", function(player, words)
 end, { help = "how much", admin = true })
 ```
 
-Switch it on in **Host a server**, in **F5 > Scripts**, or with `start my-thing` in the server's window. `BepInEx/server-program/scripts` has two finished ones to look at: `welcome` and `admin`. Everything a script can do is in `Guide.html`.
+Switch it on in **Host a server**, in **F5 > Scripts**, or with `start my-thing` in the server's window. `BepInEx/server-program/scripts` has two finished ones to look at: `welcome` and `admin`. Everything a script can do is in `Guide.html`. Everything players download is encrypted, and the files of the `client` list are compiled as well.
 
 ## Safety and privacy
 
 - **Scripts from servers are fenced in.** They can't read or write your files or reach the game's own objects, only what the client offers them. Files are checked against their hash before they are used.
+- **Everything a server sends is encrypted** (since 1.0.17): models, pictures, sounds, texts and scripts, and scripts are compiled as well. The files stay encrypted in `BepInEx/server-resources`, and only players who join get the keys. That makes copying them hard, not impossible: your PC has to run and show it all, so somebody skilled who changes the client can still get at it. Secrets belong in `server.lua`, which never leaves the server. Server owners: the key is in the server's `data/files.key`, keep it to yourself and take it along when you move the server.
 - **Lua mods you install yourself are not.** A mod in `BepInEx/plugins` can do anything a program can. Only install mods from people you trust.
 - **Your serial** is how servers recognise you, for bans and saved characters. It is made from your mainboard and system disk, and only hashes leave your PC. It is shown in one place, your own F8 console.
 - **The client doesn't stop cheaters.** It runs on the player's PC, so somebody who changes it can cheat. Use a password if you want to play among friends.
 - **Discord:** anybody who can see your activity on Discord can read the server's name, the map, the number of players and how long you have been playing. Addresses and join codes are never sent, not even when they are part of a server's name. Switch it off under **Settings > Account**, and nothing is sent.
+- **Your profile picture**, also when it is the one from Steam, is sent small (64 x 64) to the server you are on, so the others can see it on the scoreboard. Pick another under Settings > Account if you do not want your Steam picture there.
 - **What it connects to:** the servers you join and those in the lists you look at, and GitHub for updates, the public server list and, if you choose Vulkan, DXVK. A public STUN server (Google or Cloudflare) tells the client its own internet address for the code. While you host, the server talks to your router, and the way through Steam uses Steam. For Rich Presence it talks to the Discord app on your PC.
 
 ## When something doesn't work
@@ -359,6 +369,8 @@ It is built on the work of others:
 | [LiteNetLib](https://github.com/RevenantX/LiteNetLib), the network | MIT |
 | [Mono.Nat](https://github.com/mono/Mono.Nat), opening the port in the router | MIT, see `BepInEx/server-program/Mono.Nat-LICENSE.txt` |
 | [Concentus](https://github.com/lostromb/concentus), Opus for the voice chat | BSD 3-Clause, see `docs/Concentus-LICENSE.txt` |
+| [NVorbis](https://github.com/NVorbis/NVorbis), .ogg sounds of servers | Ms-PL, see `docs/THIRD-PARTY.txt` |
+| [NLayer](https://github.com/naudio/NLayer), .mp3 sounds of servers | MIT |
 | [WineD3D](https://www.winehq.org), Direct3D through OpenGL, slightly changed | LGPL 2.1, see `BepInEx/opengl` |
 | Pirata One, Alegreya, Alegreya SC, [GNU Unifont](https://unifoundry.com/unifont/) (the last inside `Everything.ttf`, changed) | SIL Open Font License 1.1 |
 
