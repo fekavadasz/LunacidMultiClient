@@ -220,6 +220,7 @@ The chat (**T**) also opens in single player. Nobody else reads it there, and it
 - **Profile picture** (Account): your Steam picture when Steam runs, until you pick another. **Add a picture** takes a PNG or JPG of any size from your PC, the middle of it is shown. The `EX1_IMG.png` pictures in `LUNACID_Data` are in the list too, and so is everything you put into `BepInEx/pictures`. Without Steam and without a picked one it is a question mark. Picking a character does not change it.
 - **Drawing API** (Video > Rendering): Direct3D 11 is what the game was made for. Vulkan, Direct3D 12 and OpenGL can be faster or slower depending on your PC, so try them. A change counts from the next start, and if the game doesn't come up with it, the start after that goes back to Direct3D 11. Vulkan downloads [DXVK](https://github.com/doitsujin/dxvk) once.
 - **Frame limit** (Video > Screen): a list you can search. For a number that is not in it, type it, or pick **Custom value…**: anything from 10 to 1000. This is how many pictures the game draws in a second, it does not change your monitor.
+- **Resolution** (Video > Screen): a list you can search. The first start takes your screen's own resolution.
 - **Window mode and resolution** change when you click **Apply**, and go back by themselves after 15 seconds if you don't confirm.
 - **See your body** (Camera): in first person you see your feet and body when you look down. It is off at first.
 - **Menu sounds** (Audio): how loud the sounds of the client's own menus are. All the way down is silent.
