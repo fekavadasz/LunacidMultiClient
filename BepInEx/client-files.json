@@ -1,6 +1,6 @@
 {
- "version": "2.64.0",
- "name": "1.0.9",
+ "version": "2.65.0",
+ "name": "1.0.10",
  "files": {
   ".doorstop_version": {
    "sha256": "aab86e1db7618ee7d82b374862d73b7494e0267fa201410012a775de66f5eaba",
@@ -107,7 +107,7 @@
    "size": 12288
   },
   "BepInEx/plugins/LunacidClient/LunacidClient.dll": {
-   "sha256": "8a324efdbfd9d924a43f552b858cd8b1fe07c20e79091bd0559a850eb7987874",
+   "sha256": "a9f529b86cc1ab6bbbd02eb95965252c8ea2005565d50bc06dd6eef4031af869",
    "size": 698880
   },
   "BepInEx/plugins/LunacidLua/Concentus.dll": {
@@ -119,7 +119,7 @@
    "size": 98816
   },
   "BepInEx/plugins/LunacidLua/LunacidLua.dll": {
-   "sha256": "9f63332391d9298d2ee517eccb623585de196c6cc58a67190cc66b322bd972a3",
+   "sha256": "edc47d022a5daec3ccf28bb7a856785c042a185d96e32c66e5cc634a13d7969e",
    "size": 492544
   },
   "BepInEx/plugins/LunacidLua/MoonSharp.Interpreter.dll": {
@@ -135,8 +135,8 @@
    "size": 739147
   },
   "BepInEx/plugins/LunacidLua/docs/Guide.html": {
-   "sha256": "4ef40818c022974fb8cb1835f6d0aaf5c3b24e1a4d07145b0be33e5ed9e954ab",
-   "size": 89488
+   "sha256": "26010d9910317babf2da59175ff8ed3fe0ef2c089cde2f692b103644d209cc6c",
+   "size": 89997
   },
   "BepInEx/plugins/LunacidLua/docs/THIRD-PARTY.txt": {
    "sha256": "568048ff0ab695e0fa1bdbe88375caee2d22c6d17f661e3a3af1add2ffef7b77",
@@ -247,8 +247,8 @@
    "size": 98304
   },
   "BepInEx/server-program/LunacidServer.exe": {
-   "sha256": "e870c21d14b1791e9012720c06bc051b51eaf6d09dbefb6cc5916ccdd2b51738",
-   "size": 155648
+   "sha256": "3b2b1bbdf4125276b9d61c5d223f894773f5a864746eba3cf8dbe1bf362c0886",
+   "size": 159232
   },
   "BepInEx/server-program/LunacidServer.exe.config": {
    "sha256": "d3ac458f80301bf7e6b9428a5a479317a613e0145a23d98315a3a3906ba9436a",
@@ -287,8 +287,8 @@
    "size": 1315
   },
   "BepInEx/server-program/start-server.cmd": {
-   "sha256": "49fc3dd99214da542931639f78cb52bb964a91b1ccebadf43f7141dabc2cf900",
-   "size": 55
+   "sha256": "effa2fc9e27002c7fb633204fe0df17112f1bb9eb4ead1b2db4a24448fb1168c",
+   "size": 352
   },
   "doorstop_config.ini": {
    "sha256": "4d5c6dfa0f771c6a5b1b0c559aca0bd0ece7d08b08fff894708dc3b73ce73cfc",

@@ -137,9 +137,9 @@ Copy the folder of a saved server there and start `start-server.cmd`. To make yo
 admin add YOUR-SERIAL
 ```
 
-After that, **F5** in the game opens the admin menu. `help` in the server's window lists every command.
+After that, **F5** in the game opens the admin menu. `help` in the server's window lists every command, `restart` closes the server and opens it again. You type in the line at the bottom that starts with `>`.
 
-After a client update, copy the new `LunacidServer.exe` and `Mono.Nat.dll` from `BepInEx/server-program` into the folders of servers you start with `start-server.cmd`. Servers started from the game always use the new one.
+Servers started from the game always use the newest server program. `start-server.cmd` takes it from `BepInEx/server-program` by itself while the server's folder is beside `LUNACID.exe`. A server saved before 1.0.10 needs the new `start-server.cmd` from there once. On another PC, copy the `.exe`, `.dll` and `.config` files over after a client update.
 
 ### `server.json`
 

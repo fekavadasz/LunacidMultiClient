@@ -711,15 +711,16 @@ events.on("together.message", function(channel, sender, value) ... end)
 <li><em>Temporary server</em>: nothing people do there is kept, only the settings on the page.</li>
 <li><em>Saved servers</em>: every folder beside LUNACID.exe with a <code>server.json</code> in it. <em>Save a basic server</em> makes a new one, with the admin menu and the script <code>welcome</code> to start from.</li>
 </ul>
-<p>The program for all of them is in <code>BepInEx/server-program</code> and comes with the client. A saved folder has its own copy for <code>start-server.cmd</code>: after an update, copy the new <code>LunacidServer.exe</code> from there.</p>
+<p>The program for all of them is in <code>BepInEx/server-program</code> and comes with the client. A saved folder has its own copy for <code>start-server.cmd</code>: <code>start-server.cmd</code> takes a newer one from there by itself, as long as the folder is beside LUNACID.exe. A folder saved before 1.0.10 needs the new <code>start-server.cmd</code> from there once, and on another PC you copy the program over by hand.</p>
 <p><strong>On a server PC:</strong> copy the server's folder (a saved one, or <code>LunacidServer</code>) there and start <code>start-server.cmd</code> (or <code>LunacidServer.exe</code> in cmd). Forward
 the UDP port (27777) in the router. Type <code>serial</code> in your F8 console, click it to copy, and in the server's window: <code>admin add YOUR-SERIAL</code>. From then on you can do everything
 from inside the game with <strong>F5</strong> (the script <code>admin</code>).</p>
 <pre><code>LunacidServer.exe --port 27778 --name "Second server" --dir D:\\servers\\two      several on one PC
-dotnet build standalone -c Release -f net8.0                                    for Linux, from the source in LunacidLua
+sh start-server.sh                                                              on Linux, with the Linux program LunacidServer beside it
+dotnet publish standalone -c Release -f net8.0 -r linux-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true      makes that program, from the source in LunacidLua
 </code></pre>
 <p>Files next to it: <code>server.json</code> (settings, with comments), <code>scripts/</code>, <code>data/</code> (admins, bans, keys, characters, what scripts
-store, logs). Commands: type <code>help</code>.</p>
+store, logs). Commands: type <code>help</code> in the line that starts with <code>&gt;</code>. <code>restart</code> closes the whole server and opens it again.</p>
 <p><strong>The admin menu is a script</strong> like any other: <code>scripts/admin</code>. F5 or <code>/admin</code> opens it for admins: people, scripts, settings, bans and the
 server's console. Admins are made by serial (<code>admin add SERIAL</code>, or F5 &gt; People), never by name, because anybody can change theirs. <code>admins</code> lists them
 with numbers, <code>admin remove 2</code> takes one off. Change it, replace it, or take <code>"admin"</code> out of <code>"scripts"</code> and nobody has one.</p>
