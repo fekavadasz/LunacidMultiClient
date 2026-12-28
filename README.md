@@ -96,6 +96,8 @@ Your save is not changed by playing on a server unless you switch on **Save into
 
 To leave: **F10 > Disconnect**, or type `dc` in the F8 console.
 
+If you get disconnected, kicked or banned, or can't get in, a window over the main menu says so and gives the reason.
+
 ## Hosting a server
 
 Open **Host a server** in the main menu. There are three ways:
