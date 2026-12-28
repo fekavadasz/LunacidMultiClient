@@ -762,7 +762,10 @@ with numbers, <code>admin remove 2</code> takes one off. Change it, replace it, 
 <h3 id="what-a-server-puts-on-your-pc">What a server puts on your PC</h3>
 <p>Everything a server's scripts need lands in <code>BepInEx/server-resources/&lt;server&gt;/&lt;script&gt;/</code>: client.lua, models, pictures, maps, with their
 real names. Nobody has to install anything to play with a server's grappling hook, maps or weapons. A file is downloaded again only when it changed,
-and every file is checked before it runs, so editing one there just brings the server's version back. The folder can be deleted at any time.</p>
+and every file is checked before it runs, so editing one there just brings the server's version back. The folder can be deleted at any time.
+The <code>.lua</code> files of a script's <code>client</code> list are compiled and encrypted by the server, and stay encrypted on your PC. The key is new at every start of
+the server and is only given to players who join. This makes stealing them hard, not impossible: your PC has to run them, so somebody skilled who changes the client can
+still get at the compiled code, without comments and local names. What nobody may see belongs in server.lua. Models, pictures, sounds and everything in <code>files</code> are sent as they are.</p>
 <p>The combat is one of those scripts too: <code>scripts/pvp</code>, with everything it does in its <code>client</code> folder. There's no combat mod any more.</p>
 <p>Servers can only send scripts that run behind the fence (below), never whole mods. A whole mod can do anything on a PC, so any server
 you join could take it over.</p>
@@ -795,7 +798,7 @@ The same goes for health, bags and hits: the players' games report them.</p>
 <pre><code>LunacidServer/scripts/my-thing/
   resource.json
   server.lua        runs only on the server, nobody else ever gets it
-  client.lua        sent to every player and runs on their PC
+  client.lua        sent to every player and runs on their PC, compiled and encrypted
   files/logo.png    sent along
 
 {
@@ -1032,7 +1035,7 @@ other mods, and a call that never ends is stopped. This is what it has, besides 
 </tr>
 <tr>
 <td><code>files("maps/")</code> <code>read("maps/arena.json")</code></td>
-<td>what came along with the script</td>
+<td>what came along with the script (Lua from the <code>client</code> list can't be read, it is encrypted)</td>
 </tr>
 <tr>
 <td><code>ui</code></td>

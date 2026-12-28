@@ -300,11 +300,12 @@ server.command("gold", function(player, words)
 end, { help = "how much", admin = true })
 ```
 
-Switch it on in **Host a server**, in **F5 > Scripts**, or with `start my-thing` in the server's window. `BepInEx/server-program/scripts` has two finished ones to look at: `welcome` and `admin`. Everything a script can do is in `Guide.html`.
+Switch it on in **Host a server**, in **F5 > Scripts**, or with `start my-thing` in the server's window. `BepInEx/server-program/scripts` has two finished ones to look at: `welcome` and `admin`. Everything a script can do is in `Guide.html`. Players get the files of the `client` list compiled and encrypted.
 
 ## Safety and privacy
 
 - **Scripts from servers are fenced in.** They can't read or write your files or reach the game's own objects, only what the client offers them. Files are checked against their hash before they are used.
+- **A server's client scripts are compiled and encrypted** (since 1.0.14). They stay encrypted in `BepInEx/server-resources`, with a key that is new at every start of the server. That makes copying them hard, not impossible: your PC has to run them, so somebody skilled who changes the client can still get at the compiled code. Secrets belong in `server.lua`, which never leaves the server. Models, pictures and sounds are sent as they are.
 - **Lua mods you install yourself are not.** A mod in `BepInEx/plugins` can do anything a program can. Only install mods from people you trust.
 - **Your serial** is how servers recognise you, for bans and saved characters. It is made from your mainboard and system disk, and only hashes leave your PC. It is shown in one place, your own F8 console.
 - **The client doesn't stop cheaters.** It runs on the player's PC, so somebody who changes it can cheat. Use a password if you want to play among friends.
