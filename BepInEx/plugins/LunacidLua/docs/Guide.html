@@ -22,7 +22,7 @@ events.on(&quot;playerJump&quot;, function(player)
   player.jumpHeight = 6          <span style="color:#8a86a3">-- moon boots</span>
 end)
 </code></pre>
-<p>Start the game, press <strong>F1</strong>. Your mod is in the list. Change something in <code>main.lua</code>, press <strong>Restart</strong> beside it, done. The <strong>Console</strong> tab shows what your mod prints and every error with its line, the newest at the bottom. To try something out, write it into <code>main.lua</code> and press <strong>Restart</strong>:</p>
+<p>Start the game, press <strong>F1</strong>. Your mod is in the list. Change something in <code>main.lua</code>, press <strong>Restart</strong> beside it, done. The <strong>Console</strong> tab shows what your mod prints and every error with its line, the newest at the bottom. Mark text with the mouse and copy it with Ctrl+C, a right click copies a whole line. To try something out, write it into <code>main.lua</code> and press <strong>Restart</strong>:</p>
 <pre><code class="language-lua">game.give(&quot;weapon&quot;, &quot;RAPIER&quot;)
 print(game.player().transform.position)
 </code></pre>
@@ -605,6 +605,10 @@ end)
 <tr>
 <td><code>g:card(f, {color, glow, picture})</code>, <code>g:scroll(height, f, name, {newest})</code>, <code>g:disabled(yes, f)</code></td>
 <td>A list with a name knows where it was when it comes back. <code>newest = true</code>: it opens at its end and follows new lines until somebody scrolls up</td>
+</tr>
+<tr>
+<td><code>g:lines(height, {{text, color, id}})</code></td>
+<td>A log: the newest at the bottom, to scroll, mark and copy. <code>id</code>: a number that goes up, so a place in it stays where it is while new lines come</td>
 </tr>
 <tr>
 <td><code>i = g:grid(list, columns, height, function(item, i, x, y, w, h, over) end)</code></td>
