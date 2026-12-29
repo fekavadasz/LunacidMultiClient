@@ -73,7 +73,7 @@ You know it worked when the game shows the client's own menu with **Servers**, *
 From version 2.39.0 on the client does this itself:
 
 1. In the main menu it compares its version with this repository, once at the start and then once an hour.
-2. If there is a newer one, a green bar says "There is a newer version available", with its number, and asks "Do you want to update now?". Nothing is downloaded before you click **Yes**. **Not now** hides the bar until the next start of the game. (Version 2.39.0 has one button instead, **Update and restart**.)
+2. If there is a newer one, a window tells you its number and asks if you want to install it now. After **Not now** a green bar stays on every page of the client's menu, also in F10 while you play, and **Yes** there does the same. While you play it warns you first: you get disconnected from the server, or should save. Nothing is downloaded before you say yes. (Before 1.0.22 there was only the bar in the main menu, and **Not now** hid it until the next start.) (Version 2.39.0 has one button instead, **Update and restart**.)
 3. It downloads only the files that changed and checks each one against its SHA-256 in [`BepInEx/client-files.json`](BepInEx/client-files.json).
 4. The game closes, the files are swapped, and the game starts again. This takes a few seconds.
 
@@ -183,7 +183,7 @@ These are the keys at the start. You can change most of them under **Settings > 
 | **Ctrl**, **Shift** | crouch, sprint on and off |
 | **R**, **Z** | reload, inspect the weapon |
 | **Tab**, **I** | inventory. On servers with a scoreboard Tab shows that instead |
-| **F1** | Lua mods: turn them on and off, restart, reload all of them (it warns you first), and a log of what they say |
+| **F1** | Lua mods: turn them on and off, restart, reload all of them (it warns you first), and a log of what they say, to mark and copy (Ctrl+C, or a right click for a whole line) |
 | **F5**, **F7** | admin menu and PvP menu, on servers that have them |
 
 Servers can add keys of their own. They are listed under **Settings > Server settings** while you are there.

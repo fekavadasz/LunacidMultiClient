@@ -80,11 +80,10 @@ window = ui.window{
         function(g) if g:button("Open the mods folder") then core.show(core.game .. "/BepInEx/plugins") end end)
       g:note("The guide is in BepInEx/plugins/LunacidLua/docs.")
     else
-      local l = core.lines(200)
-      g:scroll(360, function(g)
-        if #l == 0 then g:note("Nothing yet. print(...) in a mod shows up here.") end
-        for _, x in ipairs(l) do g:text(x.text, { size = 13, color = x.error and "bad" or "text", gap = 3 }) end
-      end, "console", { newest = true })
+      local l = core.lines(400)
+      for _, x in ipairs(l) do if x.error then x.color = "bad" end end
+      if #l == 0 then g:note("Nothing yet. print(...) in a mod shows up here.") else g:lines(360, l) end
+      g:note("Mark text with the mouse and copy it with Ctrl+C. Three clicks mark a whole line, a right click copies it.")
       if g:button("Clear") then core.clear() end
     end
   end,
