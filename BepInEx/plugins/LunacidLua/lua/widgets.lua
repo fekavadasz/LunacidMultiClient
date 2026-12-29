@@ -1,5 +1,5 @@
--- F1: which Lua mods run, what they say, and a line to try things in.
-local tab, search, line, history = 1, "", "", {}
+-- F1: which Lua mods run and what they say.
+local tab, window = 1
 
 --- Turns a mod on or off, or starts it again (on == nil), and says how it went.
 local function switch(m, on)
@@ -25,7 +25,34 @@ local function listed()
   return r
 end
 
-ui.window{
+-- ---------------------------------------------------------------- everything again
+
+local function online() local t = mods.get("lunacid.together") if t and t.stage() then return t end end
+
+local ask
+ask = ui.window{ id = "reload_all", title = "Reload all mods?", width = 460, side = "center", draw = function(g)
+  local t = online()
+  if t then
+    local name = ui.plain((t.server()) or "")
+    g:text("This disconnects you from " .. (name ~= "" and "\"" .. name .. "\"" or "the server") .. " and brings you back to the main menu. You can join again afterwards.")
+  else
+    g:text("Every mod stops and starts again from its files.")
+    if game.control() then
+      g:text("The level stays as it is and nothing is saved, so save first if you can.")
+      g:text("- What a mod has only in memory is lost.\n- What mods put into this level may stop working until it loads again.\n- If a mod doesn't start again, don't save while you carry its items: that can break your save.", { size = 14, color = "dim" })
+    end
+  end
+  g:space(6)
+  g:row({ 1, 1 }, function(g)
+    if g:button("Reload all mods") then
+      ask:close()
+      if t then t.leave() end                    -- the same way out as Disconnect, so the server still hears where you were
+      mods.reload() ui.toast("Lua mods reloaded")
+    end
+  end, function(g) if g:button("Cancel") then window:toggle() end end)
+end }
+
+window = ui.window{
   id = "lua", key = "F1", title = "Lua", subtitle = "Lunacid Lua " .. LUNACID_LUA, width = 540,
   draw = function(g)
     tab = g:tabs({ "Mods", "Console" }, tab)
@@ -49,26 +76,16 @@ ui.window{
           end
         end, (m.running or m.off) and {} or { color = "bad" })
       end
-      g:row({ 1, 1 }, function(g) if g:button("Reload all mods", { tip = "Reads every file again. Handy while writing a mod." }) then mods.reload() ui.toast("Lua mods reloaded") end end,
+      g:row({ 1, 1 }, function(g) if g:button("Reload all mods", { tip = "Reads every file again. Handy while writing a mod." }) then ask:toggle() end end,
         function(g) if g:button("Open the mods folder") then core.show(core.game .. "/BepInEx/plugins") end end)
       g:note("The guide is in BepInEx/plugins/LunacidLua/docs.")
     else
       local l = core.lines(200)
       g:scroll(360, function(g)
         if #l == 0 then g:note("Nothing yet. print(...) in a mod shows up here.") end
-        for i = #l, 1, -1 do g:text(l[i].text, { size = 13, color = l[i].error and "bad" or "text", gap = 3 }) end
-      end)
-      local enter
-      line, enter = g:input("", line, { placeholder = "game.player().transform.position", max = 400, history = "lua", stay = true })
-      g:row({ 1, 1 }, function(g) if g:button("Run") then enter = true end end, function(g) if g:button("Clear") then core.clear() end end)
-      if enter and trim(line) ~= "" then
-        print("> " .. line)
-        local ok, r = pcall(core.eval, "return " .. line)
-        if not ok then ok, r = pcall(core.eval, line) end
-        if type(r) == "table" then local s, e = pcall(json.encode, r) if s then r = e end end
-        print(tostring(r))
-        if ok then line = "" end
-      end
+        for _, x in ipairs(l) do g:text(x.text, { size = 13, color = x.error and "bad" or "text", gap = 3 }) end
+      end, "console", { newest = true })
+      if g:button("Clear") then core.clear() end
     end
   end,
 }

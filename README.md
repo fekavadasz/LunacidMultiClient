@@ -121,6 +121,8 @@ Nobody has to go into the router's settings if one of the first two works. Windo
 - **Same network:** your server shows up under **Local network** by itself.
 - **VPN** (Radmin, Hamachi, ZeroTier, Tailscale): choose the tab **VPN** for the right code.
 
+The server's own window lists these codes too (since 1.0.20), with what each one is for. Type `code` in it to see them again.
+
 Don't want anybody from the internet? Switch off **Let people in from the internet** before you start the server.
 
 A normal code is your IP address and port written differently, and it can be turned back into them. A code with **S** is your Steam account written differently, and while you play together the two PCs can still see each other's address. Give codes only to people who may know that.
@@ -181,7 +183,7 @@ These are the keys at the start. You can change most of them under **Settings > 
 | **Ctrl**, **Shift** | crouch, sprint on and off |
 | **R**, **Z** | reload, inspect the weapon |
 | **Tab**, **I** | inventory. On servers with a scoreboard Tab shows that instead |
-| **F1** | Lua mods: turn them on and off, restart, console |
+| **F1** | Lua mods: turn them on and off, restart, reload all of them (it warns you first), and a log of what they say |
 | **F5**, **F7** | admin menu and PvP menu, on servers that have them |
 
 Servers can add keys of their own. They are listed under **Settings > Server settings** while you are there.
