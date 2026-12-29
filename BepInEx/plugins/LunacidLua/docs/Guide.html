@@ -22,9 +22,9 @@ events.on(&quot;playerJump&quot;, function(player)
   player.jumpHeight = 6          <span style="color:#8a86a3">-- moon boots</span>
 end)
 </code></pre>
-<p>Start the game, press <strong>F1</strong>. Your mod is in the list. Change something in <code>main.lua</code>, press <strong>Restart</strong> beside it, done. The <strong>Console</strong> tab shows what your mod prints and every error with its line, and you can try single lines there:</p>
+<p>Start the game, press <strong>F1</strong>. Your mod is in the list. Change something in <code>main.lua</code>, press <strong>Restart</strong> beside it, done. The <strong>Console</strong> tab shows what your mod prints and every error with its line, the newest at the bottom. To try something out, write it into <code>main.lua</code> and press <strong>Restart</strong>:</p>
 <pre><code class="language-lua">game.give(&quot;weapon&quot;, &quot;RAPIER&quot;)
-game.player().transform.position
+print(game.player().transform.position)
 </code></pre>
 <h3 id="modjson">mod.json</h3>
 <table>
@@ -76,7 +76,7 @@ game.player().transform.position
 <li>From then on the core calls your functions: 60 times a second for <code>update</code>, or whenever the game is about to run a
    method you hooked. When you touch an object of the game, a bridge turns it into the real C# object and back.</li>
 <li>An error stops only that one call. It's written to F1 with file and line, the game carries on.</li>
-<li>Everything a mod registered is remembered. <strong>Reload all mods</strong> in F1 undoes it all and reads the files again. The switch and <strong>Restart</strong> beside each mod do the same for that one alone.</li>
+<li>Everything a mod registered is remembered. <strong>Reload all mods</strong> in F1 undoes it all and reads the files again. It asks first: on a server it disconnects you, in the story it says what can get lost. The switch and <strong>Restart</strong> beside each mod do the same for that one alone.</li>
 </ol>
 <h2 id="talking-to-the-game">Talking to the game</h2>
 <p>Every class of the game and of Unity is there under its own name. Private things too. <strong>Game classes.html</strong> next to this guide lists them all, with a search box.</p>
@@ -603,8 +603,8 @@ end)
 <td>Side by side: shares of the width, above 10 in pixels</td>
 </tr>
 <tr>
-<td><code>g:card(f, {color, glow, picture})</code>, <code>g:scroll(height, f, name)</code>, <code>g:disabled(yes, f)</code></td>
-<td>A list with a name knows where it was when it comes back</td>
+<td><code>g:card(f, {color, glow, picture})</code>, <code>g:scroll(height, f, name, {newest})</code>, <code>g:disabled(yes, f)</code></td>
+<td>A list with a name knows where it was when it comes back. <code>newest = true</code>: it opens at its end and follows new lines until somebody scrolls up</td>
 </tr>
 <tr>
 <td><code>i = g:grid(list, columns, height, function(item, i, x, y, w, h, over) end)</code></td>

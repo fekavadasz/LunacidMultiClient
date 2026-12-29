@@ -183,7 +183,7 @@ These are the keys at the start. You can change most of them under **Settings > 
 | **Ctrl**, **Shift** | crouch, sprint on and off |
 | **R**, **Z** | reload, inspect the weapon |
 | **Tab**, **I** | inventory. On servers with a scoreboard Tab shows that instead |
-| **F1** | Lua mods: turn them on and off, restart, console |
+| **F1** | Lua mods: turn them on and off, restart, reload all of them (it warns you first), and a log of what they say |
 | **F5**, **F7** | admin menu and PvP menu, on servers that have them |
 
 Servers can add keys of their own. They are listed under **Settings > Server settings** while you are there.
