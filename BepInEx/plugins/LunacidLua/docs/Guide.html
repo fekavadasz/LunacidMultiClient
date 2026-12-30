@@ -2284,6 +2284,11 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <td>goes before <code>server.crosshair</code>. <code>p:crosshair()</code>: like everybody's</td>
 </tr>
 <tr>
+<td><code>left_handed</code></td>
+<td><code>if p:left_handed() then</code></td>
+<td>their own setting, Weapon hand (1.0.25). <code>server.on("left_handed", function(p, left) end)</code>: they changed it</td>
+</tr>
+<tr>
 <td><code>mute</code>, <code>muted</code></td>
 <td><code>p:mute(true)</code></td>
 <td>nobody hears them</td>
@@ -2965,8 +2970,8 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <td>the right hand lets go this far; 0 a fist, 1 flat</td>
 </tr>
 <tr>
-<td>Left-handed players</td>
-<td>nothing to do: write everything for the right hand. Settings &gt; Gameplay &gt; Weapon hand mirrors the picture of your weapon and both hands, <code>me.view.point</code> follows, aiming and hits stay the same. Others see them left-handed (1.0.24)</td>
+<td><code>me.view.mirror(on)</code> <code>me.left_handed()</code></td>
+<td>write everything for the right hand. For left-handed players <code>true</code> mirrors the picture of your weapon and both hands, <code>me.view.point</code> follows, aiming and hits stay the same. If your script never calls it, their setting (Settings &gt; Gameplay &gt; Weapon hand) decides. The server can read it and say so: <code>p:left_handed()</code>. Others see them left-handed. Needs 1.0.25</td>
 </tr>
 <tr>
 <td><code>me.view.trail(on, "TIP", color, width)</code></td>

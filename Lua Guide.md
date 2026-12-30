@@ -1634,6 +1634,7 @@ fight{
 | `set_spawn`, `spawn_point` | `p:set_spawn("Arena", vec(5, 1, 0))` | only for them. `spawn_point()` is where they'd come back now |
 | `camera` | `p:camera{ view = "first" }` | goes before `server.camera`. `p:camera()` gives it back |
 | `crosshair` | `p:crosshair(false)` | goes before `server.crosshair`. `p:crosshair()`: like everybody's |
+| `left_handed` | `if p:left_handed() then` | their own setting, Weapon hand (1.0.25). `server.on("left_handed", function(p, left) end)`: they changed it |
 | `mute`, `muted` | `p:mute(true)` | nobody hears them |
 | `kick`, `ban` | `p:kick("away too long")  p:ban("cheating", 24)` | hours, or nothing for good |
 
@@ -1906,7 +1907,7 @@ To make a weapon like that in a script of your own:
 | `me.view.arm(a, b, k)` | the left hand by itself: `{ "gun", place, degrees }` from where it holds the weapon, or `{ "eye", ... }` seen from the eyes. With two and a number from 0 to 1 it's on the way between them |
 | `me.view.trigger(at)` | where the right index finger lies, `vec(0, 0.02, 0.05)` seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist. With an open hand (`me.view.open`) the index finger stays bent while the others let go, for a ring that spins on it (1.0.24) |
 | `me.view.right(at, turn)` `me.view.open(right, left)` | the right hand lets go this far; 0 a fist, 1 flat |
-| Left-handed players | nothing to do: write everything for the right hand. Settings > Gameplay > Weapon hand mirrors the picture of your weapon and both hands, `me.view.point` follows, aiming and hits stay the same. Others see them left-handed (1.0.24) |
+| `me.view.mirror(on)` `me.left_handed()` | write everything for the right hand. For left-handed players `true` mirrors the picture of your weapon and both hands, `me.view.point` follows, aiming and hits stay the same. If your script never calls it, their setting (Settings > Gameplay > Weapon hand) decides. The server can read it and say so: `p:left_handed()`. Others see them left-handed. Needs 1.0.25 |
 | `me.view.trail(on, "TIP", color, width)` | a streak behind a point of the model |
 | `left_hand = { model, at, turn, scale, link, links }` | the left hand holds something too, and a chain of links between the points END and END_LEFT |
 | `inspect = { seconds = 4 }` in `content.weapon` | you show it yourself: `me.inspecting()` says how many seconds they've been looking. The key stays theirs. `hold = { 2, 3 }` beside it: while they hold the key it goes round from second 2 to 3 (the same picture at both), with `rock = true` slowly back and forth |
