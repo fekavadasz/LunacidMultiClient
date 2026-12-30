@@ -1891,7 +1891,7 @@ How a model has to look is in `scripts/arsenal/README.txt`.
 
 To make a weapon like that in a script of your own:
 
-    content.weapon("BOOM STICK", { base = "RITUAL DAGGER", name = "Boom Stick", hold = "rifle",       -- rifle, pistol or knife: how the others see you hold it
+    content.weapon("BOOM STICK", { base = "RITUAL DAGGER", name = "Boom Stick", hold = "rifle",       -- rifle, pistol, knife or heavy (both hands on a shaft): how the others see you hold it
       model = { file = "models/boom.glb", grip = true, position = vec(0, 0, 0), scale = 1 },          -- grip: metres, seen from the fist, z ahead
       left_hand = { position = vec(0, 0.03, 0.25), rotation = vec(-90, 0, 0) } })
     me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, second = function(down) end })
@@ -2039,7 +2039,7 @@ A server weapon is seen through three quarters of the "Weapon field of view" fro
 What F10 > Settings shows here is everybody's own. *General > Stats overlay*: FPS, 1% low, time per frame, load, temperature, power and memory of CPU
 and GPU, and the ping; where, how big and in which colours. *Video > Rendering*: what draws the picture (Direct3D 11, that can't be switched),
 reflections in the floor, glow, shade in corners, smooth edges, shiny weapons, and what the game does with lamps, shadows and textures.
-Settings > Camera has the field of view of what you hold. It doesn't change the world's.
+Settings > Camera has both fields of view: the one of the world, and the "Weapon field of view" of what you hold.
 Hold the camera key (X) and the mouse goes around you without turning you; a short press goes on to the next view.
 
 The mouse is read and the head turned for every picture, not 50 times a second like in the game, and the camera's bobbing and
