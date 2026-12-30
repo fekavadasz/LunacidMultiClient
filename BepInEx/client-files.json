@@ -1,6 +1,6 @@
 {
- "version": "2.81.0",
- "name": "1.0.26",
+ "version": "2.82.0",
+ "name": "1.0.27",
  "files": {
   ".doorstop_version": {
    "sha256": "aab86e1db7618ee7d82b374862d73b7494e0267fa201410012a775de66f5eaba",
@@ -107,8 +107,8 @@
    "size": 12288
   },
   "BepInEx/plugins/LunacidClient/LunacidClient.dll": {
-   "sha256": "69f6536f855b307217c4179dfd11c86bd01a9ff82c1e345e0b6aa8cd67b26a31",
-   "size": 712192
+   "sha256": "9e13ff49b4051b913b51c2968cf12f46a621920a4a0b7dddd9db58a6f31c8728",
+   "size": 967168
   },
   "BepInEx/plugins/LunacidLua/Concentus.dll": {
    "sha256": "3cec4602cc795ef3729401e3a78f6ac50b56726e9746a77a5d328c2bf25007cc",
@@ -119,8 +119,8 @@
    "size": 98816
   },
   "BepInEx/plugins/LunacidLua/LunacidLua.dll": {
-   "sha256": "1bde8faa092c1c521d3bdab0014ef234ad8e2c07b28d7aaf970dcb09f73d286d",
-   "size": 653312
+   "sha256": "871a18854d85e16f3bd1bbd5167034468f43a5504302e68cd3b31e3cb1a91b86",
+   "size": 652800
   },
   "BepInEx/plugins/LunacidLua/MoonSharp.Interpreter.dll": {
    "sha256": "1db76110f21698639f55d28e21bddb536c0c497ceb741dee49fedcca9bcd1588",
