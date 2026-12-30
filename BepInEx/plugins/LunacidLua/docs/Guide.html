@@ -2920,7 +2920,7 @@ zoom, where it sits in the hand. Change a number, save, and everybody has it. <c
 movement as a list of moments. <code>server.lua</code> has the switches at the top.
 How a model has to look is in <code>scripts/arsenal/README.txt</code>.</p>
 <p>To make a weapon like that in a script of your own:</p>
-<pre><code>content.weapon("BOOM STICK", { base = "RITUAL DAGGER", name = "Boom Stick", hold = "rifle",       -- rifle, pistol or knife: how the others see you hold it
+<pre><code>content.weapon("BOOM STICK", { base = "RITUAL DAGGER", name = "Boom Stick", hold = "rifle",       -- rifle, pistol, knife or heavy (both hands on a shaft): how the others see you hold it
   model = { file = "models/boom.glb", grip = true, position = vec(0, 0, 0), scale = 1 },          -- grip: metres, seen from the fist, z ahead
   left_hand = { position = vec(0, 0.03, 0.25), rotation = vec(-90, 0, 0) } })
 me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, second = function(down) end })
@@ -2966,12 +2966,20 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <td>where the right index finger lies, <code>vec(0, 0.02, 0.05)</code> seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist. With an open hand (<code>me.view.open</code>) the index finger stays bent while the others let go, for a ring that spins on it (1.0.24)</td>
 </tr>
 <tr>
+<td><code>me.view.handle(list)</code></td>
+<td>the real shape of the handle in the right fist, so that palm and fingers lie on it instead of going through: a flat list, five numbers a slice from the bottom up, in metres from the middle of the fist: how high, ahead from and to, out of the palm from and to. Nothing given: a fist. A character of the game without its own model keeps the game's hand (1.0.28)</td>
+</tr>
+<tr>
 <td><code>me.view.right(at, turn)</code> <code>me.view.open(right, left)</code></td>
 <td>the right hand lets go this far; 0 a fist, 1 flat</td>
 </tr>
 <tr>
 <td><code>me.view.mirror(on)</code> <code>me.left_handed()</code></td>
 <td>write everything for the right hand. For left-handed players <code>true</code> mirrors the picture of your weapon and both hands, <code>me.view.point</code> follows, aiming and hits stay the same. If your script never calls it, their setting (Settings &gt; Gameplay &gt; Weapon hand) decides. The server can read it and say so: <code>p:left_handed()</code>. Others see them left-handed. Needs 1.0.25</td>
+</tr>
+<tr>
+<td><code>me.aim_toggle("sights")</code> <code>me.aim_toggle("scope")</code></td>
+<td>how they want to aim: <code>true</code> is one press on and one press off, <code>false</code> is hold. Their own setting, Settings &gt; Server settings &gt; Aiming. Needs 1.0.26</td>
 </tr>
 <tr>
 <td><code>me.view.trail(on, "TIP", color, width)</code></td>
@@ -3153,7 +3161,7 @@ somebody else. The script <code>nofalldamage</code> keeps falls from hurting on 
 <p>What F10 &gt; Settings shows here is everybody's own. <em>General &gt; Stats overlay</em>: FPS, 1% low, time per frame, load, temperature, power and memory of CPU
 and GPU, and the ping; where, how big and in which colours. <em>Video &gt; Rendering</em>: what draws the picture (Direct3D 11, that can't be switched),
 reflections in the floor, glow, shade in corners, smooth edges, shiny weapons, and what the game does with lamps, shadows and textures.
-Settings &gt; Camera has the field of view of what you hold. It doesn't change the world's.
+Settings &gt; Camera has both fields of view: the one of the world, and the "Weapon field of view" of what you hold.
 Hold the camera key (X) and the mouse goes around you without turning you; a short press goes on to the next view.</p>
 <p>The mouse is read and the head turned for every picture, not 50 times a second like in the game, and the camera's bobbing and
 shaking is glided between those steps as walking already was. <code>core.steer().On = false</code> gives the game's way back.</p>

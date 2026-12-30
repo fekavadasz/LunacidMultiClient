@@ -1891,7 +1891,7 @@ How a model has to look is in `scripts/arsenal/README.txt`.
 
 To make a weapon like that in a script of your own:
 
-    content.weapon("BOOM STICK", { base = "RITUAL DAGGER", name = "Boom Stick", hold = "rifle",       -- rifle, pistol or knife: how the others see you hold it
+    content.weapon("BOOM STICK", { base = "RITUAL DAGGER", name = "Boom Stick", hold = "rifle",       -- rifle, pistol, knife or heavy (both hands on a shaft): how the others see you hold it
       model = { file = "models/boom.glb", grip = true, position = vec(0, 0, 0), scale = 1 },          -- grip: metres, seen from the fist, z ahead
       left_hand = { position = vec(0, 0.03, 0.25), rotation = vec(-90, 0, 0) } })
     me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, second = function(down) end })
@@ -1906,8 +1906,10 @@ To make a weapon like that in a script of your own:
 | `me.view.part(name, at, turn)` | a piece of the model by its name in Blender. `me.view.left(at, turn)` `me.view.show(on)` `me.view.point(name)` |
 | `me.view.arm(a, b, k)` | the left hand by itself: `{ "gun", place, degrees }` from where it holds the weapon, or `{ "eye", ... }` seen from the eyes. With two and a number from 0 to 1 it's on the way between them |
 | `me.view.trigger(at)` | where the right index finger lies, `vec(0, 0.02, 0.05)` seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist. With an open hand (`me.view.open`) the index finger stays bent while the others let go, for a ring that spins on it (1.0.24) |
+| `me.view.handle(list)` | the real shape of the handle in the right fist, so that palm and fingers lie on it instead of going through: a flat list, five numbers a slice from the bottom up, in metres from the middle of the fist: how high, ahead from and to, out of the palm from and to. Nothing given: a fist. A character of the game without its own model keeps the game's hand (1.0.28) |
 | `me.view.right(at, turn)` `me.view.open(right, left)` | the right hand lets go this far; 0 a fist, 1 flat |
 | `me.view.mirror(on)` `me.left_handed()` | write everything for the right hand. For left-handed players `true` mirrors the picture of your weapon and both hands, `me.view.point` follows, aiming and hits stay the same. If your script never calls it, their setting (Settings > Gameplay > Weapon hand) decides. The server can read it and say so: `p:left_handed()`. Others see them left-handed. Needs 1.0.25 |
+| `me.aim_toggle("sights")` `me.aim_toggle("scope")` | how they want to aim: `true` is one press on and one press off, `false` is hold. Their own setting, Settings > Server settings > Aiming. Needs 1.0.26 |
 | `me.view.trail(on, "TIP", color, width)` | a streak behind a point of the model |
 | `left_hand = { model, at, turn, scale, link, links }` | the left hand holds something too, and a chain of links between the points END and END_LEFT |
 | `inspect = { seconds = 4 }` in `content.weapon` | you show it yourself: `me.inspecting()` says how many seconds they've been looking. The key stays theirs. `hold = { 2, 3 }` beside it: while they hold the key it goes round from second 2 to 3 (the same picture at both), with `rock = true` slowly back and forth |
@@ -2038,7 +2040,7 @@ A server weapon is seen through three quarters of the "Weapon field of view" fro
 What F10 > Settings shows here is everybody's own. *General > Stats overlay*: FPS, 1% low, time per frame, load, temperature, power and memory of CPU
 and GPU, and the ping; where, how big and in which colours. *Video > Rendering*: what draws the picture (Direct3D 11, that can't be switched),
 reflections in the floor, glow, shade in corners, smooth edges, shiny weapons, and what the game does with lamps, shadows and textures.
-Settings > Camera has the field of view of what you hold. It doesn't change the world's.
+Settings > Camera has both fields of view: the one of the world, and the "Weapon field of view" of what you hold.
 Hold the camera key (X) and the mouse goes around you without turning you; a short press goes on to the next view.
 
 The mouse is read and the head turned for every picture, not 50 times a second like in the game, and the camera's bobbing and
