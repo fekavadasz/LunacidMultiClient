@@ -1634,6 +1634,7 @@ fight{
 | `set_spawn`, `spawn_point` | `p:set_spawn("Arena", vec(5, 1, 0))` | only for them. `spawn_point()` is where they'd come back now |
 | `camera` | `p:camera{ view = "first" }` | goes before `server.camera`. `p:camera()` gives it back |
 | `crosshair` | `p:crosshair(false)` | goes before `server.crosshair`. `p:crosshair()`: like everybody's |
+| `left_handed` | `if p:left_handed() then` | their own setting, Weapon hand (1.0.25). `server.on("left_handed", function(p, left) end)`: they changed it |
 | `mute`, `muted` | `p:mute(true)` | nobody hears them |
 | `kick`, `ban` | `p:kick("away too long")  p:ban("cheating", 24)` | hours, or nothing for good |
 
@@ -1904,8 +1905,9 @@ To make a weapon like that in a script of your own:
 | `me.view.turn(at, turn)` | any weapon, also the game's, moved on top of what the game does. Nothing given: back |
 | `me.view.part(name, at, turn)` | a piece of the model by its name in Blender. `me.view.left(at, turn)` `me.view.show(on)` `me.view.point(name)` |
 | `me.view.arm(a, b, k)` | the left hand by itself: `{ "gun", place, degrees }` from where it holds the weapon, or `{ "eye", ... }` seen from the eyes. With two and a number from 0 to 1 it's on the way between them |
-| `me.view.trigger(at)` | where the right index finger lies, `vec(0, 0.02, 0.05)` seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist |
+| `me.view.trigger(at)` | where the right index finger lies, `vec(0, 0.02, 0.05)` seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist. With an open hand (`me.view.open`) the index finger stays bent while the others let go, for a ring that spins on it (1.0.24) |
 | `me.view.right(at, turn)` `me.view.open(right, left)` | the right hand lets go this far; 0 a fist, 1 flat |
+| `me.view.mirror(on)` `me.left_handed()` | write everything for the right hand. For left-handed players `true` mirrors the picture of your weapon and both hands, `me.view.point` follows, aiming and hits stay the same. If your script never calls it, their setting (Settings > Gameplay > Weapon hand) decides. The server can read it and say so: `p:left_handed()`. Others see them left-handed. Needs 1.0.25 |
 | `me.view.trail(on, "TIP", color, width)` | a streak behind a point of the model |
 | `left_hand = { model, at, turn, scale, link, links }` | the left hand holds something too, and a chain of links between the points END and END_LEFT |
 | `inspect = { seconds = 4 }` in `content.weapon` | you show it yourself: `me.inspecting()` says how many seconds they've been looking. The key stays theirs. `hold = { 2, 3 }` beside it: while they hold the key it goes round from second 2 to 3 (the same picture at both), with `rock = true` slowly back and forth |
@@ -1913,7 +1915,7 @@ To make a weapon like that in a script of your own:
 | `me.busy(on)` `me.inspecting()` | every frame while your weapon does something and can't be inspected; is somebody looking at it right now |
 | `me.third_person()` | are they looking over their own shoulder? That's the player's choice (X goes round: first person, over the left shoulder, over the right one; F10 > Settings > Camera). Aiming, bullets and `me.axes()` go to what the crosshair is on either way, and `me.view.point("MUZZLE")` is the barrel everybody sees |
 | `me.camera{ view, side, height }` | decides it for them while your script runs, the same as `server.camera`. `me.camera()` gives it back |
-| `me.act(what, seconds, { mag, load })` | your own body does a move with the weapon, for when you see yourself from outside: `equip`, `unsheathe`, `flip`, `magazine`, `drum`, `break`, `shell`, `bolt`, `lever`, `pump`. `aim` stays until `lower`, `stab` makes the next swing one. `mag`, `load`: where the magazine is and what loads it, seen from the fist |
+| `me.act(what, seconds, { mag, load })` | your own body does a move with the weapon, for when you see yourself from outside: `equip`, `unsheathe`, `flip`, `magazine`, `drum`, `break`, `shell`, `bolt`, `lever`, `pump`. `aim` stays until `lower`, `stab` makes the next swing one: a karambit, or anything else whose blade hangs below the fist, hooks upwards from 1.0.24 on. `mag`, `load`: where the magazine is and what loads it, seen from the fist |
 | `me.inventory{ weapons = 3, settings = false }` | changes the inventory while your script runs: a third place for a weapon, no settings page. Without it the inventory is the game's own. `me.inventory()` gives it back |
 | `me.highlight{ 2, 5 }` | a coloured line around these players, only where they can be seen. Call it again when the list changes, `me.highlight()` ends it. Each player picks the colour under F10 > Settings > Server settings, which shows it while a script uses this. Needs 2.45.0 |
 | `me.map_title("The Arena")` | the big name in the middle when a map loads. `""` shows nothing at all, without the bars too. Set it once, or for each map in `on("level")`: the game shows it three seconds after a map begins. `me.map_title()` gives the game's own back from the next map on. Needs 2.47.0 |

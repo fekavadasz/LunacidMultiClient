@@ -2284,6 +2284,11 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <td>goes before <code>server.crosshair</code>. <code>p:crosshair()</code>: like everybody's</td>
 </tr>
 <tr>
+<td><code>left_handed</code></td>
+<td><code>if p:left_handed() then</code></td>
+<td>their own setting, Weapon hand (1.0.25). <code>server.on("left_handed", function(p, left) end)</code>: they changed it</td>
+</tr>
+<tr>
 <td><code>mute</code>, <code>muted</code></td>
 <td><code>p:mute(true)</code></td>
 <td>nobody hears them</td>
@@ -2349,6 +2354,11 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <td><code>crouch</code>, <code>crouch_key</code>, <code>reload_key</code></td>
 <td><code>me.crouch(me.crouch_key(), 0.7)</code></td>
 <td>crouches for real, on the ground and in the air: hitbox, body and camera. 0.7 of the height is left</td>
+</tr>
+<tr>
+<td><code>act</code></td>
+<td><code>me.act("magazine", 2.5)</code></td>
+<td>your body does a move with the weapon, for when you see yourself from outside</td>
 </tr>
 <tr>
 <td><code>feet</code></td>
@@ -2526,6 +2536,11 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <td><code>shot</code></td>
 <td><code>local barrel = world.shot(id, hit.pos)</code></td>
 <td></td>
+</tr>
+<tr>
+<td><code>act</code></td>
+<td><code>world.act(id, "pump", 0.6)</code></td>
+<td>the same as <code>me.act</code> for another player</td>
 </tr>
 <tr>
 <td><code>hide</code></td>
@@ -2948,11 +2963,15 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 </tr>
 <tr>
 <td><code>me.view.trigger(at)</code></td>
-<td>where the right index finger lies, <code>vec(0, 0.02, 0.05)</code> seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist</td>
+<td>where the right index finger lies, <code>vec(0, 0.02, 0.05)</code> seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist. With an open hand (<code>me.view.open</code>) the index finger stays bent while the others let go, for a ring that spins on it (1.0.24)</td>
 </tr>
 <tr>
 <td><code>me.view.right(at, turn)</code> <code>me.view.open(right, left)</code></td>
 <td>the right hand lets go this far; 0 a fist, 1 flat</td>
+</tr>
+<tr>
+<td><code>me.view.mirror(on)</code> <code>me.left_handed()</code></td>
+<td>write everything for the right hand. For left-handed players <code>true</code> mirrors the picture of your weapon and both hands, <code>me.view.point</code> follows, aiming and hits stay the same. If your script never calls it, their setting (Settings &gt; Gameplay &gt; Weapon hand) decides. The server can read it and say so: <code>p:left_handed()</code>. Others see them left-handed. Needs 1.0.25</td>
 </tr>
 <tr>
 <td><code>me.view.trail(on, "TIP", color, width)</code></td>
@@ -2984,7 +3003,7 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 </tr>
 <tr>
 <td><code>me.act(what, seconds, { mag, load })</code></td>
-<td>your own body does a move with the weapon, for when you see yourself from outside: <code>equip</code>, <code>unsheathe</code>, <code>flip</code>, <code>magazine</code>, <code>drum</code>, <code>break</code>, <code>shell</code>, <code>bolt</code>, <code>lever</code>, <code>pump</code>. <code>aim</code> stays until <code>lower</code>, <code>stab</code> makes the next swing one. <code>mag</code>, <code>load</code>: where the magazine is and what loads it, seen from the fist</td>
+<td>your own body does a move with the weapon, for when you see yourself from outside: <code>equip</code>, <code>unsheathe</code>, <code>flip</code>, <code>magazine</code>, <code>drum</code>, <code>break</code>, <code>shell</code>, <code>bolt</code>, <code>lever</code>, <code>pump</code>. <code>aim</code> stays until <code>lower</code>, <code>stab</code> makes the next swing one: a karambit, or anything else whose blade hangs below the fist, hooks upwards from 1.0.24 on. <code>mag</code>, <code>load</code>: where the magazine is and what loads it, seen from the fist</td>
 </tr>
 <tr>
 <td><code>me.inventory{ weapons = 3, settings = false }</code></td>
