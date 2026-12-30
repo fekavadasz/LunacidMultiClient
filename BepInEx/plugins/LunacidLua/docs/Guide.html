@@ -2974,6 +2974,10 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <td>write everything for the right hand. For left-handed players <code>true</code> mirrors the picture of your weapon and both hands, <code>me.view.point</code> follows, aiming and hits stay the same. If your script never calls it, their setting (Settings &gt; Gameplay &gt; Weapon hand) decides. The server can read it and say so: <code>p:left_handed()</code>. Others see them left-handed. Needs 1.0.25</td>
 </tr>
 <tr>
+<td><code>me.aim_toggle("sights")</code> <code>me.aim_toggle("scope")</code></td>
+<td>how they want to aim: <code>true</code> is one press on and one press off, <code>false</code> is hold. Their own setting, Settings &gt; Server settings &gt; Aiming. Needs 1.0.26</td>
+</tr>
+<tr>
 <td><code>me.view.trail(on, "TIP", color, width)</code></td>
 <td>a streak behind a point of the model</td>
 </tr>
