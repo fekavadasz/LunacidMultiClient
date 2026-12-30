@@ -1,6 +1,6 @@
-# LunacidMultiClient
+# Multicid
 
-A multiplayer client for [Lunacid](https://store.steampowered.com/app/1745510/Lunacid/), built on BepInEx. It turns the game into something like MTA:SA or FiveM: you start it, pick a server from a list and join, and the server decides what is played there. That can be the story together with friends, or a server with its own rules, maps, weapons and menus, all written in Lua.
+Multicid (LunacidMultiClient until 1.0.22) is a multiplayer client for [Lunacid](https://store.steampowered.com/app/1745510/Lunacid/), built on BepInEx. It turns the game into something like MTA:SA or FiveM: you start it, pick a server from a list and join, and the server decides what is played there. That can be the story together with friends, or a server with its own rules, maps, weapons and menus, all written in Lua.
 
 You can also host a server yourself, straight out of the game, and write your own mods in Lua without compiling anything.
 
@@ -12,7 +12,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 - A server browser in place of the title menu: public servers, your local network, favourites and recent ones. You can also join by code or address.
 - You see the other players walk, fight, cast and get hurt. Enemies, levers and, if the server wants it, loot are shared.
 - PvP, if the server switches it on.
-- Text chat and voice chat: push to talk, on and off, or always open. You can mute anybody for yourself.
+- Text chat and voice chat: push to talk, on and off, or always open. You can mute anybody for yourself. The server decides who hears whom, and how far a voice carries.
 - Names and health bars above other players get smaller with the distance, and only show while you can see the player.
 - Names and chat show every typeable character, emoji too (in one colour). Arabic, Hebrew and Hindi are shown letter by letter, not joined.
 - Whatever a server needs (scripts, maps, models, sounds) is downloaded while you join. You don't install anything for a single server.
@@ -34,6 +34,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 - A profile picture of its own, separate from your character: your Steam picture by itself, or any PNG or JPG you add.
 
 **Modding**
+- Pictures and .glb models of mods and servers are shown in full quality, up to 16384 pixels across.
 - Lua mods in plain text files. Turn each one off, on or start it again while the game runs. What's off stays off.
 - Server scripts in the same language, with a part for the server and a part for the players.
 
@@ -48,7 +49,7 @@ You can also host a server yourself, straight out of the game, and write your ow
 1. Close the game.
 2. On this page click the green **Code** button, then **Download ZIP**.
 3. Find your Lunacid folder: in Steam, right click Lunacid > **Manage** > **Browse local files**. It's the folder with `LUNACID.exe` in it.
-4. Open the ZIP. There is **one folder inside, `LunacidMultiClient-main`. Open that one too.**
+4. Open the ZIP. There is **one folder inside, `Multicid-main`. Open that one too.**
 5. Select everything in it (`BepInEx`, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version`, `steam_appid.txt`) and drag it into the Lunacid folder, next to `LUNACID.exe`. If Windows asks, let it replace the files.
 6. Start the game. The first start takes longer than usual. The client's menu comes after the game's own KIRA logo.
 
@@ -64,7 +65,7 @@ Lunacid/
 └─ steam_appid.txt        from the ZIP
 ```
 
-You know it worked when the game shows the client's own menu with **Servers**, **Host a server** and **Settings**, and the window title says "Multiplayer Client" with the version.
+You know it worked when the game shows the client's own menu with **Servers**, **Host a server** and **Settings**, and the window title says "Multicid" with the version. While you play it also says where: "Playing on" and the server's name, or "Singleplayer".
 
 > If you see the normal title menu, the files are most likely one folder too deep. `winhttp.dll` has to lie directly beside `LUNACID.exe`.
 
@@ -160,7 +161,7 @@ Every server has one. Most of it can be set in the menu.
 | `characters` | `"own"`: people bring a save. `"server"`: characters live on the server |
 | `pvp`, `loot` | hurting each other, shared pickups |
 | `roam`, `warp` | may people leave the level, may they jump to each other |
-| `voice`, `voice_range` | `"all"`, `"near"` (with a distance in metres) or `"off"` |
+| `voice`, `voice_range` | `"all"`, `"near"` (with a distance in metres) or `"off"`. A script can decide it for each two players |
 | `scripts` | the script folders that start with the server |
 
 ## Keys
@@ -215,12 +216,14 @@ The chat (**T**) also opens in single player. Nobody else reads it there, and it
 
 ## Settings
 
-**F10 > Settings** has these pages: Account, General, Gameplay, Video, Audio, Crosshair, Keys, Camera, and Server settings while you are on a server.
+**F10 > Settings** has these pages: Account, General, Gameplay, Video, Audio, Crosshair, Keys, Camera, Voice chat, and Server settings while you are on a server.
 
 - **Search settings** at the top finds a setting on any page, Server settings too, and you can change it right there. Other words for the same thing work as well: "refresh rate" finds the frame limit, "mouse speed" the sensitivity. Escape or **Clear** brings the pages back.
 - **Discord Rich Presence** (Account): shows on your Discord profile that you play Lunacid, where, and for how long. It is on at first. Discord has to run on the same PC, before or after the game.
 - **Profile picture** (Account): your Steam picture when Steam runs, until you pick another. **Add a picture** takes a PNG or JPG of any size from your PC, the middle of it is shown. The `EX1_IMG.png` pictures in `LUNACID_Data` are in the list too, and so is everything you put into `BepInEx/pictures`. Without Steam and without a picked one it is a question mark. Picking a character does not change it.
 - **Drawing API** (Video > Rendering): Direct3D 11 is what the game was made for. Vulkan, Direct3D 12 and OpenGL can be faster or slower depending on your PC, so try them. A change counts from the next start, and if the game doesn't come up with it, the start after that goes back to Direct3D 11. Vulkan downloads [DXVK](https://github.com/doitsujin/dxvk) once.
+- **Anisotropic filtering** (Video > Rendering): off, 2x, 4x, 8x or 16x. Keeps floors and walls clear that you see at a flat angle.
+- **Pictures of models** (Video > Rendering): whether the pictures on models of mods and servers stay untouched (**Full quality**), get packed to save memory, or **Automatic**: untouched until they fill a quarter of your graphics card's memory.
 - **Frame limit** (Video > Screen): a list you can search. For a number that is not in it, type it, or pick **Custom value…**: anything from 10 to 1000. This is how many pictures the game draws in a second, it does not change your monitor.
 - **Resolution** (Video > Screen): a list you can search. The first start takes your screen's own resolution.
 - **Window mode and resolution** change when you click **Apply**, and go back by themselves after 15 seconds if you don't confirm.
@@ -229,6 +232,7 @@ The chat (**T**) also opens in single player. Nobody else reads it there, and it
 - **Enemy highlight** (Server settings): the color of the outline around enemies: red, cyan, yellow or purple. Only on servers that use it, and never through walls.
 - **Crosshair codes** (Crosshair > Code): **Copy code** puts your crosshair into a short text you can send to somebody. Paste one you got and press **Use code**. The button that shows up then brings your old crosshair back.
 - **Stretch with the resolution** (Crosshair): when the picture is stretched (**Stretched** in Video), the crosshair is pulled wide with it. Switch this off and it keeps its shape. It is on at first.
+- **Voice chat**: your microphone, how you talk (push to talk, on and off, always open), how loud it is, and a test to hear yourself, also in the main menu. Whether a server has voice chat at all is up to the server.
 - **Pause singleplayer in the background** (General): the game keeps running while you are in another window. Switch this on and the story stops until you come back. Menus, loading and servers never stop. It is off at first.
 - **Memory** (General): is tidied by itself whenever a level loads, and while you're in another window. The button does it right away.
 - **Sliders:** hold Shift while dragging for finer steps. The round arrow puts the normal value back.
@@ -266,7 +270,7 @@ Mods can hook any function of the game, add items and weapons, load models, maps
 
 | In `BepInEx/plugins/LunacidLua/docs` | |
 |---|---|
-| `Guide.html` | the whole guide: mods, menus, maps, server scripts |
+| `Guide.html` | the whole guide: every event, hook and function with an example, mods, menus, maps, server scripts. Here on GitHub it is [Lua Guide.md](Lua%20Guide.md) |
 | `Game classes.html` | every class of the game, with a search box |
 | `autocomplete/` | completion for Visual Studio Code |
 | `examples/` | four small mods to start from |
@@ -334,7 +338,7 @@ The first place to look is `BepInEx/LogOutput.log`. It is written anew at every 
 | The update couldn't replace a file | Close everything that uses the game folder and try again, or install by hand. |
 | Something is strange after a server's update | Delete `BepInEx/server-resources` with the game closed. It is downloaded again. |
 
-If you report a problem under [Issues](https://github.com/fekavadasz/LunacidMultiClient/issues), say which version you have (it's in the window title) and what you did. Look through `LogOutput.log` before you attach it, it can contain addresses of servers and folder names of your PC.
+If you report a problem under [Issues](https://github.com/fekavadasz/Multicid/issues), say which version you have (it's in the window title) and what you did. Look through `LogOutput.log` before you attach it, it can contain addresses of servers and folder names of your PC.
 
 ## Uninstalling
 
@@ -359,7 +363,7 @@ Made while you play, and not in this repository: `BepInEx/config` (your settings
 
 ## Credits and licences
 
-Lunacid is made by KIRA LLC. This is an unofficial fan project and has nothing to do with them. Nothing of the game's own files is in here.
+Lunacid is made by KIRA LLC. Multicid is an unofficial fan project and is not affiliated with Kira LLC. Nothing of the game's own files is in here.
 
 It is built on the work of others:
 

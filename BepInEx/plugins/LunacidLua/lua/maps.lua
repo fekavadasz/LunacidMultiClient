@@ -94,7 +94,7 @@ local function look(go, o)
   else
     m = Material(Shader.Find(o.shader or "Legacy Shaders/Diffuse") or Shader.Find("Standard") or r.sharedMaterial.shader)
     m.color = o.color or "#ffffff"
-    if o.texture then m.mainTexture = type(o.texture) == "string" and assets.texture(o.texture, o.sharp ~= false) or o.texture m.mainTexture.wrapMode = "Repeat" end
+    if o.texture then m.mainTexture = type(o.texture) == "string" and assets.texture(o.texture, o.sharp == nil and "auto" or o.sharp) or o.texture m.mainTexture.wrapMode = "Repeat" end
     if o.tile then m.mainTextureScale = Vector2(o.tile[1], o.tile[2] or o.tile[1]) end
   end
   r.sharedMaterial = m

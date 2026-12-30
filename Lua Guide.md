@@ -167,6 +167,8 @@ end)
 ```
 `after` and `every` take `true` as third argument to go on while the game is paused.
 
+What each one is good for, with an example, is in *Every event, one by one*.
+
 ## The running game: `game`
 
 | | |
@@ -284,9 +286,9 @@ maps.gate{ level = "HUB_01", at = vec(3, 0, 5), to = "Old Cellar" }     -- a way
 - One unit is one metre. The player is about two metres tall.
 - From Blender: export as **glTF Binary (.glb)** with the textures inside. Unity asset bundles work too: `map:model(assets.bundle("level"):LoadAsset("Level"))`
 - Surfaces decide what footsteps and hits sound like: ASH, DEAD, DIRT, FIRE, FLESH, GHOST, MAGIC, METAL, PAPER, SLIME, SNAIL, SNOW, STONE, WATER, WOOD.
-- To find something worth borrowing, go to a level and type `map(game.all("AI_simple"), function(e) return e.name end)` into the console.
+- To find something worth borrowing, go to a level and put `for _, e in ipairs(game.all("AI_simple")) do print(e.name) end` into a mod and look into F1.
 - Saving inside a map works. Without the mod the save opens in the borrowed level.
-- With Lunacid Together everybody needs the same map.
+- When you play together, everybody needs the same map.
 
 ## Your own scripts on objects
 
@@ -534,6 +536,7 @@ The server has no game running, so there's no `GameObject` here. Plain Lua, `vec
 | `server.spawn(level, at, yaw)` | where newcomers start, and where people come back who are on a map without a spawn of its own. A custom map works too |
 | `server.map_spawn(level, at, yaw)` | a spawn for one map: whoever is on it comes back there, so people can play on different maps at once. `true` instead of a place: the start the map was made with, `false`: none. Only the name: what's set |
 | `server.camera{ view, side, height }` | how everybody sees themselves: `view` is `"first"`, `"left"`, `"right"` or `"third"` (either side), `side` 0 to 1.2, `height` 0 to 0.8. What you leave out stays the player's choice, `server.camera()` gives it all back. How far back the camera is comes from the field of view |
+| `server.crosshair(on)` | `false` hides everybody's crosshair, `player:crosshair(false)` one player's |
 | `server.send(player, event, ...)` `server.broadcast(event, ...)` | to client.lua. Numbers, text, true/false, vec and tables of them |
 | `server.receive(event, f)` | from client.lua. f gets the player first |
 | `server.players()` `server.player("nam")` | who's here; the start of a name, a whole serial or a number |
@@ -559,11 +562,11 @@ A player: `p.id` `p.name` `p.account` `p.serial` `p.address` `p.data` (an empty 
 | place | `p:teleport(at, yaw, level)` `p:push(vec(0, 10, 0))` `p:set_spawn(level, at, yaw)` `p:camera{ view = "third", side = 0.6 }` (like server.camera, for one). `p:respawn(true)` and `p:to_spawn(true)` go to the server's spawn instead of the map's |
 | out | `p:kick(reason)` `p:ban(reason, hours)` |
 
-Events, all with the player first:
+Events, all with the player first. Each has a section of its own with an example further down, in *Every event, one by one* and *Server events, one by one*:
 
 | | |
 |---|---|
-| server | `spawn` (somebody moved the server's spawn: { level, at, yaw }) `join` `leave` `connect` (before they're in: { name, serial, address, mods }; return a text to refuse) `ready` (their client.lua runs) `chat` (text; return false to swallow it, a text to change it) `died` (killer or nil) `respawn` `hit` (attacker, damage, died) `level` (name) `inventory` `admin` `tick` (dt) `start` `stop` |
+| server | `spawn` (somebody moved the server's spawn: { level, at, yaw }) `join` `leave` `connect` (before they're in: { name, serial, address, mods }; return a text to refuse) `voice` (who hears whom, see *Voice chat*) `ready` (their client.lua runs) `chat` (text; return false to swallow it, a text to change it) `died` (killer or nil) `respawn` `hit` (attacker, damage, died) `level` (name) `inventory` `admin` `tick` (dt) `start` `stop` |
 | player | `playerHurt` (what, damage, element) `playerJump` `landed` `interact` `xpGained` `statsChanged` `refilled` `lunacyChanged` `poisoned` |
 | fighting | `weaponFire` `weaponAttack` `weaponBlock` `weaponSwapped` `spellCast` `ringsChanged` `enemyStarted` `enemyHurt` `enemyDied` `enemyAlerted` `bossStarted` `bossPhase` `bossEnded` `companionHurt` `companionDied` |
 | things | `itemUsed` `nextItem` `pickup` `lootRolled` `shopOpened` `shopBuy` `shopClosed` `alchemyOpened` `forged` `fishCaught` `fishLost` |
@@ -610,6 +613,1241 @@ and gives their own back afterwards, `me.facing_player(distance, angle)`, `me.se
 
 Things made with `world` are only on that one screen. Every player's client part makes its own, so they all see the same.
 They're gone after a change of level: make them again in `on("level", ...)`.
+
+## Every event, one by one
+
+All of these exist in three places, and the examples are written for the second:
+
+| Where | How | What you get | Can you answer? |
+|---|---|---|---|
+| a mod of your own (singleplayer too) | `events.on("name", f)` | the real objects of the game: `enemy.health`, `enemy.transform.position` | yes |
+| `client.lua` of a server script | `on("name", f)` | things of the game as `{ name, at }`, numbers and text as they are | yes |
+| `server.lua` | `server.on("name", f)` | the player first, then the same as in client.lua | no, it has happened already |
+
+An answer is what your function returns. Return nothing and everything goes on as usual. If several listen, the first answer counts.
+The same example in a mod: write `events.on` for `on`, `game.message` for `me.message`, `game.scene()` for `me.level()`, and leave out `server.send`, which only server scripts have.
+
+```lua
+-- the same event in all three places
+events.on("enemyDied", function(enemy) game.give("gold", math.floor(enemy.health_max / 10)) end)     -- a mod
+on("enemyDied", function(enemy) ui.toast(enemy.name .. " is dead") end)                              -- client.lua
+server.on("enemyDied", function(player, enemy) player:give("gold", 10) end)                          -- server.lua
+```
+
+### The player
+
+#### `playerReady`
+
+- **When:** a level is there and the player stands in it, after loading a save, a change of level or joining.
+- **You get:** player, control.
+- **Answer:** none, it only tells you.
+- **Good for:** Show a greeting, or set something that has to be set again after every load.
+
+```lua
+on("playerReady", function() ui.toast("Welcome to " .. me.level()) end)
+```
+
+#### `playerHurt`
+
+- **When:** something is about to hurt the player: an enemy, a fall, poison, or `me.hurt`.
+- **You get:** player, amount, element (0 normal, 1 fire, 2 ice, 3 poison, 4 light, 5 dark).
+- **Answer:** a number changes the damage, `false` stops it.
+- **Good for:** Fire resistance, no damage in a safe area, a difficulty of your own.
+
+```lua
+on("playerHurt", function(_, amount, element)
+  if me.level() == "HUB_01" then return false end          -- nobody gets hurt in the hub
+  if element == 1 then return amount * 0.5 end              -- fire does half
+end)
+```
+
+#### `playerDied`
+
+- **When:** the player is about to die.
+- **You get:** player.
+- **Answer:** `false` stops it. Give health back then, or it's tried again.
+- **Good for:** A second chance, once per life.
+
+```lua
+local used = false
+on("playerDied", function()
+  if used then return end
+  used = true me.heal(50) me.message("Not yet.")
+  return false
+end)
+on("respawn", function() used = false end)
+```
+
+#### `playerJump`
+
+- **When:** the jump key was pressed, also in the air.
+- **You get:** player.
+- **Answer:** `false`: no jump.
+- **Good for:** No jumping in one place, or a sound with every jump.
+
+```lua
+on("playerJump", function() if me.level() == "Prison" then return false end end)
+```
+
+#### `landed`
+
+- **When:** the feet touch the ground after a fall.
+- **You get:** the feet.
+- **Answer:** none, it only tells you.
+- **Good for:** Dust or a sound when somebody lands. In client.lua there's another `landed`, for your bullets, see further down: the first value is a table here and a number there.
+
+```lua
+on("landed", function(what)
+  if type(what) == "table" then world.effect("IMPACTS/IMPACT_DIRT", me.pos()) end
+end)
+```
+
+#### `interact`
+
+- **When:** the key for using things was pressed.
+- **You get:** player.
+- **Answer:** `false`: nothing is used.
+- **Good for:** A place of your own that reacts to the key.
+
+```lua
+local altar = vec(4, 0, 9)
+on("interact", function()
+  if dist(me.pos(), altar) < 2 then server.send("altar") return false end
+end)
+```
+
+#### `xpGained`
+
+- **When:** the player is about to get experience.
+- **You get:** amount.
+- **Answer:** a number changes it, `false`: none.
+- **Good for:** A weekend with double experience.
+
+```lua
+on("xpGained", function(amount) return amount * 2 end)
+```
+
+#### `statsChanged`
+
+- **When:** the game worked out the player's values anew: a level up, new gear, a load.
+- **You get:** nothing.
+- **Answer:** none, it only tells you.
+- **Good for:** Keep your own display up to date.
+
+```lua
+on("statsChanged", function() most = me.max_health() end)
+```
+
+#### `refilled`
+
+- **When:** health or mana was filled up, by a crystal for instance.
+- **You get:** which: -1 everything, 0 health, 1 mana, 2 lunacy gone, 3 the grey part of the health bar.
+- **Answer:** none, it only tells you.
+- **Good for:** Something extra at a crystal.
+
+```lua
+on("refilled", function(which) if which == -1 then ui.toast("Rested") end end)
+```
+
+#### `lunacyChanged`
+
+- **When:** the moonlight is about to add lunacy.
+- **You get:** how much.
+- **Answer:** `false`: none.
+- **Good for:** A ring that protects from the moon.
+
+```lua
+on("lunacyChanged", function() if me.weapon() == "MOON SHIELD" then return false end end)
+```
+
+#### `poisoned`
+
+- **When:** an effect is about to start: poison, bleeding and the like.
+- **You get:** type (0 bleeding, 1 poison, 2 curse, 3 water, 4 slow, 5 blind, 6 drain, 7 experience drain, 8 grabbed, 9 infection), seconds.
+- **Answer:** `false` stops it.
+- **Good for:** Nobody can be poisoned on your server.
+
+```lua
+on("poisoned", function(type) if type == 1 then return false end end)
+```
+
+### Fighting
+
+#### `weaponFire`
+
+- **When:** the attack button went down or up.
+- **You get:** weapon, 0 = pressed, 1 = let go.
+- **Answer:** `false`: the game does nothing with it.
+- **Good for:** No weapons in the hub.
+
+```lua
+on("weaponFire", function() if me.level() == "HUB_01" then return false end end)
+```
+
+#### `weaponAttack`
+
+- **When:** a weapon really swings or shoots, so once for every hit or shot.
+- **You get:** weapon.
+- **Answer:** `false` stops it.
+- **Good for:** Count strikes, or make a sound with one weapon.
+
+```lua
+local n = 0
+on("weaponAttack", function(weapon) n = n + 1 if weapon.name:find("RAPIER") then ui.toast("Strike " .. n) end end)
+```
+
+#### `weaponBlock`
+
+- **When:** a block starts, is hit or ends.
+- **You get:** weapon, stage: 0 raised, 4 something hit it, 5 lowered.
+- **Answer:** `false` stops it.
+- **Good for:** A reward for a good block.
+
+```lua
+on("weaponBlock", function(_, stage) if stage == 4 then me.heal(1) end end)
+```
+
+#### `weaponSwapped`
+
+- **When:** another weapon is in the hand.
+- **You get:** weapon, or nothing for bare hands.
+- **Answer:** none, it only tells you.
+- **Good for:** Write its name on the screen.
+
+```lua
+on("weaponSwapped", function(weapon) ui.toast(weapon and me.weapon() or "Fists") end)
+```
+
+#### `spellCast`
+
+- **When:** a ring is about to cast.
+- **You get:** ring.
+- **Answer:** `false` stops it.
+- **Good for:** Rings are off while a round begins.
+
+```lua
+local starting = false
+on("round", function(on) starting = on end)               -- sent by server.lua
+on("spellCast", function() if starting then return false end end)
+```
+
+#### `ringsChanged`
+
+- **When:** the two rings changed.
+- **You get:** name of the first, name of the second.
+- **Answer:** none, it only tells you.
+- **Good for:** Tell the server what somebody wears.
+
+```lua
+on("ringsChanged", function(first, second) server.send("rings", first, second) end)
+```
+
+#### `enemyStarted`
+
+- **When:** an enemy appeared.
+- **You get:** enemy.
+- **Answer:** none, it only tells you.
+- **Good for:** Count what's in a level.
+
+```lua
+local alive_now = 0
+on("enemyStarted", function() alive_now = alive_now + 1 end)
+on("level", function() alive_now = 0 end)
+```
+
+#### `enemyHurt`
+
+- **When:** an enemy is about to lose health.
+- **You get:** enemy, amount.
+- **Answer:** a number changes it, `false` stops it.
+- **Good for:** Critical hits.
+
+```lua
+on("enemyHurt", function(_, amount) if math.random() < 0.1 then ui.marker(true) return amount * 3 end end)
+```
+
+#### `enemyDied`
+
+- **When:** an enemy is about to die.
+- **You get:** enemy.
+- **Answer:** `false` stops it.
+- **Good for:** Money for a kill.
+
+```lua
+on("enemyDied", function(enemy) server.send("killed", enemy.name) end)
+```
+
+#### `enemyAlerted`
+
+- **When:** an enemy notices the player.
+- **You get:** enemy.
+- **Answer:** `false`: it doesn't.
+- **Good for:** Sneaking that works.
+
+```lua
+on("enemyAlerted", function() if me.crouching() then return false end end)
+```
+
+#### `bossStarted`
+
+- **When:** a boss fight begins.
+- **You get:** boss.
+- **Answer:** `false` stops it.
+- **Good for:** Your own music for the fight.
+
+```lua
+on("bossStarted", function() server.send("boss", true) end)
+```
+
+#### `bossPhase`
+
+- **When:** a boss goes into its next phase.
+- **You get:** the boss's health bar.
+- **Answer:** none, it only tells you.
+- **Good for:** A warning on the screen.
+
+```lua
+on("bossPhase", function() ui.toast("It gets angry", "#FF6A5A") end)
+```
+
+#### `bossEnded`
+
+- **When:** a boss fight is over.
+- **You get:** boss.
+- **Answer:** none, it only tells you.
+- **Good for:** Stop the music, give a reward.
+
+```lua
+on("bossEnded", function() server.send("boss", false) end)
+```
+
+#### `companionHurt`
+
+- **When:** a summoned companion is about to be hurt.
+- **You get:** companion, amount.
+- **Answer:** `false` stops it.
+- **Good for:** Companions that can't be hurt.
+
+```lua
+on("companionHurt", function() return false end)
+```
+
+#### `companionDied`
+
+- **When:** a companion is about to die.
+- **You get:** companion.
+- **Answer:** `false` stops it.
+- **Good for:** Tell the player.
+
+```lua
+on("companionDied", function(who) me.message(who.name .. " is gone") end)
+```
+
+### Things
+
+#### `itemUsed`
+
+- **When:** a quick item is about to be used.
+- **You get:** item.
+- **Answer:** `false`: nothing happens and it isn't used up.
+- **Good for:** No healing in the arena.
+
+```lua
+on("itemUsed", function(item)
+  if me.level() == "FFA" and item.name:find("Vial") then me.message("Not in here") return false end
+end)
+```
+
+#### `nextItem`
+
+- **When:** the player went on to the next quick item.
+- **You get:** nothing.
+- **Answer:** none, it only tells you.
+- **Good for:** A click of your own.
+
+```lua
+on("nextItem", function() world.sound("files/click.wav", nil, 0.4) end)
+```
+
+#### `pickup`
+
+- **When:** something is about to be picked up.
+- **You get:** the thing, type (0 weapon, 1 ring, 2 gold, 3 item, 4 material), name.
+- **Answer:** `false`: it stays there.
+- **Good for:** Only one weapon each.
+
+```lua
+on("pickup", function(_, type, name) if type == 0 then ui.toast("Leave the " .. name) return false end end)
+```
+
+#### `lootRolled`
+
+- **When:** a chest or an enemy is about to drop something.
+- **You get:** its loot table.
+- **Answer:** `false`: nothing drops.
+- **Good for:** No loot in a race.
+
+```lua
+on("lootRolled", function() return false end)
+```
+
+#### `shopOpened`
+
+- **When:** a shop's window opened.
+- **You get:** shop.
+- **Answer:** none, it only tells you.
+- **Good for:** A discount notice.
+
+```lua
+on("shopOpened", function() ui.toast("Everything half price today") end)
+```
+
+#### `shopBuy`
+
+- **When:** the player is about to buy.
+- **You get:** shop, which shelf, counted from 0.
+- **Answer:** `false` stops it.
+- **Good for:** The first shelf is only for admins.
+
+```lua
+on("shopBuy", function(_, which) if which == 0 and not me.admin() then return false end end)
+```
+
+#### `shopClosed`
+
+- **When:** the shop's window closed.
+- **You get:** shop.
+- **Answer:** none, it only tells you.
+- **Good for:** Show your own menus again.
+
+```lua
+on("shopClosed", function() shopping = false end)
+```
+
+#### `alchemyOpened`
+
+- **When:** the alchemy table opened.
+- **You get:** table.
+- **Answer:** none, it only tells you.
+- **Good for:** A hint for new players.
+
+```lua
+on("alchemyOpened", function() me.message("Three materials make one thing") end)
+```
+
+#### `forged`
+
+- **When:** something was made at the alchemy table.
+- **You get:** table, what came out.
+- **Answer:** none, it only tells you.
+- **Good for:** Count recipes somebody has found.
+
+```lua
+on("forged", function() server.send("forged") end)
+```
+
+#### `fishCaught`
+
+- **When:** a fish was caught.
+- **You get:** the fishing.
+- **Answer:** none, it only tells you.
+- **Good for:** A fishing contest.
+
+```lua
+on("fishCaught", function() server.send("fish") end)
+```
+
+#### `fishLost`
+
+- **When:** a fish got away.
+- **You get:** the fishing.
+- **Answer:** none, it only tells you.
+- **Good for:** Comfort.
+
+```lua
+on("fishLost", function() ui.toast("It was this big") end)
+```
+
+### The world
+
+#### `doorUsed`
+
+- **When:** a door is used.
+- **You get:** door.
+- **Answer:** `false`: it stays as it is.
+- **Good for:** A door that's locked until the server says so.
+
+```lua
+local open = false
+on("unlock", function() open = true end)                   -- sent by server.lua
+on("doorUsed", function(door) if door.name == "GATE" and not open then me.message("Locked") return false end end)
+```
+
+#### `buttonPressed`
+
+- **When:** a button or lever is used.
+- **You get:** button.
+- **Answer:** `false` stops it.
+- **Good for:** Everybody has to press theirs.
+
+```lua
+on("buttonPressed", function(b) server.send("button", b.name) end)
+```
+
+#### `platePressed`
+
+- **When:** a pressure plate goes down.
+- **You get:** plate.
+- **Answer:** `false` stops it.
+- **Good for:** A trap that knows its victim.
+
+```lua
+on("platePressed", function() me.message("Click.") end)
+```
+
+#### `elevatorMoved`
+
+- **When:** an elevator starts.
+- **You get:** elevator.
+- **Answer:** `false` stops it.
+- **Good for:** Out of order.
+
+```lua
+on("elevatorMoved", function() return false end)
+```
+
+#### `secretFound`
+
+- **When:** a secret wall opens.
+- **You get:** wall.
+- **Answer:** `false` stops it.
+- **Good for:** Count secrets.
+
+```lua
+on("secretFound", function() server.send("secret", me.level()) end)
+```
+
+#### `portalUsed`
+
+- **When:** a teleporter of the level is used.
+- **You get:** teleporter.
+- **Answer:** `false` stops it.
+- **Good for:** No way out during a fight.
+
+```lua
+on("portalUsed", function() if fighting then return false end end)
+```
+
+#### `boatStarted`
+
+- **When:** the boat leaves.
+- **You get:** boat.
+- **Answer:** `false` stops it.
+- **Good for:** Wait for the others.
+
+```lua
+on("boatStarted", function() if #players() < 2 then me.message("Wait for a friend") return false end end)
+```
+
+#### `fountainUsed`
+
+- **When:** a fountain is used.
+- **You get:** fountain.
+- **Answer:** `false` stops it.
+- **Good for:** A fountain that costs something.
+
+```lua
+on("fountainUsed", function() me.hurt(5) end)
+```
+
+#### `keyUsed`
+
+- **When:** a key fits.
+- **You get:** the lock.
+- **Answer:** `false` stops it.
+- **Good for:** Tell everybody.
+
+```lua
+on("keyUsed", function() server.send("key") end)
+```
+
+#### `loreRead`
+
+- **When:** a sign or a stone is read.
+- **You get:** sign.
+- **Answer:** `false`: no text.
+- **Good for:** Your own text instead.
+
+```lua
+on("loreRead", function(sign) if sign.name == "SIGN_START" then me.message("Go left.") return false end end)
+```
+
+#### `objectHurt`
+
+- **When:** a barrel, a door or a limb is hit.
+- **You get:** thing, amount, element.
+- **Answer:** `false`: no damage.
+- **Good for:** Doors that only fire can break.
+
+```lua
+on("objectHurt", function(_, _, element) if element ~= 1 then return false end end)
+```
+
+#### `objectBroken`
+
+- **When:** it is about to break.
+- **You get:** thing.
+- **Answer:** `false` stops it.
+- **Good for:** Points for every barrel.
+
+```lua
+on("objectBroken", function(thing) if thing.name:find("BARREL") then server.send("barrel") end end)
+```
+
+#### `levelLeaving`
+
+- **When:** the game is about to load another level.
+- **You get:** the way out, name of the level.
+- **Answer:** `false`: they stay.
+- **Good for:** Nobody leaves before the round is over.
+
+```lua
+on("levelLeaving", function(_, name) if running then me.message("Not yet to " .. name) return false end end)
+```
+
+### Talking and menus
+
+#### `npcTalked`
+
+- **When:** somebody of the game is talked to.
+- **You get:** the person.
+- **Answer:** `false`: no conversation.
+- **Good for:** See also `talk`, which is easier.
+
+```lua
+on("npcTalked", function(who) server.send("met", who.name) end)
+```
+
+#### `dialogStarted`
+
+- **When:** the window of a conversation opens.
+- **You get:** window.
+- **Answer:** none, it only tells you.
+- **Good for:** Hide your own display meanwhile.
+
+```lua
+on("dialogStarted", function() talking = true end)
+```
+
+#### `dialogLine`
+
+- **When:** the next line is about to be said.
+- **You get:** window.
+- **Answer:** `false` stops it.
+- **Good for:** A sound for every line.
+
+```lua
+on("dialogLine", function() world.sound("files/blip.wav", nil, 0.3) end)
+```
+
+#### `dialogYes`
+
+- **When:** the player says yes.
+- **You get:** window.
+- **Answer:** `false`: the click does nothing.
+- **Good for:** Remember a decision.
+
+```lua
+on("dialogYes", function() server.send("agreed") end)
+```
+
+#### `dialogNo`
+
+- **When:** the player says no.
+- **You get:** window.
+- **Answer:** `false`: the click does nothing.
+- **Good for:** Remember a decision.
+
+```lua
+on("dialogNo", function() server.send("refused") end)
+```
+
+#### `dialogEnded`
+
+- **When:** the conversation is over.
+- **You get:** window.
+- **Answer:** none, it only tells you.
+- **Good for:** Show your display again.
+
+```lua
+on("dialogEnded", function() talking = false end)
+```
+
+#### `menuOpened`
+
+- **When:** the inventory opened.
+- **You get:** control.
+- **Answer:** none, it only tells you.
+- **Good for:** Close your own menu then.
+
+```lua
+on("menuOpened", function() if board then board.close() end end)
+```
+
+#### `gameMessage`
+
+- **When:** the game is about to show a message at the bottom.
+- **You get:** text.
+- **Answer:** `false`: not shown.
+- **Good for:** Hide one message.
+
+```lua
+on("gameMessage", function(text) if text:find("saved") then return false end end)
+```
+
+### Only in a mod of your own
+
+| Event | You get | Example |
+|---|---|---|
+| `update`, `lateUpdate`, `fixedUpdate` | seconds since the last one | `events.on("update", function(dt) t = t + dt end)`: every picture, after everything has moved, every physics step |
+| `sceneLoaded` | scene, name, additive | `events.on("sceneLoaded", function(_, name, additive) if not additive then print("in " .. name) end end)` |
+| `sceneUnloaded` | scene | `events.on("sceneUnloaded", function() things = {} end)`: forget what belonged to the old level |
+| `mapLoaded` | map | `events.on("mapLoaded", function(map) map:light(vec(0, 5, 0), { range = 30 }) end)` |
+| `saving` | control, slot | `events.on("saving", function(_, slot) print("slot " .. slot) end)`: the last moment to put something into the save |
+| `loaded` | data, slot | `events.on("loaded", function(data) print(data.PLAYER_NAME) end)` |
+| `modsLoaded` | nothing | `events.on("modsLoaded", function() other = mods.get("their.id") end)`: all mods are there now |
+| `focus` | in front? | `events.on("focus", function(on) if not on then print("tabbed out") end end)`. Also in client.lua |
+| `gui` | nothing | for Unity's own `GUI`. `ui.hud` is easier |
+| `quit` | nothing | `events.on("quit", function() print("bye") end)` |
+| `together.playing` | nothing | you're in the level of a server |
+| `together.session` | nothing | you joined or left one |
+| `together.message` | channel, sender, value | what another player's mod sent with `together.send` |
+| `together.shared` | key, value | what a server script shared with `server.share` |
+| `together.hit` | attacker, hit, died | another player hurt you |
+| `together.respawned` | nothing | you're back after dying on a server |
+
+## Server events, one by one
+
+These are only in `server.lua`, with `server.on`. The player is `p` here.
+
+#### `start`
+
+Your script was read and everything in it exists. No player here, and nobody has to be on the server.
+
+```lua
+server.on("start", function() server.log("ready, " .. #server.players() .. " here") end)
+```
+
+#### `stop`
+
+Your script ends: somebody switched it off, the server closes, or it's read again. In the last case you get `true`. The place to give back what you lent.
+
+```lua
+server.on("stop", function(comes_back)
+  if not comes_back then for _, p in ipairs(server.players()) do p:speed(1) end end
+end)
+```
+
+#### `tick`
+
+128 times a second, with the seconds since the last one. Keep it short. For something that isn't needed that often `every` is better.
+
+```lua
+local left = 300
+server.on("tick", function(dt) left = left - dt end)
+every(1, function() server.broadcast("clock", math.ceil(left)) end)     -- once a second is enough for the screen
+```
+
+#### `connect`
+
+Somebody is at the door, before they're in. You get `{ name, serial, address, mods }`, not a player yet. Return a text and they stay out and read it.
+
+```lua
+local friends = server.store{ serials = {} }
+server.on("connect", function(who)
+  if not contains(friends.serials, who.serial) then return "This server is for friends only" end
+end)
+```
+
+#### `join`
+
+They're in and on their way to the level. Their client.lua may not run yet, so what you send it is better sent on `ready`.
+
+```lua
+server.on("join", function(p) server.say(p.name .. " is here", "good") p:give("item", "Health Vial", 3) end)
+```
+
+#### `ready`
+
+The client.lua of **your** script runs on their PC. The first moment `p:send` arrives for sure.
+
+```lua
+server.on("ready", function(p) p:send("round", number, scores) end)
+```
+
+#### `leave`
+
+They're gone. `p` still has its name and serial, for the last time.
+
+```lua
+server.on("leave", function(p) teams[p.id] = nil server.say(p.name .. " left") end)
+```
+
+#### `chat`
+
+Somebody wrote something that isn't a command. `false` swallows it, a text replaces it.
+
+```lua
+server.on("chat", function(p, text)
+  if text:upper() == text and #text > 12 then return text:lower() end       -- no shouting
+end)
+```
+
+#### `voice`
+
+Does the second player hear the first one? Asked while somebody talks, five times a second at most for each two. `false`: not at all. `true`: wherever they are, like on a radio. A number: out of their mouth, up to so many metres, on the same map. Nothing: what `"voice"` in server.json says. More in the chapter *Voice chat*.
+
+```lua
+server.on("voice", function(from, to) if from.data.team == to.data.team then return true end return 15 end)
+```
+
+#### `died`
+
+Somebody died. You get who did it, or nothing for a fall or a monster.
+
+```lua
+server.on("died", function(p, killer)
+  if killer then killer.data.kills = (killer.data.kills or 0) + 1 server.say(killer.name .. " got " .. p.name) end
+end)
+```
+
+#### `respawn`
+
+They're back at their spawn.
+
+```lua
+server.on("respawn", function(p) p:god(true) after(3, function() if p:here() then p:god(false) end end) end)
+```
+
+#### `hit`
+
+A player was hurt by another one. You get the one who was hurt, the attacker, how much, and whether they died of it.
+
+```lua
+server.on("hit", function(p, attacker, damage) attacker:toast("-" .. round(damage)) end)
+```
+
+#### `level`
+
+They arrived in a level or on a map.
+
+```lua
+server.on("level", function(p, name) p:gravity(name == "Moon" and 0.3 or 1) end)
+```
+
+#### `inventory`
+
+A new list of what they carry and how they are came in: `p:bag`, `p:has`, `p:gold`, `p:stat` and `p:equipped` are fresh now.
+
+```lua
+server.on("inventory", function(p) if p:has("item", "Bomb") then p:take("item", "Bomb") p:message("No bombs here") end end)
+```
+
+#### `worn`
+
+What you ordered with `p:wear` is on.
+
+```lua
+server.on("worn", function(p) p:toast("Your gear is ready") end)
+```
+
+#### `admin`
+
+They were made an admin, or aren't one any more.
+
+```lua
+server.on("admin", function(p) p:send("admin", p:is_admin()) end)
+```
+
+#### `spawn`
+
+Somebody moved the server's spawn. You get `{ level, at, yaw }` and no player.
+
+```lua
+server.on("spawn", function(s) server.log("everybody starts in " .. s.level .. " now") end)
+```
+
+## Client script events, one by one
+
+These are only in `client.lua`, with `on`, beside all of *Every event, one by one*. Whatever `p:send`, `server.send` and `server.broadcast` send arrives there too, under the name you gave it.
+
+```lua
+on("update", function(dt) angle = angle + 90 * dt lamp.turn(0, angle, 0) end)       -- every picture. Leave it out if you don't need it
+
+on("level", function(name) if name == "Arena" then make_things() end end)           -- you arrived: things made with world are gone, make them again
+
+on("move", function(dt)                                                            -- every physics step, before the game moves you
+  if not flying then return end
+  me.set_velocity(me.wish() * 12)
+  return false                                                                     -- I did it, the game doesn't
+end)
+
+on("jump", function() if not me.grounded() then return false end end)               -- like playerJump, without the player
+
+on("hit", function(from, damage, died, weapon, zone) ui.toast("-" .. round(damage) .. (zone == "head" and " head" or "")) end)      -- somebody hurt you
+
+on("landed", function(who, weapon, zone, killed)                                    -- your me.shoot really hurt somebody
+  if type(who) == "number" then ui.marker(zone == "head", killed) end               -- a table: that's the game's landed, from a fall
+end)
+
+on("respawn", function() ammo = 30 end)                                             -- you're back after dying
+
+on("knocked", function() hook_rope(nil) end)                                        -- a hit of the script pvp sent you flying
+```
+
+## Hooks, one by one
+
+A hook sits on any function of the game, an event is a hook somebody has made easy already. Look at *Game classes.html* for the names. Everything in this chapter ends with the mod or the script, and earlier with `.remove()`.
+
+| | In a mod | In client.lua | In server.lua |
+|---|---|---|---|
+| before it runs | `hook.before(class, name, f, order)` | `hook.before` for `Player_Control_scr`, `CONTROL`, `Weapon_scr`, `Magic_scr`, `AI_simple`, and `on_call` for all others | `server.on_call`, it only tells you |
+| after it ran | `hook.after` | `hook.after`, the same five | |
+| always, also after an error | `hook.finally` | `hook.finally`, the same five | |
+| instead of it | `hook.replace` | `hook.before` with `return false` | |
+
+```lua
+-- before: change what goes in, or stop it
+hook.before("AI_simple", "Hurt", function(enemy, call)
+  if enemy.health > 500 then call.damage = call.damage * 0.5 end      -- bosses take half
+end)
+
+-- after: look at what came out, or change it (mods)
+hook.after("StaticFuncs", "calcStat", function(_, call) call.result = call.result * 1.1 end)
+
+-- before and finally together: change something for one call and put it back, whatever happens
+hook.before("Weapon_scr", "Attack", function(w, call) call.data.was = w.WEP_DAMAGE w.WEP_DAMAGE = w.WEP_DAMAGE * 2 end)
+hook.finally("Weapon_scr", "Attack", function(w, call) w.WEP_DAMAGE = call.data.was end)
+
+-- replace: yours instead of the game's (mods)
+hook.replace("GOTO_LEVEL", "OnEnable", function(self) print("no way to " .. self.LVL) end)
+
+-- the order: lower comes first. The handle: take it off again
+local h = hook.before("Player_Control_scr", "OnJump", function() return false end, -100)
+after(10, function() h.remove() end)
+
+-- client.lua, any class of the game: f(object, args). false stops it
+on_call("Door_scr.ACT", function(door) if door.name == "GATE" then return false end end)
+
+-- server.lua: hears of it from every player's PC, too late to stop it
+server.on_call("Door_scr.ACT", function(p, info) server.log(p.name .. " used " .. info.object) end)
+```
+
+### Hits between players: `fight`
+
+Only in client.lua, and only one script at a time does this. Leave out what you don't need. `hit` is `{ damage, element, flags, away, look, weapon, zone }`; `flags` are bits: 1 is a critical hit, 4 a weapon in the hand, 8 to 64 are yours.
+
+```lua
+fight{
+  attack = function(victim, hit)                     -- on the attacker's PC, before it's sent. false: no hit
+    if me.velocity().y < -2 then hit.damage = hit.damage * 1.5 end          -- out of a jump
+  end,
+  accept = function(attacker, hit)                   -- on the victim's PC, before it hurts. false: no damage
+    if safe then return false end
+  end,
+  push = function(hit) me.push(hit.away * 6 + vec(0, 3, 0)) end,             -- the victim is pushed away
+  landed = function(victim, flags) ui.marker() end,  -- back on the attacker's PC: it counted
+  block = function() return 0.3 end,                 -- how much still goes through a block, 0 to 1
+  delay = function() return 0.4 end,                 -- seconds until somebody can be hurt again
+}
+```
+
+## Every function of a server script
+
+`server.lua`, each with an example. `p` is a player.
+
+| `server.` | Example | |
+|---|---|---|
+| `name` | `print(server.name)` | the name of the script's folder |
+| `on` | `server.on("join", function(p) end)` | listens to an event. `.remove()` ends it, here and wherever something is handed back |
+| `on_call` | `server.on_call("Fountain.ACT", function(p, info) end)` | any function of the game, on any player's PC |
+| `command` | `server.command("dice", function(p) server.say(p.name .. " rolls " .. math.random(6)) end, "roll a die")` | `/dice` in the chat. `{ help = "...", admin = true }`: only for admins |
+| `keybind` | `server.keybind{ id = "shop", name = "Shop", key = "B", down = function(p) end }` | a key on everybody's keyboard, see *Keys of a server* |
+| `receive` | `server.receive("buy", function(p, what) end)` | what client.lua sent with `server.send` |
+| `send` | `server.send(p, "open", 3)` | to one player's client.lua, or to a list of players |
+| `broadcast` | `server.broadcast("clock", 60)` | to everybody's client.lua |
+| `players` | `for _, p in ipairs(server.players()) do p:heal(1) end` | who's here |
+| `player` | `local p = server.player("Bo")` | by the start of a name, a whole serial, or a number. `nil` if there's nobody |
+| `split` | `local p, rest = server.split("Lady Ati 50")` | a player's name, also one with spaces, and the rest of the line |
+| `say` | `server.say("Round 2", "#FFB84A")` | into everybody's chat |
+| `say_as` | `server.say_as("Etna", "Welcome")` | as if somebody else had said it |
+| `sound` | `server.sound(p, "files/gong.ogg", { volume = 0.8 })` | `nil` instead of `p`: everybody. See *Sounds and music* |
+| `music` | `server.music(nil, "files/song.ogg")` | `server.music(nil)` ends it |
+| `store` | `local s = server.store{ wins = {} }  s.wins[p.serial] = 3` | a table that's still there next time. Use the serial, names change |
+| `save` | `server.save()` | writes it down now and not within five seconds |
+| `spawn` | `server.spawn("HUB_01", vec(0, 1, 0), 90)` | where people start. Without anything: what's set |
+| `map_spawn` | `server.map_spawn("Arena", vec(0, 1, 0))` | a spawn for one map. `true`: the map's own start, `false`: none |
+| `camera` | `server.camera{ view = "third", side = 0.6 }` | how everybody sees themselves. `server.camera()` gives it back |
+| `crosshair` | `server.crosshair(false)` | hides everybody's crosshair, `true` shows it again. Hit markers stay |
+| `rules` | `server.rules{ pvp = false, damage = 1, voice = "near", voice_range = 20 }` | also `loot`, `roam`, `warp`. Until the server closes |
+| `setting` | `server.setting("name")` | one value of server.json |
+| `settings`, `set` | `server.set("players", 16)` | everything an admin can change, and changing it for good |
+| `share` | `server.share("me.weather", "rain")` | for mods the players have, `together.shared("me.weather")` there |
+| `start`, `stop`, `running` | `if not server.running("pvp") then server.start("pvp") end` | other scripts |
+| `get` | `server.get("progress").pay(p, 25)` | what another script's server.lua returned |
+| `scripts`, `switch` | `server.switch("music", false)` | all scripts, and switching one so that it's remembered |
+| `admins`, `bans`, `unban` | `for _, b in ipairs(server.bans()) do print(b.name) server.unban(b.id) end` | |
+| `read`, `write` | `server.write("log.txt", text)` | a file in the script's own folder |
+| `files` | `for _, f in ipairs(server.files("maps")) do print(f) end` | the files in a folder of the script |
+| `stamp` | `if server.stamp("a.json") ~= last then reload() end` | changes whenever the file does |
+| `console` | `local answer = server.console("ban Bob 24 cheating", p.name)` | a line of the server's console |
+| `log` | `server.log("money", p.name, 25)` | into the server's window and its log |
+
+| A player | Example | |
+|---|---|---|
+| `id`, `name`, `account`, `serial`, `address` | `p.name` | `account` is the name from their settings, `name` what everybody sees |
+| `data` | `p.data.team = "red"` | a table for you, gone when they leave |
+| `here` | `if p:here() then p:heal(1) end` | are they still on the server? Ask after `wait` and `after` |
+| `is_admin`, `ping`, `level`, `pos`, `yaw` | `if p:level() == "FFA" and p:pos().y < -20 then p:kill() end` | `pos` is `nil` while they load |
+| `health`, `max_health`, `mana`, `gold` | `if p:gold() >= 100 then p:take("gold", 100) end` | |
+| `stat` | `p:stat("strength")` | also level, xp, defense, speed, dexterity, intelligence, resistance, class, model |
+| `bag` | `for name, n in pairs(p:bag("item")) do print(name, n) end` | weapons and rings are a plain list of names |
+| `has` | `if p:has("item", "Bomb") then end` | how many, or `false` |
+| `equipped` | `p:equipped("weapon1")` | weapon1 to weapon3, ring1, ring2, item1 to item5 |
+| `say`, `message`, `toast` | `p:toast("+25", "good")` | their chat, the game's text at the bottom, a note at the top |
+| `send` | `p:send("open", 3)` | to their client.lua |
+| `give`, `take`, `clear` | `p:give("item", "Bomb", 5)  p:take("weapon", "RAPIER")  p:clear("ring")` | kinds: weapon, ring, item, material, gold |
+| `equip` | `p:equip("weapon", "RAPIER", 1)` | into that slot. An empty name takes off what's there |
+| `wear` | `p:wear{ weapon1 = "RAPIER", ring2 = "ICE SPEAR" }` | the whole page at once. `worn` says when it's done |
+| `set` | `p:set("max_health", 200)  p:set("strength", 40)` | `max_health` and `max_mana` hold until you set them to `nil` |
+| `heal`, `hurt`, `kill` | `p:heal(0.5)  p:hurt(20, 1)` | heal takes a share, hurt a number and an element |
+| `respawn` | `p:respawn()` | like after dying. `true`: to the server's spawn and not the map's |
+| `to_spawn` | `p:to_spawn()` | there, but health stays as it is |
+| `reload` | `p:reload()` | the level is built anew |
+| `teleport` | `p:teleport(vec(0, 1, 0), 90, "HUB_01")` | `yaw` and `level` can be left out |
+| `push` | `p:push(vec(0, 12, 0))` | |
+| `speed`, `jump`, `gravity` | `p:speed(1.5)` | factors, 1 is normal |
+| `freeze`, `god`, `noclip` | `p:freeze(true)` | `false` ends it |
+| `model` | `p:model("Frog Knight")` | which character they are |
+| `set_name` | `p:set_name("&4[Admin] &f" .. p.account)` | `p:set_name()` gives back their own |
+| `effect` | `p:effect("EFFECTS/ICE")` | one of the game's effects where they stand |
+| `set_spawn`, `spawn_point` | `p:set_spawn("Arena", vec(5, 1, 0))` | only for them. `spawn_point()` is where they'd come back now |
+| `camera` | `p:camera{ view = "first" }` | goes before `server.camera`. `p:camera()` gives it back |
+| `crosshair` | `p:crosshair(false)` | goes before `server.crosshair`. `p:crosshair()`: like everybody's |
+| `mute`, `muted` | `p:mute(true)` | nobody hears them |
+| `kick`, `ban` | `p:kick("away too long")  p:ban("cheating", 24)` | hours, or nothing for good |
+
+## Every function of a client script
+
+| `me.` | Example | |
+|---|---|---|
+| `id`, `name`, `account`, `admin` | `if me.admin() then show_button = true end` | |
+| `playing`, `level`, `pos`, `eyes`, `look`, `axes`, `velocity` | `local hit = world.ray(me.eyes(), me.look(), 50)` | `axes()` gives ahead, right and up |
+| `grounded`, `touching`, `swimming`, `crouching`, `frozen` | `if me.touching(0.3) then end` | `touching(reach)` feels for the floor, `grounded` is the game's word and a bit late |
+| `health`, `max_health`, `heal`, `hurt`, `safe` | `me.safe(true)` | `safe`: nothing hurts them until `me.safe(false)` |
+| `message` | `me.message("Round over")` | |
+| `set_velocity`, `push`, `teleport` | `me.push(vec(0, 10, 0))` | `set_velocity(v, true)` keeps the feet on the ground |
+| `speed`, `jump`, `gravity`, `freeze` | `me.gravity(0.4)` | factors for this script. Its end gives them back |
+| `wish`, `walk_speed`, `jump_speed`, `fall_gravity`, `no_fall`, `jump_sound` | `me.set_velocity(me.wish() * me.walk_speed(), true)` | for moving somebody yourself |
+| `crouch`, `crouch_key`, `reload_key` | `me.crouch(me.crouch_key(), 0.7)` | crouches for real, on the ground and in the air: hitbox, body and camera. 0.7 of the height is left |
+| `act` | `me.act("magazine", 2.5)` | your body does a move with the weapon, for when you see yourself from outside |
+| `feet` | `me.feet(function(what) world.sound("files/" .. what .. ".wav", me.pos(), 0.5) end)` | `what`: step, land, jump |
+| `weapon`, `hand`, `swing` | `if me.weapon() == "RAPIER" then end` | |
+| `model`, `picture` | `server.send("face", me.picture())` | the profile picture as text, `ui.picture(text)` shows it |
+| `third_person`, `camera` | `me.camera{ view = "third" }` | |
+| `zoom`, `kick` | `me.zoom(scoped and 4 or 1)` | |
+| `inventory` | `me.inventory{ weapons = 3 }` | |
+| `kit` | `me.kit{ health = 200, mana = 100, lend = false }` | everybody gets the same. `me.kit()` ends it |
+| `highlight` | `me.highlight{ 2, 5 }` | a line around these players |
+| `map_title` | `me.map_title("The Arena")` | |
+| `claim`, `claimed`, `shoot`, `view`, `busy`, `inspecting`, `flat` | see *Guns and knives* | `me.flat("PRIVATEER MUSKET", 65, "BULLET_CAST")`: one of the game's own weapons takes exactly that much from a player |
+| `facing_player`, `knocked` | `if me.facing_player(4, 30) then end` | is somebody closer than 4 m, within 30 degrees |
+
+| `ui.` | Example | |
+|---|---|---|
+| `window` | `local w = ui.window{ title = "Shop", width = 500, draw = function(g) if g:button("Buy") then server.send("buy") end end }  w.open()` | also `w.close()`, `w.toggle()`, `w.is_open()` |
+| `hud` | `ui.hud(function(g, w, h) g:write(w / 2 - 50, 20, 100, 30, "12", { align = "center", size = 24 }) end)` | always on screen |
+| `crosshair` | `ui.crosshair(not scoped)` | `false` hides the player's own crosshair, the hit marker stays. Call it as often as you like. `true` and the end of the script bring it back |
+| `marker` | `ui.marker(true)` | the hit marker. `true`: red, the second one: bigger |
+| `toast` | `ui.toast("Saved", "good")` | |
+| `image`, `picture` | `local logo = ui.image("files/logo.png")` | for `g:image(x, y, w, h, logo)` |
+| `mouse` | `ui.mouse(true)` | frees the mouse without a menu |
+| `typing` | `if not ui.typing() then end` | |
+| `shows` | `if ui.shows("sprint") then end` | does the player want to see that? |
+| `voice` | `local symbol, color = ui.voice(id)` | their microphone's symbol |
+
+| `world.` | Example | |
+|---|---|---|
+| `box`, `ball`, `pillar` | `local b = world.box{ at = vec(0, 1, 5), size = vec(2, 2, 2), color = "#884422" }  b.turn(0, 45, 0)` | `solid = false`: to walk through |
+| `model` | `world.model{ file = "files/statue.glb", at = vec(0, 0, 8), rotation = vec(0, 90, 0), scale = 2 }` | |
+| `light` | `local l = world.light{ at = vec(0, 3, 0), color = "#FFD9A0", range = 12 }  l.glow(3)` | |
+| `line` | `local rope = world.line{ width = 0.04, color = "#5A4632" }  rope.set{ me.hand(), target }` | |
+| `zone` | `world.zone{ at = vec(0, 1, 0), size = vec(6, 4, 6), enter = function() server.send("in") end }` | |
+| `sound`, `weapon_sound` | `world.sound("files/bell.ogg", vec(0, 2, 0), 1, { far = 60 })` | without a place it's heard everywhere |
+| `effect` | `world.effect("IMPACTS/IMPACT_METAL", hit.pos)` | |
+| `ray` | `local hit = world.ray(me.eyes(), me.look(), 100)  if hit and hit.player then print(hit.player) end` | |
+| `screen` | `local x, y = world.screen(vec(0, 2, 0))` | where on the screen, or nothing if it's behind you |
+| `shot` | `local barrel = world.shot(id, hit.pos)` | |
+| `act` | `world.act(id, "pump", 0.6)` | the same as `me.act` for another player |
+| `hide` | `world.hide("LEVEL/Props/CRYSTAL")` | |
+
+| `content.` | Example | |
+|---|---|---|
+| `weapon`, `ring`, `item`, `material` | `content.weapon("ICE FANG", { base = "RAPIER", damage = 18 })` | |
+| `edit` | `content.edit("weapon", "RAPIER", { damage = 40 })` | one of the game's own |
+| `character` | `content.character("Frog Knight", { model = "files/frog.glb" })` | |
+| `map` | `content.map("Arena", { model = "files/arena.glb" })` | |
+| `text` | `content.text("Lore/BOOK1", "Go away.")` | |
+| `names`, `portraits` | `for _, n in ipairs(content.names("weapon")) do print(n) end` | |
+
+## Every function of a mod
+
+Mods of your own, in singleplayer too. The tables in the chapters above say more, this is one line to copy for each.
+
+| | Example | |
+|---|---|---|
+| `game.player` | `game.player().jumpHeight = 6` | |
+| `game.control`, `game.data` | `print(game.data().GOLD, game.control().PLAYER_MAX_HP)` | the save's values. Both are nil in the menu |
+| `game.playing`, `game.scene` | `if game.playing() and game.scene() == "HUB_01" then print("home") end` | |
+| `game.give` | `game.give("item", "Bomb", 5)` | |
+| `game.equip_item` | `game.equip_item("Bomb")` | onto a free quick slot |
+| `game.has`, `game.bag` | `if not game.has("weapon", "RAPIER") then game.give("weapon", "RAPIER") end` | |
+| `game.bare` | `for _, s in ipairs(game.bag("weapon")) do print(game.bare(s)) end` | the name without the level and number the game keeps behind it |
+| `game.teleport`, `game.go` | `game.go("HUB_01", vec(0, 1, 0), 90)` | |
+| `game.heal`, `game.hurt` | `game.heal(0.5)  game.hurt(10, 1)` | |
+| `game.message` | `game.message("The door is open")` | |
+| `game.all` | `for _, e in ipairs(game.all("AI_simple")) do e.health = 1 end` | |
+| `game.look` | `local hit = game.look(20)  if hit then print(hit.collider.name) end` | |
+| `game.effect` | `game.effect("EFFECTS/ICE", game.player().transform.position)` | |
+| `assets.texture`, `assets.sprite` | `local wall = assets.texture("wall.png")` | |
+| `assets.sound`, `assets.play` | `assets.play("bell.ogg", vec(0, 2, 0), 0.8)` | |
+| `assets.model` | `Object.Instantiate(assets.model("statue.glb")).transform.position = vec(0, 0, 5)` | |
+| `assets.portrait` | `local face = assets.portrait("knight.glb", 20)` | a picture of a model, turned by so many degrees |
+| `assets.bundle` | `local prefab = assets.bundle("things"):LoadAsset("Lamp")` | |
+| `assets.paint` | `local dots = assets.paint(8, 8, function(x, y) return x / 8, y / 8, 1, 1 end, true)` | |
+| `assets.replace_texture`, `assets.replace_sound` | `assets.replace_sound("name of the clip", "mine.ogg")` | |
+| `assets.forget` | `assets.forget("wall.png")` | the file is read again the next time |
+| `content.weapon`, `content.ring`, `content.item`, `content.material` | `content.item("Tea", { base = "Bomb", use = function() game.heal(0.5) return true end })` | |
+| `content.edit` | `content.edit("ring", "FLAME FLARE", { cost = 2 })` | |
+| `content.recipe` | `content.recipe{ needs = { "Star Iron", "Star Iron", "Star Iron" }, gives = { "item", "Bomb", 5 } }` | |
+| `content.loot`, `content.shop` | `content.loot{ from = "MUMMY", kind = "item", name = "Bomb", chance = 20 }` | |
+| `content.drop`, `content.give` | `content.drop("weapon", "RAPIER", vec(0, 1, 3))` | |
+| `content.enemy` | `content.enemy("MUMMY", { health = 300, scale = 1.5 })` | |
+| `content.class`, `content.dialog`, `content.text` | `content.text("Weapons/RAPIER", "Pointy Thing")` | |
+| `content.names`, `content.find` | `if content.find("weapon", "RAPIER") then print("it exists") end` | |
+| `maps.add`, `maps.go`, `maps.gate`, `maps.current` | `if maps.current() ~= "Old Cellar" then maps.go("Old Cellar") end` | |
+| `map:box`, `map:ball`, `map:pillar`, `map:ramp`, `map:room` | `map:box(vec(0, 0, 0), vec(20, 1, 20), { color = "#554433", surface = "STONE" })` | inside `build` |
+| `map:model`, `map:put`, `map:drop` | `map:model("cellar.glb", vec(0, 0, 0), { scale = 1 })` | |
+| `map:light`, `map:sun` | `map:sun(vec(50, 30, 0), { color = "#FFE0B0" })` | |
+| `map:zone`, `map:use`, `map:exit` | `map:zone(vec(0, 1, 5), vec(4, 4, 4), function() game.message("Cold in here") end)` | |
+| `ui.window`, `ui.hud`, `ui.toast` | `ui.window{ key = "F5", title = "Mine", draw = function(g) g:text("Hello") end }` | |
+| `ui.open`, `ui.close` | `if ui.open() then ui.close() end` | is a menu open? And closing it |
+| `ui.copy`, `ui.paste` | `ui.copy(game.scene())` | |
+| `config`, `saved` | `local cfg = config{ speed = 5 }  local mine = saved{ visits = 0 }` | the first is the same in every save, the second belongs to one save |
+| `mods.get` | `local together = mods.get("lunacid.together")` | another mod |
+| `core.undo` | `core.undo(function() Time.timeScale = 1 end)` | runs when your mod is switched off or read again |
+
+And the small helpers, which server scripts have as well:
+
+```lua
+print(clamp(12, 0, 10))                                   -- 10
+print(lerp(0, 100, 0.25))                                 -- 25
+print(round(3.14159, 0.01))                               -- 3.14
+print(approach(5, 10, 2))                                 -- 7, never past the goal
+print(keys{ b = 1, a = 2 })                               -- { "a", "b" }
+print(contains({ "red", "blue" }, "blue"))                -- 2, its place, or nil
+print(filter({ 1, 5, 9 }, function(v) return v > 3 end))  -- { 5, 9 }
+print(map({ 1, 2 }, function(v) return v * 2 end))        -- { 2, 4 }
+print(split("a,b,c", ","))                                -- { "a", "b", "c" }
+print(trim("  hi "))                                      -- "hi"
+print(json.decode(json.encode{ level = 3 }).level)        -- 3
+```
+
+## Whole examples
+
+Small scripts to copy. Each is a folder in `scripts/` with a `resource.json` like `{ "name": "Race", "server": "server.lua", "client": ["client.lua"] }`.
+
+**Two teams that only hear each other**
+
+```lua
+-- server.lua
+local function team(p, name) p.data.team = name p:toast("You're " .. name, name == "red" and "#FF5A5A" or "#6AA0FF") end
+server.on("join", function(p)
+  local red = #filter(server.players(), function(o) return o.data.team == "red" end)
+  team(p, red * 2 < #server.players() and "red" or "blue")
+  local marks = server.get("highlight") if marks then marks.team(p, p.data.team) end
+end)
+server.on("voice", function(from, to) return from.data.team == to.data.team end)
+server.on("died", function(p, killer) if killer and killer.data.team == p.data.team then killer:kick("shooting your own team") end end)
+```
+
+**A race with a clock**
+
+```lua
+-- server.lua
+local best = server.store{ times = {} }
+server.receive("finished", function(p, seconds)
+  if type(seconds) ~= "number" or seconds < 5 then return end              -- never believe a number from a client: nobody is that fast
+  local old = best.times[p.serial]
+  if not old or seconds < old then best.times[p.serial] = seconds server.say(p.name .. ": " .. round(seconds, 0.01) .. " s, a new best") end
+end)
+
+-- client.lua
+local since
+on("level", function(name)
+  if name ~= "Track" then return end
+  world.zone{ at = vec(0, 1, 0), size = vec(4, 4, 1), leave = function() since = time() end }
+  world.zone{ at = vec(80, 1, 0), size = vec(4, 4, 1), enter = function() if since then server.send("finished", time() - since) since = nil end end }
+end)
+ui.hud(function(g, w) if since then g:write(w / 2 - 60, 24, 120, 34, string.format("%.1f", time() - since), { align = "center", size = 26 }) end end)
+```
+
+**A bow you can look through**
+
+```lua
+-- client.lua
+local near = false
+on("weaponBlock", function(weapon, stage)
+  if weapon.name:find("BOW") then near = stage == 0 end
+end)
+on("weaponSwapped", function() near = false end)
+on("update", function()
+  me.zoom(near and 2.5 or 1)
+  ui.crosshair(not near)
+end)
+```
+
+**A shop key and a menu**
+
+```lua
+-- server.lua
+local PRICES = { ["Health Vial"] = 20, Bomb = 35 }
+server.keybind{ id = "shop", name = "Shop", key = "B", down = function(p) p:send("shop", PRICES, p:gold()) end }
+server.receive("buy", function(p, what)
+  local price = PRICES[what]
+  if not price or p:gold() < price then return p:toast("You can't buy that", "bad") end
+  p:take("gold", price) p:give("item", what)
+end)
+
+-- client.lua
+local prices, gold = {}, 0
+local w = ui.window{ title = "Shop", width = 420, draw = function(g)
+  g:note("You have " .. gold .. " gold")
+  for _, name in ipairs(keys(prices)) do if g:item(name, { right = tostring(prices[name]) }) then server.send("buy", name) end end
+end }
+on("shop", function(p, g) prices, gold = p, g w.toggle() end)
+```
+
+**A singleplayer mod: harder nights**
+
+```lua
+-- main.lua of a mod
+local cfg = config{ more = 1.5 }
+events.on("enemyStarted", function(enemy) enemy.health = enemy.health * cfg.more enemy.health_max = enemy.health end)
+events.on("enemyDied", function(enemy) if math.random() < 0.2 then content.drop("item", "Health Vial", enemy.transform.position) end end)
+events.on("xpGained", function(amount) return amount * cfg.more end)
+ui.window{ key = "F4", title = "Harder nights", draw = function(g) cfg.more = g:slider("How much harder", cfg.more, 1, 5, 0.1, "x", 1.5) end }
+```
 
 ## Your own maps, gear and characters on a server
 
@@ -675,11 +1913,13 @@ To make a weapon like that in a script of your own:
 | `me.busy(on)` `me.inspecting()` | every frame while your weapon does something and can't be inspected; is somebody looking at it right now |
 | `me.third_person()` | are they looking over their own shoulder? That's the player's choice (X goes round: first person, over the left shoulder, over the right one; F10 > Settings > Camera). Aiming, bullets and `me.axes()` go to what the crosshair is on either way, and `me.view.point("MUZZLE")` is the barrel everybody sees |
 | `me.camera{ view, side, height }` | decides it for them while your script runs, the same as `server.camera`. `me.camera()` gives it back |
+| `me.act(what, seconds, { mag, load })` | your own body does a move with the weapon, for when you see yourself from outside: `equip`, `unsheathe`, `flip`, `magazine`, `drum`, `break`, `shell`, `bolt`, `lever`, `pump`. `aim` stays until `lower`, `stab` makes the next swing one. `mag`, `load`: where the magazine is and what loads it, seen from the fist |
 | `me.inventory{ weapons = 3, settings = false }` | changes the inventory while your script runs: a third place for a weapon, no settings page. Without it the inventory is the game's own. `me.inventory()` gives it back |
 | `me.highlight{ 2, 5 }` | a coloured line around these players, only where they can be seen. Call it again when the list changes, `me.highlight()` ends it. Each player picks the colour under F10 > Settings > Server settings, which shows it while a script uses this. Needs 2.45.0 |
 | `me.map_title("The Arena")` | the big name in the middle when a map loads. `""` shows nothing at all, without the bars too. Set it once, or for each map in `on("level")`: the game shows it three seconds after a map begins. `me.map_title()` gives the game's own back from the next map on. Needs 2.47.0 |
 | `me.zoom(2.5)` `me.kick(up, right)` `me.swing()` `me.axes()` | closer, recoil, swinging arms for the others, and the directions ahead, right, up |
 | `world.shot(id, at)` | that player's arms jump, and you get the place where their barrel ends. `at` is what they hit: their gun points there |
+| `world.act(id, what, seconds, { mag, load })` | the same for that player's body. Your server script has to tell the others |
 | `world.sound(file, at, volume, { pitch, far })` | far: how many metres away it can still be heard |
 | `content.portraits()` | everybody there is to be: `{ name, image, new }` |
 
@@ -844,7 +2084,7 @@ It ends with the script.
 
 ## Voice chat
 
-Everybody on a server can talk. F10 > Settings > Server settings has the microphone, the key (B at first) and how it works: hold the key, press it
+Everybody on a server can talk. F10 > Settings > Voice chat, also in the main menu, has the microphone, the key (B at first) and how it works: hold the key, press it
 on and off, or always open. The symbol next to a name, over the head and on the scoreboard: a microphone with waves is speaking, one without can
 speak, a crossed one has none or keeps it off, a red one is muted by you (F10 > Players).
 
@@ -855,6 +2095,23 @@ Who hears whom is the server's choice, in its `server.json` or under F5 > Settin
 | `"all"` | everybody hears everybody, on every map |
 | `"near"` | only who's on the same map and closer than `"voice_range"` metres, out of the mouth of whoever speaks |
 | `"off"` | nobody |
+
+A script can decide it for each two players, and that goes before `"all"` and `"near"`. `"off"` stays off. It's asked while somebody talks, five times a second at most for each two:
+
+```lua
+-- a radio for the team, everybody else has to stand close
+server.on("voice", function(from, to)
+  if from.data.team ~= nil and from.data.team == to.data.team then return true end      -- hears it wherever they are
+  return 15                                                                              -- out of their mouth, up to 15 m
+end)
+
+server.on("voice", function(from, to) if from:health() <= 0 and to:health() > 0 then return false end end)     -- the dead don't talk to the living
+server.on("voice", function(from) if from.data.shouts then return 60 end end)                                 -- a louder voice, further away
+server.rules{ voice = "near", voice_range = 12 }                                                              -- the same for everybody, until the server closes
+```
+
+The players' game follows by itself: with a number the voice comes out of the body, with `true` it's the same everywhere. The microphone itself, its loudness and muting
+somebody are always the player's own, a server can't switch a microphone on. Players need 1.0.23 for distances a script gives.
 
 `/mute NAME` and `/unmute NAME` are for admins; in a script that's `player:mute(true)`, `player:mute(false)` and `player:muted()`. A client script
 sees it in `players()` as `.voice` ("speaking", "idle", "none" or "muted"), and `ui.voice(id)` gives the symbol and its colour for `g:image`.
