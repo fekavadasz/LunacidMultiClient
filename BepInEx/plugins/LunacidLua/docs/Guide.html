@@ -2966,6 +2966,10 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <td>where the right index finger lies, <code>vec(0, 0.02, 0.05)</code> seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist. With an open hand (<code>me.view.open</code>) the index finger stays bent while the others let go, for a ring that spins on it (1.0.24)</td>
 </tr>
 <tr>
+<td><code>me.view.handle(list)</code></td>
+<td>the real shape of the handle in the right fist, so that palm and fingers lie on it instead of going through: a flat list, five numbers a slice from the bottom up, in metres from the middle of the fist: how high, ahead from and to, out of the palm from and to. Nothing given: a fist. A character of the game without its own model keeps the game's hand (1.0.28)</td>
+</tr>
+<tr>
 <td><code>me.view.right(at, turn)</code> <code>me.view.open(right, left)</code></td>
 <td>the right hand lets go this far; 0 a fist, 1 flat</td>
 </tr>
