@@ -19,7 +19,7 @@ local function listed()
       if m.error then m.error = m.name .. ": " .. m.error end
       if client then client.running, client.error = client.running and m.running, client.error or m.error
       else client = m r[#r + 1] = m end
-      client.id, client.name, client.description = "lunacid.client", "Lunacid Client", "Playing with others, your keys, your crosshair and how you see your weapon. F10 opens its menu."
+      client.id, client.name, client.description = "lunacid.client", "Multicid", "Playing with others, your keys, your crosshair and how you see your weapon. F10 opens its menu."
     else r[#r + 1] = m end
   end
   return r

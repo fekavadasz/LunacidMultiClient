@@ -28,7 +28,7 @@ function assets.forget(name)
   for k in pairs(cache) do if k:gsub("\\", "/"):lower():sub(-#n) == n then cache[k] = nil end end
 end
 
---- PNG or JPG. sharp = true keeps pixel art crisp.
+--- PNG or JPG. sharp = true keeps pixel art crisp, "auto" does so up to 256 pixels across.
 function assets.texture(name, sharp) return cached("t" .. tostring(sharp), name, function(f) return core.texture(f, sharp) end) end
 
 --- A sprite from a picture file or a texture.

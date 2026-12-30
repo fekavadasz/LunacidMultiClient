@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lunacid Lua guide</title><style>*{box-sizing:border-box}body{margin:0;background:#0e0d18;color:#e6e4f0;font:16px/1.6 "Segoe UI",system-ui,sans-serif}a{color:#a99bff}main{max-width:900px;margin:0 auto;padding:40px 28px 120px}
 h1,h2,h3{font-family:"Palatino Linotype",Georgia,serif;line-height:1.25;color:#fff}h1{font-size:2.4rem}h2{margin-top:3rem;padding-top:1.2rem;border-top:1px solid #ffffff1c}code{background:#ffffff12;border-radius:5px;padding:.1em .35em;font:.88em Consolas,monospace}
 pre{background:#080712;border:1px solid #ffffff1a;border-radius:12px;padding:16px 18px;overflow:auto}pre code{background:none;padding:0;font-size:14px}table{border-collapse:collapse;width:100%;margin:1rem 0;display:block;overflow-x:auto}td,th{border-bottom:1px solid #ffffff16;padding:8px 12px 8px 0;text-align:left;vertical-align:top}th{color:#a9a5bd;font-weight:600}
-nav{position:fixed;top:0;bottom:0;left:0;width:240px;overflow:auto;padding:28px 18px;background:#141226;border-right:1px solid #ffffff14}nav a{display:block;padding:5px 10px;border-radius:7px;text-decoration:none;color:#cfcbe2;font-size:14.5px}nav a:hover{background:#ffffff10}@media(min-width:1100px){.side main{margin-left:280px}}@media(max-width:1099px){nav{display:none}}</style><body class="side"><nav><a href="#your-first-mod">Your first mod</a><a href="#how-your-files-are-read-and-run">How your files are read and run</a><a href="#talking-to-the-game">Talking to the game</a><a href="#hooks-change-what-any-function-does">Hooks: change what any function does</a><a href="#events-the-common-hooks-ready-to-use">Events: the common hooks, ready to use</a><a href="#the-running-game-game">The running game: <code>game</code></a><a href="#new-things-content">New things: <code>content</code></a><a href="#pictures-sounds-models-assets">Pictures, sounds, models: <code>assets</code></a><a href="#custom-maps-maps">Custom maps: <code>maps</code></a><a href="#your-own-scripts-on-objects">Your own scripts on objects</a><a href="#menus-and-things-on-screen-ui">Menus and things on screen: <code>ui</code></a><a href="#settings">Settings</a><a href="#multiplayer">Multiplayer</a><a href="#your-own-server">Your own server</a><a href="#server-scripts">Server scripts</a><a href="#your-own-maps-gear-and-characters-on-a-server">Your own maps, gear and characters on a server</a><a href="#your-own-maps-step-by-step">Your own maps, step by step</a><a href="#small-helpers">Small helpers</a><a href="#what-isnt-possible">What isn't possible</a><a href="#autocomplete-in-visual-studio-code">Autocomplete in Visual Studio Code</a><a href="#performance-light-and-the-weapons-lens">Performance, light and the weapon's lens</a><a href="#keys-of-a-server">Keys of a server</a><a href="#people-of-the-game-who-say-something-else">People of the game who say something else</a><a href="#voice-chat">Voice chat</a><a href="#sounds-and-music-from-the-server">Sounds and music from the server</a><a href="#money-locks-the-shop-progress-shop-scoreboard-hub">Money, locks, the shop: <code>progress</code>, <code>shop</code>, <code>scoreboard</code>, <code>hub</code></a><a href="#weapons-that-shine-and-glow">Weapons that shine and glow</a><a href="#when-it-stutters">When it stutters</a><a href="#vulkan">Vulkan</a><a href="Game classes.html">Game classes</a></nav><main><h1 id="lunacid-lua">Lunacid Lua</h1>
+nav{position:fixed;top:0;bottom:0;left:0;width:240px;overflow:auto;padding:28px 18px;background:#141226;border-right:1px solid #ffffff14}nav a{display:block;padding:5px 10px;border-radius:7px;text-decoration:none;color:#cfcbe2;font-size:14.5px}nav a:hover{background:#ffffff10}@media(min-width:1100px){.side main{margin-left:280px}}@media(max-width:1099px){nav{display:none}}</style><body class="side"><nav><a href="#your-first-mod">Your first mod</a><a href="#how-your-files-are-read-and-run">How your files are read and run</a><a href="#talking-to-the-game">Talking to the game</a><a href="#hooks-change-what-any-function-does">Hooks: change what any function does</a><a href="#events-the-common-hooks-ready-to-use">Events: the common hooks, ready to use</a><a href="#the-running-game-game">The running game: <code>game</code></a><a href="#new-things-content">New things: <code>content</code></a><a href="#pictures-sounds-models-assets">Pictures, sounds, models: <code>assets</code></a><a href="#custom-maps-maps">Custom maps: <code>maps</code></a><a href="#your-own-scripts-on-objects">Your own scripts on objects</a><a href="#menus-and-things-on-screen-ui">Menus and things on screen: <code>ui</code></a><a href="#settings">Settings</a><a href="#multiplayer">Multiplayer</a><a href="#your-own-server">Your own server</a><a href="#server-scripts">Server scripts</a><a href="#every-event-one-by-one">Every event, one by one</a><a href="#server-events-one-by-one">Server events, one by one</a><a href="#client-script-events-one-by-one">Client script events, one by one</a><a href="#hooks-one-by-one">Hooks, one by one</a><a href="#every-function-of-a-server-script">Every function of a server script</a><a href="#every-function-of-a-client-script">Every function of a client script</a><a href="#every-function-of-a-mod">Every function of a mod</a><a href="#whole-examples">Whole examples</a><a href="#your-own-maps-gear-and-characters-on-a-server">Your own maps, gear and characters on a server</a><a href="#your-own-maps-step-by-step">Your own maps, step by step</a><a href="#small-helpers">Small helpers</a><a href="#what-isnt-possible">What isn't possible</a><a href="#autocomplete-in-visual-studio-code">Autocomplete in Visual Studio Code</a><a href="#performance-light-and-the-weapons-lens">Performance, light and the weapon's lens</a><a href="#keys-of-a-server">Keys of a server</a><a href="#people-of-the-game-who-say-something-else">People of the game who say something else</a><a href="#voice-chat">Voice chat</a><a href="#sounds-and-music-from-the-server">Sounds and music from the server</a><a href="#money-locks-the-shop-progress-shop-scoreboard-hub">Money, locks, the shop: <code>progress</code>, <code>shop</code>, <code>scoreboard</code>, <code>hub</code></a><a href="#weapons-that-shine-and-glow">Weapons that shine and glow</a><a href="#when-it-stutters">When it stutters</a><a href="#vulkan">Vulkan</a></nav><main><h1 id="lunacid-lua">Lunacid Lua</h1>
 <p>Mods for Lunacid as plain text. A mod is a folder with two files, and changes show up in the running game without a restart.</p>
 <h2 id="your-first-mod">Your first mod</h2>
 <p>Make a folder in <code>BepInEx/plugins</code>, for example <code>MyMod</code>, with these two files.</p>
@@ -277,6 +277,7 @@ start(function()
 end)
 </code></pre>
 <p><code>after</code> and <code>every</code> take <code>true</code> as third argument to go on while the game is paused.</p>
+<p>What each one is good for, with an example, is in <em>Every event, one by one</em>.</p>
 <h2 id="the-running-game-game">The running game: <code>game</code></h2>
 <table>
 <thead>
@@ -521,9 +522,9 @@ maps.gate{ level = &quot;HUB_01&quot;, at = vec(3, 0, 5), to = &quot;Old Cellar&
 <li>One unit is one metre. The player is about two metres tall.</li>
 <li>From Blender: export as <strong>glTF Binary (.glb)</strong> with the textures inside. Unity asset bundles work too: <code>map:model(assets.bundle("level"):LoadAsset("Level"))</code></li>
 <li>Surfaces decide what footsteps and hits sound like: ASH, DEAD, DIRT, FIRE, FLESH, GHOST, MAGIC, METAL, PAPER, SLIME, SNAIL, SNOW, STONE, WATER, WOOD.</li>
-<li>To find something worth borrowing, go to a level and type <code>map(game.all("AI_simple"), function(e) return e.name end)</code> into the console.</li>
+<li>To find something worth borrowing, go to a level and put <code>for _, e in ipairs(game.all("AI_simple")) do print(e.name) end</code> into a mod and look into F1.</li>
 <li>Saving inside a map works. Without the mod the save opens in the borrowed level.</li>
-<li>With Lunacid Together everybody needs the same map.</li>
+<li>When you play together, everybody needs the same map.</li>
 </ul>
 <h2 id="your-own-scripts-on-objects">Your own scripts on objects</h2>
 <pre><code class="language-lua">core.component(gameObject, {
@@ -580,7 +581,7 @@ end)
 </tr>
 <tr>
 <td><code>i = g:dropdown(s, { "A", "B" }, i, {custom, hint})</code></td>
-<td>A line with a button that opens a list with a search box in it. Returns <code>i</code> while nothing was picked, the number of the row that was, or what the player typed. <code>i</code> can also be a text of your own that is no row. <code>custom</code> is optional: <code>custom(text)</code> gives back the text to take, or <code>nil</code> and why not, and adds the row &quot;Custom value…&quot;. <code>hint</code> is the grey text in the search box. Client only, server scripts don't have it</td>
+<td>A line with a button that opens a list with a search box in it. Returns <code>i</code> while nothing was picked, the number of the row that was, or what the player typed. <code>i</code> can also be a text of your own that is no row. <code>custom</code> is optional: <code>custom(text)</code> gives back the text to take, or <code>nil</code> and why not, and adds the row "Custom value…". <code>hint</code> is the grey text in the search box. Client only, server scripts don't have it</td>
 </tr>
 <tr>
 <td><code>v = g:toggle(s, v, {note})</code>, <code>v = g:slider(s, v, min, max, step, unit or function, normal)</code></td>
@@ -612,7 +613,7 @@ end)
 </tr>
 <tr>
 <td><code>i = g:grid(list, columns, height, function(item, i, x, y, w, h, over) end)</code></td>
-<td></td>
+<td>0 columns: as many as fit</td>
 </tr>
 <tr>
 <td><code>g:picture(texture, height)</code>, <code>g:colors({...})</code>, <code>g:tip(text, height)</code></td>
@@ -715,15 +716,16 @@ events.on("together.message", function(channel, sender, value) ... end)
 <li><em>Temporary server</em>: nothing people do there is kept, only the settings on the page.</li>
 <li><em>Saved servers</em>: every folder beside LUNACID.exe with a <code>server.json</code> in it. <em>Save a basic server</em> makes a new one, with the admin menu and the script <code>welcome</code> to start from.</li>
 </ul>
-<p>The program for all of them is in <code>BepInEx/server-program</code> and comes with the client. A saved folder has its own copy for <code>start-server.cmd</code>: after an update, copy the new <code>LunacidServer.exe</code> from there.</p>
+<p>The program for all of them is in <code>BepInEx/server-program</code> and comes with the client. A saved folder has its own copy for <code>start-server.cmd</code>: <code>start-server.cmd</code> takes a newer one from there by itself, as long as the folder is beside LUNACID.exe. A folder saved before 1.0.10 needs the new <code>start-server.cmd</code> from there once, and on another PC you copy the program over by hand.</p>
 <p><strong>On a server PC:</strong> copy the server's folder (a saved one, or <code>LunacidServer</code>) there and start <code>start-server.cmd</code> (or <code>LunacidServer.exe</code> in cmd). Forward
 the UDP port (27777) in the router. Type <code>serial</code> in your F8 console, click it to copy, and in the server's window: <code>admin add YOUR-SERIAL</code>. From then on you can do everything
 from inside the game with <strong>F5</strong> (the script <code>admin</code>).</p>
 <pre><code>LunacidServer.exe --port 27778 --name "Second server" --dir D:\\servers\\two      several on one PC
-dotnet build standalone -c Release -f net8.0                                    for Linux, from the source in LunacidLua
+sh start-server.sh                                                              on Linux, with the Linux program LunacidServer beside it
+dotnet publish standalone -c Release -f net8.0 -r linux-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true      makes that program, from the source in LunacidLua
 </code></pre>
 <p>Files next to it: <code>server.json</code> (settings, with comments), <code>scripts/</code>, <code>data/</code> (admins, bans, keys, characters, what scripts
-store, logs). Commands: type <code>help</code>.</p>
+store, logs). Commands: type <code>help</code> in the line that starts with <code>&gt;</code>. <code>restart</code> closes the whole server and opens it again.</p>
 <p><strong>The admin menu is a script</strong> like any other: <code>scripts/admin</code>. F5 or <code>/admin</code> opens it for admins: people, scripts, settings, bans and the
 server's console. Admins are made by serial (<code>admin add SERIAL</code>, or F5 &gt; People), never by name, because anybody can change theirs. <code>admins</code> lists them
 with numbers, <code>admin remove 2</code> takes one off. Change it, replace it, or take <code>"admin"</code> out of <code>"scripts"</code> and nobody has one.</p>
@@ -765,14 +767,20 @@ with numbers, <code>admin remove 2</code> takes one off. Change it, replace it, 
 <h3 id="what-a-server-puts-on-your-pc">What a server puts on your PC</h3>
 <p>Everything a server's scripts need lands in <code>BepInEx/server-resources/&lt;server&gt;/&lt;script&gt;/</code>: client.lua, models, pictures, maps, with their
 real names. Nobody has to install anything to play with a server's grappling hook, maps or weapons. A file is downloaded again only when it changed,
-and every file is checked before it runs, so editing one there just brings the server's version back. The folder can be deleted at any time.</p>
+and every file is checked before it runs, so editing one there just brings the server's version back. The folder can be deleted at any time.
+Everything is encrypted by the server and stays encrypted on your PC: models, pictures, sounds, texts and scripts. The <code>.lua</code> files of a script's <code>client</code> list are compiled as
+well. Only players who join get the keys, and files are opened in memory only. This makes stealing them hard, not impossible: your PC has to run and show it all, so somebody
+skilled who changes the client can still get at it. What nobody may see belongs in server.lua.</p>
+<p>For server owners: the key of the files is in the server's <code>data/files.key</code>. Keep it to yourself, and take it along when you move the server. Without it there is a new one, and
+everybody downloads everything once more.</p>
 <p>The combat is one of those scripts too: <code>scripts/pvp</code>, with everything it does in its <code>client</code> folder. There's no combat mod any more.</p>
 <p>Servers can only send scripts that run behind the fence (below), never whole mods. A whole mod can do anything on a PC, so any server
 you join could take it over.</p>
 <p><strong>Server list.</strong> Any server can keep a list: <code>"keep_list": true</code>. Others put its address into <code>"announce"</code>, players add it
 in the Public tab. A server is only listed if it really answers at its address.</p>
-<p><strong>The global list.</strong> The Public tab also reads <code>global_list.json</code> from github.com/fekavadasz/LunacidServerList:
-<code>[ { &quot;name&quot;: &quot;My server&quot;, &quot;code&quot;: &quot;XXXX-XXXX-XXXX&quot; } ]</code>. Only codes of public addresses count, and a code can be
+<p><strong>The global list.</strong> The Public tab also reads <code>global_list.json</code> from github.com/fekavadasz/LunacidServerList
+(a change shows up within about half a minute while the tab is open):
+<code>[ { "name": "My server", "code": "XXXX-XXXX-XXXX" } ]</code>. Only codes of public addresses count, and a code can be
 turned back into the address, so only list a server whose address may be known.</p>
 <p><strong>The public switch.</strong> <em>Show it in the public server list</em> on the Host page (<code>"public": true</code> in server.json) puts a server that runs from the
 game's menu under Public for everybody who has Steam running, with its name, description and number of players. It uses a Steam lobby, so there's no list to run and
@@ -798,7 +806,7 @@ The same goes for health, bags and hits: the players' games report them.</p>
 <pre><code>LunacidServer/scripts/my-thing/
   resource.json
   server.lua        runs only on the server, nobody else ever gets it
-  client.lua        sent to every player and runs on their PC
+  client.lua        sent to every player and runs on their PC, compiled and encrypted
   files/logo.png    sent along
 
 {
@@ -864,6 +872,10 @@ end)
 <td>how everybody sees themselves: <code>view</code> is <code>"first"</code>, <code>"left"</code>, <code>"right"</code> or <code>"third"</code> (either side), <code>side</code> 0 to 1.2, <code>height</code> 0 to 0.8. What you leave out stays the player's choice, <code>server.camera()</code> gives it all back. How far back the camera is comes from the field of view</td>
 </tr>
 <tr>
+<td><code>server.crosshair(on)</code></td>
+<td><code>false</code> hides everybody's crosshair, <code>player:crosshair(false)</code> one player's</td>
+</tr>
+<tr>
 <td><code>server.send(player, event, ...)</code> <code>server.broadcast(event, ...)</code></td>
 <td>to client.lua. Numbers, text, true/false, vec and tables of them</td>
 </tr>
@@ -873,7 +885,7 @@ end)
 </tr>
 <tr>
 <td><code>server.players()</code> <code>server.player("nam")</code></td>
-<td>who's here; the start of a name, a serial or a number</td>
+<td>who's here; the start of a name, a whole serial or a number</td>
 </tr>
 <tr>
 <td><code>server.store(defaults)</code></td>
@@ -952,7 +964,7 @@ end)
 </tr>
 </tbody>
 </table>
-<p>Events, all with the player first:</p>
+<p>Events, all with the player first. Each has a section of its own with an example further down, in <em>Every event, one by one</em> and <em>Server events, one by one</em>:</p>
 <table>
 <thead>
 <tr>
@@ -963,7 +975,7 @@ end)
 <tbody>
 <tr>
 <td>server</td>
-<td><code>spawn</code> (somebody moved the server's spawn: { level, at, yaw }) <code>join</code> <code>leave</code> <code>connect</code> (before they're in: { name, serial, address, mods }; return a text to refuse) <code>ready</code> (their client.lua runs) <code>chat</code> (text; return false to swallow it, a text to change it) <code>died</code> (killer or nil) <code>respawn</code> <code>hit</code> (attacker, damage, died) <code>level</code> (name) <code>inventory</code> <code>admin</code> <code>tick</code> (dt) <code>start</code> <code>stop</code></td>
+<td><code>spawn</code> (somebody moved the server's spawn: { level, at, yaw }) <code>join</code> <code>leave</code> <code>connect</code> (before they're in: { name, serial, address, mods }; return a text to refuse) <code>voice</code> (who hears whom, see <em>Voice chat</em>) <code>ready</code> (their client.lua runs) <code>chat</code> (text; return false to swallow it, a text to change it) <code>died</code> (killer or nil) <code>respawn</code> <code>hit</code> (attacker, damage, died) <code>level</code> (name) <code>inventory</code> <code>admin</code> <code>tick</code> (dt) <code>start</code> <code>stop</code></td>
 </tr>
 <tr>
 <td>player</td>
@@ -1019,7 +1031,7 @@ other mods, and a call that never ends is stopped. This is what it has, besides 
 </tr>
 <tr>
 <td><code>me</code></td>
-<td><code>id()</code> <code>name()</code> <code>playing()</code> <code>level()</code> <code>pos()</code> <code>look()</code> <code>eyes()</code> <code>velocity()</code> <code>grounded()</code> <code>crouching()</code> <code>health()</code> <code>max_health()</code> <code>weapon()</code> <code>model()</code> <code>admin()</code>, and <code>set_velocity(v)</code> <code>push(v)</code> <code>teleport(v, yaw)</code> <code>heal(n)</code> <code>hurt(n)</code> <code>speed(x)</code> <code>jump(x)</code> <code>gravity(x)</code> <code>freeze(on)</code> <code>message(text)</code>. For moving somebody yourself: <code>touching()</code> <code>swimming()</code> <code>frozen()</code> <code>wish()</code> (where the keys point) <code>walk_speed()</code> <code>jump_speed()</code> <code>fall_gravity()</code> <code>no_fall()</code> <code>jump_sound()</code> <code>hand()</code> (where the hand is). <code>safe(on)</code>: nothing can hurt them. <code>feet(f)</code>: f("step"), f("land"), f("jump") in place of the game's own sounds. <code>picture()</code>: their account picture as text, <code>ui.picture(text)</code> makes a picture of it again</td>
+<td><code>id()</code> <code>name()</code> <code>playing()</code> <code>level()</code> <code>pos()</code> <code>look()</code> <code>eyes()</code> <code>velocity()</code> <code>grounded()</code> <code>crouching()</code> <code>health()</code> <code>max_health()</code> <code>weapon()</code> <code>model()</code> <code>admin()</code>, and <code>set_velocity(v)</code> <code>push(v)</code> <code>teleport(v, yaw)</code> <code>heal(n)</code> <code>hurt(n)</code> <code>speed(x)</code> <code>jump(x)</code> <code>gravity(x)</code> <code>freeze(on)</code> <code>message(text)</code>. For moving somebody yourself: <code>touching()</code> <code>swimming()</code> <code>frozen()</code> <code>wish()</code> (where the keys point) <code>walk_speed()</code> <code>jump_speed()</code> <code>fall_gravity()</code> <code>no_fall()</code> <code>jump_sound()</code> <code>hand()</code> (where the hand is). <code>safe(on)</code>: nothing can hurt them. <code>feet(f)</code>: f("step"), f("land"), f("jump") in place of the game's own sounds. <code>picture()</code>: their profile picture as text, <code>ui.picture(text)</code> makes a picture of it again</td>
 </tr>
 <tr>
 <td><code>players()</code></td>
@@ -1035,7 +1047,7 @@ other mods, and a call that never ends is stopped. This is what it has, besides 
 </tr>
 <tr>
 <td><code>files("maps/")</code> <code>read("maps/arena.json")</code></td>
-<td>what came along with the script</td>
+<td>what came along with the script, but not the Lua of the <code>client</code> list</td>
 </tr>
 <tr>
 <td><code>ui</code></td>
@@ -1070,6 +1082,1794 @@ end)
 and gives their own back afterwards, <code>me.facing_player(distance, angle)</code>, <code>me.set_velocity(v, on_foot)</code>. The scripts <code>pvp</code> and <code>grappling-hook</code> are the best examples.</p>
 <p>Things made with <code>world</code> are only on that one screen. Every player's client part makes its own, so they all see the same.
 They're gone after a change of level: make them again in <code>on("level", ...)</code>.</p>
+<h2 id="every-event-one-by-one">Every event, one by one</h2>
+<p>All of these exist in three places, and the examples are written for the second:</p>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>How</th>
+<th>What you get</th>
+<th>Can you answer?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a mod of your own (singleplayer too)</td>
+<td><code>events.on("name", f)</code></td>
+<td>the real objects of the game: <code>enemy.health</code>, <code>enemy.transform.position</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>client.lua</code> of a server script</td>
+<td><code>on("name", f)</code></td>
+<td>things of the game as <code>{ name, at }</code>, numbers and text as they are</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>server.lua</code></td>
+<td><code>server.on("name", f)</code></td>
+<td>the player first, then the same as in client.lua</td>
+<td>no, it has happened already</td>
+</tr>
+</tbody>
+</table>
+<p>An answer is what your function returns. Return nothing and everything goes on as usual. If several listen, the first answer counts.
+The same example in a mod: write <code>events.on</code> for <code>on</code>, <code>game.message</code> for <code>me.message</code>, <code>game.scene()</code> for <code>me.level()</code>, and leave out <code>server.send</code>, which only server scripts have.</p>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- the same event in all three places</span>
+events.on(&quot;enemyDied&quot;, function(enemy) game.give(&quot;gold&quot;, math.floor(enemy.health_max / 10)) end)     <span style="color:#8a86a3">-- a mod</span>
+on(&quot;enemyDied&quot;, function(enemy) ui.toast(enemy.name .. &quot; is dead&quot;) end)                              <span style="color:#8a86a3">-- client.lua</span>
+server.on(&quot;enemyDied&quot;, function(player, enemy) player:give(&quot;gold&quot;, 10) end)                          <span style="color:#8a86a3">-- server.lua</span>
+</code></pre>
+<h3 id="the-player">The player</h3>
+<h4 id="playerready"><code>playerReady</code></h4>
+<ul>
+<li><strong>When:</strong> a level is there and the player stands in it, after loading a save, a change of level or joining.</li>
+<li><strong>You get:</strong> player, control.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Show a greeting, or set something that has to be set again after every load.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;playerReady&quot;, function() ui.toast(&quot;Welcome to &quot; .. me.level()) end)
+</code></pre>
+<h4 id="playerhurt"><code>playerHurt</code></h4>
+<ul>
+<li><strong>When:</strong> something is about to hurt the player: an enemy, a fall, poison, or <code>me.hurt</code>.</li>
+<li><strong>You get:</strong> player, amount, element (0 normal, 1 fire, 2 ice, 3 poison, 4 light, 5 dark).</li>
+<li><strong>Answer:</strong> a number changes the damage, <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Fire resistance, no damage in a safe area, a difficulty of your own.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;playerHurt&quot;, function(_, amount, element)
+  if me.level() == &quot;HUB_01&quot; then return false end          <span style="color:#8a86a3">-- nobody gets hurt in the hub</span>
+  if element == 1 then return amount * 0.5 end              <span style="color:#8a86a3">-- fire does half</span>
+end)
+</code></pre>
+<h4 id="playerdied"><code>playerDied</code></h4>
+<ul>
+<li><strong>When:</strong> the player is about to die.</li>
+<li><strong>You get:</strong> player.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it. Give health back then, or it's tried again.</li>
+<li><strong>Good for:</strong> A second chance, once per life.</li>
+</ul>
+<pre><code class="language-lua">local used = false
+on(&quot;playerDied&quot;, function()
+  if used then return end
+  used = true me.heal(50) me.message(&quot;Not yet.&quot;)
+  return false
+end)
+on(&quot;respawn&quot;, function() used = false end)
+</code></pre>
+<h4 id="playerjump"><code>playerJump</code></h4>
+<ul>
+<li><strong>When:</strong> the jump key was pressed, also in the air.</li>
+<li><strong>You get:</strong> player.</li>
+<li><strong>Answer:</strong> <code>false</code>: no jump.</li>
+<li><strong>Good for:</strong> No jumping in one place, or a sound with every jump.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;playerJump&quot;, function() if me.level() == &quot;Prison&quot; then return false end end)
+</code></pre>
+<h4 id="landed"><code>landed</code></h4>
+<ul>
+<li><strong>When:</strong> the feet touch the ground after a fall.</li>
+<li><strong>You get:</strong> the feet.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Dust or a sound when somebody lands. In client.lua there's another <code>landed</code>, for your bullets, see further down: the first value is a table here and a number there.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;landed&quot;, function(what)
+  if type(what) == &quot;table&quot; then world.effect(&quot;IMPACTS/IMPACT_DIRT&quot;, me.pos()) end
+end)
+</code></pre>
+<h4 id="interact"><code>interact</code></h4>
+<ul>
+<li><strong>When:</strong> the key for using things was pressed.</li>
+<li><strong>You get:</strong> player.</li>
+<li><strong>Answer:</strong> <code>false</code>: nothing is used.</li>
+<li><strong>Good for:</strong> A place of your own that reacts to the key.</li>
+</ul>
+<pre><code class="language-lua">local altar = vec(4, 0, 9)
+on(&quot;interact&quot;, function()
+  if dist(me.pos(), altar) &lt; 2 then server.send(&quot;altar&quot;) return false end
+end)
+</code></pre>
+<h4 id="xpgained"><code>xpGained</code></h4>
+<ul>
+<li><strong>When:</strong> the player is about to get experience.</li>
+<li><strong>You get:</strong> amount.</li>
+<li><strong>Answer:</strong> a number changes it, <code>false</code>: none.</li>
+<li><strong>Good for:</strong> A weekend with double experience.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;xpGained&quot;, function(amount) return amount * 2 end)
+</code></pre>
+<h4 id="statschanged"><code>statsChanged</code></h4>
+<ul>
+<li><strong>When:</strong> the game worked out the player's values anew: a level up, new gear, a load.</li>
+<li><strong>You get:</strong> nothing.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Keep your own display up to date.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;statsChanged&quot;, function() most = me.max_health() end)
+</code></pre>
+<h4 id="refilled"><code>refilled</code></h4>
+<ul>
+<li><strong>When:</strong> health or mana was filled up, by a crystal for instance.</li>
+<li><strong>You get:</strong> which: -1 everything, 0 health, 1 mana, 2 lunacy gone, 3 the grey part of the health bar.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Something extra at a crystal.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;refilled&quot;, function(which) if which == -1 then ui.toast(&quot;Rested&quot;) end end)
+</code></pre>
+<h4 id="lunacychanged"><code>lunacyChanged</code></h4>
+<ul>
+<li><strong>When:</strong> the moonlight is about to add lunacy.</li>
+<li><strong>You get:</strong> how much.</li>
+<li><strong>Answer:</strong> <code>false</code>: none.</li>
+<li><strong>Good for:</strong> A ring that protects from the moon.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;lunacyChanged&quot;, function() if me.weapon() == &quot;MOON SHIELD&quot; then return false end end)
+</code></pre>
+<h4 id="poisoned"><code>poisoned</code></h4>
+<ul>
+<li><strong>When:</strong> an effect is about to start: poison, bleeding and the like.</li>
+<li><strong>You get:</strong> type (0 bleeding, 1 poison, 2 curse, 3 water, 4 slow, 5 blind, 6 drain, 7 experience drain, 8 grabbed, 9 infection), seconds.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Nobody can be poisoned on your server.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;poisoned&quot;, function(type) if type == 1 then return false end end)
+</code></pre>
+<h3 id="fighting">Fighting</h3>
+<h4 id="weaponfire"><code>weaponFire</code></h4>
+<ul>
+<li><strong>When:</strong> the attack button went down or up.</li>
+<li><strong>You get:</strong> weapon, 0 = pressed, 1 = let go.</li>
+<li><strong>Answer:</strong> <code>false</code>: the game does nothing with it.</li>
+<li><strong>Good for:</strong> No weapons in the hub.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;weaponFire&quot;, function() if me.level() == &quot;HUB_01&quot; then return false end end)
+</code></pre>
+<h4 id="weaponattack"><code>weaponAttack</code></h4>
+<ul>
+<li><strong>When:</strong> a weapon really swings or shoots, so once for every hit or shot.</li>
+<li><strong>You get:</strong> weapon.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Count strikes, or make a sound with one weapon.</li>
+</ul>
+<pre><code class="language-lua">local n = 0
+on(&quot;weaponAttack&quot;, function(weapon) n = n + 1 if weapon.name:find(&quot;RAPIER&quot;) then ui.toast(&quot;Strike &quot; .. n) end end)
+</code></pre>
+<h4 id="weaponblock"><code>weaponBlock</code></h4>
+<ul>
+<li><strong>When:</strong> a block starts, is hit or ends.</li>
+<li><strong>You get:</strong> weapon, stage: 0 raised, 4 something hit it, 5 lowered.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> A reward for a good block.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;weaponBlock&quot;, function(_, stage) if stage == 4 then me.heal(1) end end)
+</code></pre>
+<h4 id="weaponswapped"><code>weaponSwapped</code></h4>
+<ul>
+<li><strong>When:</strong> another weapon is in the hand.</li>
+<li><strong>You get:</strong> weapon, or nothing for bare hands.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Write its name on the screen.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;weaponSwapped&quot;, function(weapon) ui.toast(weapon and me.weapon() or &quot;Fists&quot;) end)
+</code></pre>
+<h4 id="spellcast"><code>spellCast</code></h4>
+<ul>
+<li><strong>When:</strong> a ring is about to cast.</li>
+<li><strong>You get:</strong> ring.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Rings are off while a round begins.</li>
+</ul>
+<pre><code class="language-lua">local starting = false
+on(&quot;round&quot;, function(on) starting = on end)               <span style="color:#8a86a3">-- sent by server.lua</span>
+on(&quot;spellCast&quot;, function() if starting then return false end end)
+</code></pre>
+<h4 id="ringschanged"><code>ringsChanged</code></h4>
+<ul>
+<li><strong>When:</strong> the two rings changed.</li>
+<li><strong>You get:</strong> name of the first, name of the second.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Tell the server what somebody wears.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;ringsChanged&quot;, function(first, second) server.send(&quot;rings&quot;, first, second) end)
+</code></pre>
+<h4 id="enemystarted"><code>enemyStarted</code></h4>
+<ul>
+<li><strong>When:</strong> an enemy appeared.</li>
+<li><strong>You get:</strong> enemy.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Count what's in a level.</li>
+</ul>
+<pre><code class="language-lua">local alive_now = 0
+on(&quot;enemyStarted&quot;, function() alive_now = alive_now + 1 end)
+on(&quot;level&quot;, function() alive_now = 0 end)
+</code></pre>
+<h4 id="enemyhurt"><code>enemyHurt</code></h4>
+<ul>
+<li><strong>When:</strong> an enemy is about to lose health.</li>
+<li><strong>You get:</strong> enemy, amount.</li>
+<li><strong>Answer:</strong> a number changes it, <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Critical hits.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;enemyHurt&quot;, function(_, amount) if math.random() &lt; 0.1 then ui.marker(true) return amount * 3 end end)
+</code></pre>
+<h4 id="enemydied"><code>enemyDied</code></h4>
+<ul>
+<li><strong>When:</strong> an enemy is about to die.</li>
+<li><strong>You get:</strong> enemy.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Money for a kill.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;enemyDied&quot;, function(enemy) server.send(&quot;killed&quot;, enemy.name) end)
+</code></pre>
+<h4 id="enemyalerted"><code>enemyAlerted</code></h4>
+<ul>
+<li><strong>When:</strong> an enemy notices the player.</li>
+<li><strong>You get:</strong> enemy.</li>
+<li><strong>Answer:</strong> <code>false</code>: it doesn't.</li>
+<li><strong>Good for:</strong> Sneaking that works.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;enemyAlerted&quot;, function() if me.crouching() then return false end end)
+</code></pre>
+<h4 id="bossstarted"><code>bossStarted</code></h4>
+<ul>
+<li><strong>When:</strong> a boss fight begins.</li>
+<li><strong>You get:</strong> boss.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Your own music for the fight.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;bossStarted&quot;, function() server.send(&quot;boss&quot;, true) end)
+</code></pre>
+<h4 id="bossphase"><code>bossPhase</code></h4>
+<ul>
+<li><strong>When:</strong> a boss goes into its next phase.</li>
+<li><strong>You get:</strong> the boss's health bar.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> A warning on the screen.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;bossPhase&quot;, function() ui.toast(&quot;It gets angry&quot;, &quot;#FF6A5A&quot;) end)
+</code></pre>
+<h4 id="bossended"><code>bossEnded</code></h4>
+<ul>
+<li><strong>When:</strong> a boss fight is over.</li>
+<li><strong>You get:</strong> boss.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Stop the music, give a reward.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;bossEnded&quot;, function() server.send(&quot;boss&quot;, false) end)
+</code></pre>
+<h4 id="companionhurt"><code>companionHurt</code></h4>
+<ul>
+<li><strong>When:</strong> a summoned companion is about to be hurt.</li>
+<li><strong>You get:</strong> companion, amount.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Companions that can't be hurt.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;companionHurt&quot;, function() return false end)
+</code></pre>
+<h4 id="companiondied"><code>companionDied</code></h4>
+<ul>
+<li><strong>When:</strong> a companion is about to die.</li>
+<li><strong>You get:</strong> companion.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Tell the player.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;companionDied&quot;, function(who) me.message(who.name .. &quot; is gone&quot;) end)
+</code></pre>
+<h3 id="things">Things</h3>
+<h4 id="itemused"><code>itemUsed</code></h4>
+<ul>
+<li><strong>When:</strong> a quick item is about to be used.</li>
+<li><strong>You get:</strong> item.</li>
+<li><strong>Answer:</strong> <code>false</code>: nothing happens and it isn't used up.</li>
+<li><strong>Good for:</strong> No healing in the arena.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;itemUsed&quot;, function(item)
+  if me.level() == &quot;FFA&quot; and item.name:find(&quot;Vial&quot;) then me.message(&quot;Not in here&quot;) return false end
+end)
+</code></pre>
+<h4 id="nextitem"><code>nextItem</code></h4>
+<ul>
+<li><strong>When:</strong> the player went on to the next quick item.</li>
+<li><strong>You get:</strong> nothing.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> A click of your own.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;nextItem&quot;, function() world.sound(&quot;files/click.wav&quot;, nil, 0.4) end)
+</code></pre>
+<h4 id="pickup"><code>pickup</code></h4>
+<ul>
+<li><strong>When:</strong> something is about to be picked up.</li>
+<li><strong>You get:</strong> the thing, type (0 weapon, 1 ring, 2 gold, 3 item, 4 material), name.</li>
+<li><strong>Answer:</strong> <code>false</code>: it stays there.</li>
+<li><strong>Good for:</strong> Only one weapon each.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;pickup&quot;, function(_, type, name) if type == 0 then ui.toast(&quot;Leave the &quot; .. name) return false end end)
+</code></pre>
+<h4 id="lootrolled"><code>lootRolled</code></h4>
+<ul>
+<li><strong>When:</strong> a chest or an enemy is about to drop something.</li>
+<li><strong>You get:</strong> its loot table.</li>
+<li><strong>Answer:</strong> <code>false</code>: nothing drops.</li>
+<li><strong>Good for:</strong> No loot in a race.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;lootRolled&quot;, function() return false end)
+</code></pre>
+<h4 id="shopopened"><code>shopOpened</code></h4>
+<ul>
+<li><strong>When:</strong> a shop's window opened.</li>
+<li><strong>You get:</strong> shop.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> A discount notice.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;shopOpened&quot;, function() ui.toast(&quot;Everything half price today&quot;) end)
+</code></pre>
+<h4 id="shopbuy"><code>shopBuy</code></h4>
+<ul>
+<li><strong>When:</strong> the player is about to buy.</li>
+<li><strong>You get:</strong> shop, which shelf, counted from 0.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> The first shelf is only for admins.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;shopBuy&quot;, function(_, which) if which == 0 and not me.admin() then return false end end)
+</code></pre>
+<h4 id="shopclosed"><code>shopClosed</code></h4>
+<ul>
+<li><strong>When:</strong> the shop's window closed.</li>
+<li><strong>You get:</strong> shop.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Show your own menus again.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;shopClosed&quot;, function() shopping = false end)
+</code></pre>
+<h4 id="alchemyopened"><code>alchemyOpened</code></h4>
+<ul>
+<li><strong>When:</strong> the alchemy table opened.</li>
+<li><strong>You get:</strong> table.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> A hint for new players.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;alchemyOpened&quot;, function() me.message(&quot;Three materials make one thing&quot;) end)
+</code></pre>
+<h4 id="forged"><code>forged</code></h4>
+<ul>
+<li><strong>When:</strong> something was made at the alchemy table.</li>
+<li><strong>You get:</strong> table, what came out.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Count recipes somebody has found.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;forged&quot;, function() server.send(&quot;forged&quot;) end)
+</code></pre>
+<h4 id="fishcaught"><code>fishCaught</code></h4>
+<ul>
+<li><strong>When:</strong> a fish was caught.</li>
+<li><strong>You get:</strong> the fishing.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> A fishing contest.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;fishCaught&quot;, function() server.send(&quot;fish&quot;) end)
+</code></pre>
+<h4 id="fishlost"><code>fishLost</code></h4>
+<ul>
+<li><strong>When:</strong> a fish got away.</li>
+<li><strong>You get:</strong> the fishing.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Comfort.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;fishLost&quot;, function() ui.toast(&quot;It was this big&quot;) end)
+</code></pre>
+<h3 id="the-world">The world</h3>
+<h4 id="doorused"><code>doorUsed</code></h4>
+<ul>
+<li><strong>When:</strong> a door is used.</li>
+<li><strong>You get:</strong> door.</li>
+<li><strong>Answer:</strong> <code>false</code>: it stays as it is.</li>
+<li><strong>Good for:</strong> A door that's locked until the server says so.</li>
+</ul>
+<pre><code class="language-lua">local open = false
+on(&quot;unlock&quot;, function() open = true end)                   <span style="color:#8a86a3">-- sent by server.lua</span>
+on(&quot;doorUsed&quot;, function(door) if door.name == &quot;GATE&quot; and not open then me.message(&quot;Locked&quot;) return false end end)
+</code></pre>
+<h4 id="buttonpressed"><code>buttonPressed</code></h4>
+<ul>
+<li><strong>When:</strong> a button or lever is used.</li>
+<li><strong>You get:</strong> button.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Everybody has to press theirs.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;buttonPressed&quot;, function(b) server.send(&quot;button&quot;, b.name) end)
+</code></pre>
+<h4 id="platepressed"><code>platePressed</code></h4>
+<ul>
+<li><strong>When:</strong> a pressure plate goes down.</li>
+<li><strong>You get:</strong> plate.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> A trap that knows its victim.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;platePressed&quot;, function() me.message(&quot;Click.&quot;) end)
+</code></pre>
+<h4 id="elevatormoved"><code>elevatorMoved</code></h4>
+<ul>
+<li><strong>When:</strong> an elevator starts.</li>
+<li><strong>You get:</strong> elevator.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Out of order.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;elevatorMoved&quot;, function() return false end)
+</code></pre>
+<h4 id="secretfound"><code>secretFound</code></h4>
+<ul>
+<li><strong>When:</strong> a secret wall opens.</li>
+<li><strong>You get:</strong> wall.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Count secrets.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;secretFound&quot;, function() server.send(&quot;secret&quot;, me.level()) end)
+</code></pre>
+<h4 id="portalused"><code>portalUsed</code></h4>
+<ul>
+<li><strong>When:</strong> a teleporter of the level is used.</li>
+<li><strong>You get:</strong> teleporter.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> No way out during a fight.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;portalUsed&quot;, function() if fighting then return false end end)
+</code></pre>
+<h4 id="boatstarted"><code>boatStarted</code></h4>
+<ul>
+<li><strong>When:</strong> the boat leaves.</li>
+<li><strong>You get:</strong> boat.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Wait for the others.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;boatStarted&quot;, function() if #players() &lt; 2 then me.message(&quot;Wait for a friend&quot;) return false end end)
+</code></pre>
+<h4 id="fountainused"><code>fountainUsed</code></h4>
+<ul>
+<li><strong>When:</strong> a fountain is used.</li>
+<li><strong>You get:</strong> fountain.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> A fountain that costs something.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;fountainUsed&quot;, function() me.hurt(5) end)
+</code></pre>
+<h4 id="keyused"><code>keyUsed</code></h4>
+<ul>
+<li><strong>When:</strong> a key fits.</li>
+<li><strong>You get:</strong> the lock.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Tell everybody.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;keyUsed&quot;, function() server.send(&quot;key&quot;) end)
+</code></pre>
+<h4 id="loreread"><code>loreRead</code></h4>
+<ul>
+<li><strong>When:</strong> a sign or a stone is read.</li>
+<li><strong>You get:</strong> sign.</li>
+<li><strong>Answer:</strong> <code>false</code>: no text.</li>
+<li><strong>Good for:</strong> Your own text instead.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;loreRead&quot;, function(sign) if sign.name == &quot;SIGN_START&quot; then me.message(&quot;Go left.&quot;) return false end end)
+</code></pre>
+<h4 id="objecthurt"><code>objectHurt</code></h4>
+<ul>
+<li><strong>When:</strong> a barrel, a door or a limb is hit.</li>
+<li><strong>You get:</strong> thing, amount, element.</li>
+<li><strong>Answer:</strong> <code>false</code>: no damage.</li>
+<li><strong>Good for:</strong> Doors that only fire can break.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;objectHurt&quot;, function(_, _, element) if element ~= 1 then return false end end)
+</code></pre>
+<h4 id="objectbroken"><code>objectBroken</code></h4>
+<ul>
+<li><strong>When:</strong> it is about to break.</li>
+<li><strong>You get:</strong> thing.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> Points for every barrel.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;objectBroken&quot;, function(thing) if thing.name:find(&quot;BARREL&quot;) then server.send(&quot;barrel&quot;) end end)
+</code></pre>
+<h4 id="levelleaving"><code>levelLeaving</code></h4>
+<ul>
+<li><strong>When:</strong> the game is about to load another level.</li>
+<li><strong>You get:</strong> the way out, name of the level.</li>
+<li><strong>Answer:</strong> <code>false</code>: they stay.</li>
+<li><strong>Good for:</strong> Nobody leaves before the round is over.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;levelLeaving&quot;, function(_, name) if running then me.message(&quot;Not yet to &quot; .. name) return false end end)
+</code></pre>
+<h3 id="talking-and-menus">Talking and menus</h3>
+<h4 id="npctalked"><code>npcTalked</code></h4>
+<ul>
+<li><strong>When:</strong> somebody of the game is talked to.</li>
+<li><strong>You get:</strong> the person.</li>
+<li><strong>Answer:</strong> <code>false</code>: no conversation.</li>
+<li><strong>Good for:</strong> See also <code>talk</code>, which is easier.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;npcTalked&quot;, function(who) server.send(&quot;met&quot;, who.name) end)
+</code></pre>
+<h4 id="dialogstarted"><code>dialogStarted</code></h4>
+<ul>
+<li><strong>When:</strong> the window of a conversation opens.</li>
+<li><strong>You get:</strong> window.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Hide your own display meanwhile.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;dialogStarted&quot;, function() talking = true end)
+</code></pre>
+<h4 id="dialogline"><code>dialogLine</code></h4>
+<ul>
+<li><strong>When:</strong> the next line is about to be said.</li>
+<li><strong>You get:</strong> window.</li>
+<li><strong>Answer:</strong> <code>false</code> stops it.</li>
+<li><strong>Good for:</strong> A sound for every line.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;dialogLine&quot;, function() world.sound(&quot;files/blip.wav&quot;, nil, 0.3) end)
+</code></pre>
+<h4 id="dialogyes"><code>dialogYes</code></h4>
+<ul>
+<li><strong>When:</strong> the player says yes.</li>
+<li><strong>You get:</strong> window.</li>
+<li><strong>Answer:</strong> <code>false</code>: the click does nothing.</li>
+<li><strong>Good for:</strong> Remember a decision.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;dialogYes&quot;, function() server.send(&quot;agreed&quot;) end)
+</code></pre>
+<h4 id="dialogno"><code>dialogNo</code></h4>
+<ul>
+<li><strong>When:</strong> the player says no.</li>
+<li><strong>You get:</strong> window.</li>
+<li><strong>Answer:</strong> <code>false</code>: the click does nothing.</li>
+<li><strong>Good for:</strong> Remember a decision.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;dialogNo&quot;, function() server.send(&quot;refused&quot;) end)
+</code></pre>
+<h4 id="dialogended"><code>dialogEnded</code></h4>
+<ul>
+<li><strong>When:</strong> the conversation is over.</li>
+<li><strong>You get:</strong> window.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Show your display again.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;dialogEnded&quot;, function() talking = false end)
+</code></pre>
+<h4 id="menuopened"><code>menuOpened</code></h4>
+<ul>
+<li><strong>When:</strong> the inventory opened.</li>
+<li><strong>You get:</strong> control.</li>
+<li><strong>Answer:</strong> none, it only tells you.</li>
+<li><strong>Good for:</strong> Close your own menu then.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;menuOpened&quot;, function() if board then board.close() end end)
+</code></pre>
+<h4 id="gamemessage"><code>gameMessage</code></h4>
+<ul>
+<li><strong>When:</strong> the game is about to show a message at the bottom.</li>
+<li><strong>You get:</strong> text.</li>
+<li><strong>Answer:</strong> <code>false</code>: not shown.</li>
+<li><strong>Good for:</strong> Hide one message.</li>
+</ul>
+<pre><code class="language-lua">on(&quot;gameMessage&quot;, function(text) if text:find(&quot;saved&quot;) then return false end end)
+</code></pre>
+<h3 id="only-in-a-mod-of-your-own">Only in a mod of your own</h3>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>You get</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>update</code>, <code>lateUpdate</code>, <code>fixedUpdate</code></td>
+<td>seconds since the last one</td>
+<td><code>events.on("update", function(dt) t = t + dt end)</code>: every picture, after everything has moved, every physics step</td>
+</tr>
+<tr>
+<td><code>sceneLoaded</code></td>
+<td>scene, name, additive</td>
+<td><code>events.on("sceneLoaded", function(_, name, additive) if not additive then print("in " .. name) end end)</code></td>
+</tr>
+<tr>
+<td><code>sceneUnloaded</code></td>
+<td>scene</td>
+<td><code>events.on("sceneUnloaded", function() things = {} end)</code>: forget what belonged to the old level</td>
+</tr>
+<tr>
+<td><code>mapLoaded</code></td>
+<td>map</td>
+<td><code>events.on("mapLoaded", function(map) map:light(vec(0, 5, 0), { range = 30 }) end)</code></td>
+</tr>
+<tr>
+<td><code>saving</code></td>
+<td>control, slot</td>
+<td><code>events.on("saving", function(_, slot) print("slot " .. slot) end)</code>: the last moment to put something into the save</td>
+</tr>
+<tr>
+<td><code>loaded</code></td>
+<td>data, slot</td>
+<td><code>events.on("loaded", function(data) print(data.PLAYER_NAME) end)</code></td>
+</tr>
+<tr>
+<td><code>modsLoaded</code></td>
+<td>nothing</td>
+<td><code>events.on("modsLoaded", function() other = mods.get("their.id") end)</code>: all mods are there now</td>
+</tr>
+<tr>
+<td><code>focus</code></td>
+<td>in front?</td>
+<td><code>events.on("focus", function(on) if not on then print("tabbed out") end end)</code>. Also in client.lua</td>
+</tr>
+<tr>
+<td><code>gui</code></td>
+<td>nothing</td>
+<td>for Unity's own <code>GUI</code>. <code>ui.hud</code> is easier</td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td>nothing</td>
+<td><code>events.on("quit", function() print("bye") end)</code></td>
+</tr>
+<tr>
+<td><code>together.playing</code></td>
+<td>nothing</td>
+<td>you're in the level of a server</td>
+</tr>
+<tr>
+<td><code>together.session</code></td>
+<td>nothing</td>
+<td>you joined or left one</td>
+</tr>
+<tr>
+<td><code>together.message</code></td>
+<td>channel, sender, value</td>
+<td>what another player's mod sent with <code>together.send</code></td>
+</tr>
+<tr>
+<td><code>together.shared</code></td>
+<td>key, value</td>
+<td>what a server script shared with <code>server.share</code></td>
+</tr>
+<tr>
+<td><code>together.hit</code></td>
+<td>attacker, hit, died</td>
+<td>another player hurt you</td>
+</tr>
+<tr>
+<td><code>together.respawned</code></td>
+<td>nothing</td>
+<td>you're back after dying on a server</td>
+</tr>
+</tbody>
+</table>
+<h2 id="server-events-one-by-one">Server events, one by one</h2>
+<p>These are only in <code>server.lua</code>, with <code>server.on</code>. The player is <code>p</code> here.</p>
+<h4 id="start"><code>start</code></h4>
+<p>Your script was read and everything in it exists. No player here, and nobody has to be on the server.</p>
+<pre><code class="language-lua">server.on(&quot;start&quot;, function() server.log(&quot;ready, &quot; .. #server.players() .. &quot; here&quot;) end)
+</code></pre>
+<h4 id="stop"><code>stop</code></h4>
+<p>Your script ends: somebody switched it off, the server closes, or it's read again. In the last case you get <code>true</code>. The place to give back what you lent.</p>
+<pre><code class="language-lua">server.on(&quot;stop&quot;, function(comes_back)
+  if not comes_back then for _, p in ipairs(server.players()) do p:speed(1) end end
+end)
+</code></pre>
+<h4 id="tick"><code>tick</code></h4>
+<p>128 times a second, with the seconds since the last one. Keep it short. For something that isn't needed that often <code>every</code> is better.</p>
+<pre><code class="language-lua">local left = 300
+server.on(&quot;tick&quot;, function(dt) left = left - dt end)
+every(1, function() server.broadcast(&quot;clock&quot;, math.ceil(left)) end)     <span style="color:#8a86a3">-- once a second is enough for the screen</span>
+</code></pre>
+<h4 id="connect"><code>connect</code></h4>
+<p>Somebody is at the door, before they're in. You get <code>{ name, serial, address, mods }</code>, not a player yet. Return a text and they stay out and read it.</p>
+<pre><code class="language-lua">local friends = server.store{ serials = {} }
+server.on(&quot;connect&quot;, function(who)
+  if not contains(friends.serials, who.serial) then return &quot;This server is for friends only&quot; end
+end)
+</code></pre>
+<h4 id="join"><code>join</code></h4>
+<p>They're in and on their way to the level. Their client.lua may not run yet, so what you send it is better sent on <code>ready</code>.</p>
+<pre><code class="language-lua">server.on(&quot;join&quot;, function(p) server.say(p.name .. &quot; is here&quot;, &quot;good&quot;) p:give(&quot;item&quot;, &quot;Health Vial&quot;, 3) end)
+</code></pre>
+<h4 id="ready"><code>ready</code></h4>
+<p>The client.lua of <strong>your</strong> script runs on their PC. The first moment <code>p:send</code> arrives for sure.</p>
+<pre><code class="language-lua">server.on(&quot;ready&quot;, function(p) p:send(&quot;round&quot;, number, scores) end)
+</code></pre>
+<h4 id="leave"><code>leave</code></h4>
+<p>They're gone. <code>p</code> still has its name and serial, for the last time.</p>
+<pre><code class="language-lua">server.on(&quot;leave&quot;, function(p) teams[p.id] = nil server.say(p.name .. &quot; left&quot;) end)
+</code></pre>
+<h4 id="chat"><code>chat</code></h4>
+<p>Somebody wrote something that isn't a command. <code>false</code> swallows it, a text replaces it.</p>
+<pre><code class="language-lua">server.on(&quot;chat&quot;, function(p, text)
+  if text:upper() == text and #text &gt; 12 then return text:lower() end       <span style="color:#8a86a3">-- no shouting</span>
+end)
+</code></pre>
+<h4 id="voice"><code>voice</code></h4>
+<p>Does the second player hear the first one? Asked while somebody talks, five times a second at most for each two. <code>false</code>: not at all. <code>true</code>: wherever they are, like on a radio. A number: out of their mouth, up to so many metres, on the same map. Nothing: what <code>"voice"</code> in server.json says. More in the chapter <em>Voice chat</em>.</p>
+<pre><code class="language-lua">server.on(&quot;voice&quot;, function(from, to) if from.data.team == to.data.team then return true end return 15 end)
+</code></pre>
+<h4 id="died"><code>died</code></h4>
+<p>Somebody died. You get who did it, or nothing for a fall or a monster.</p>
+<pre><code class="language-lua">server.on(&quot;died&quot;, function(p, killer)
+  if killer then killer.data.kills = (killer.data.kills or 0) + 1 server.say(killer.name .. &quot; got &quot; .. p.name) end
+end)
+</code></pre>
+<h4 id="respawn"><code>respawn</code></h4>
+<p>They're back at their spawn.</p>
+<pre><code class="language-lua">server.on(&quot;respawn&quot;, function(p) p:god(true) after(3, function() if p:here() then p:god(false) end end) end)
+</code></pre>
+<h4 id="hit"><code>hit</code></h4>
+<p>A player was hurt by another one. You get the one who was hurt, the attacker, how much, and whether they died of it.</p>
+<pre><code class="language-lua">server.on(&quot;hit&quot;, function(p, attacker, damage) attacker:toast(&quot;-&quot; .. round(damage)) end)
+</code></pre>
+<h4 id="level"><code>level</code></h4>
+<p>They arrived in a level or on a map.</p>
+<pre><code class="language-lua">server.on(&quot;level&quot;, function(p, name) p:gravity(name == &quot;Moon&quot; and 0.3 or 1) end)
+</code></pre>
+<h4 id="inventory"><code>inventory</code></h4>
+<p>A new list of what they carry and how they are came in: <code>p:bag</code>, <code>p:has</code>, <code>p:gold</code>, <code>p:stat</code> and <code>p:equipped</code> are fresh now.</p>
+<pre><code class="language-lua">server.on(&quot;inventory&quot;, function(p) if p:has(&quot;item&quot;, &quot;Bomb&quot;) then p:take(&quot;item&quot;, &quot;Bomb&quot;) p:message(&quot;No bombs here&quot;) end end)
+</code></pre>
+<h4 id="worn"><code>worn</code></h4>
+<p>What you ordered with <code>p:wear</code> is on.</p>
+<pre><code class="language-lua">server.on(&quot;worn&quot;, function(p) p:toast(&quot;Your gear is ready&quot;) end)
+</code></pre>
+<h4 id="admin"><code>admin</code></h4>
+<p>They were made an admin, or aren't one any more.</p>
+<pre><code class="language-lua">server.on(&quot;admin&quot;, function(p) p:send(&quot;admin&quot;, p:is_admin()) end)
+</code></pre>
+<h4 id="spawn"><code>spawn</code></h4>
+<p>Somebody moved the server's spawn. You get <code>{ level, at, yaw }</code> and no player.</p>
+<pre><code class="language-lua">server.on(&quot;spawn&quot;, function(s) server.log(&quot;everybody starts in &quot; .. s.level .. &quot; now&quot;) end)
+</code></pre>
+<h2 id="client-script-events-one-by-one">Client script events, one by one</h2>
+<p>These are only in <code>client.lua</code>, with <code>on</code>, beside all of <em>Every event, one by one</em>. Whatever <code>p:send</code>, <code>server.send</code> and <code>server.broadcast</code> send arrives there too, under the name you gave it.</p>
+<pre><code class="language-lua">on(&quot;update&quot;, function(dt) angle = angle + 90 * dt lamp.turn(0, angle, 0) end)       <span style="color:#8a86a3">-- every picture. Leave it out if you don't need it</span>
+
+on(&quot;level&quot;, function(name) if name == &quot;Arena&quot; then make_things() end end)           <span style="color:#8a86a3">-- you arrived: things made with world are gone, make them again</span>
+
+on(&quot;move&quot;, function(dt)                                                            <span style="color:#8a86a3">-- every physics step, before the game moves you</span>
+  if not flying then return end
+  me.set_velocity(me.wish() * 12)
+  return false                                                                     <span style="color:#8a86a3">-- I did it, the game doesn't</span>
+end)
+
+on(&quot;jump&quot;, function() if not me.grounded() then return false end end)               <span style="color:#8a86a3">-- like playerJump, without the player</span>
+
+on(&quot;hit&quot;, function(from, damage, died, weapon, zone) ui.toast(&quot;-&quot; .. round(damage) .. (zone == &quot;head&quot; and &quot; head&quot; or &quot;&quot;)) end)      <span style="color:#8a86a3">-- somebody hurt you</span>
+
+on(&quot;landed&quot;, function(who, weapon, zone, killed)                                    <span style="color:#8a86a3">-- your me.shoot really hurt somebody</span>
+  if type(who) == &quot;number&quot; then ui.marker(zone == &quot;head&quot;, killed) end               <span style="color:#8a86a3">-- a table: that's the game's landed, from a fall</span>
+end)
+
+on(&quot;respawn&quot;, function() ammo = 30 end)                                             <span style="color:#8a86a3">-- you're back after dying</span>
+
+on(&quot;knocked&quot;, function() hook_rope(nil) end)                                        <span style="color:#8a86a3">-- a hit of the script pvp sent you flying</span>
+</code></pre>
+<h2 id="hooks-one-by-one">Hooks, one by one</h2>
+<p>A hook sits on any function of the game, an event is a hook somebody has made easy already. Look at <em>Game classes.html</em> for the names. Everything in this chapter ends with the mod or the script, and earlier with <code>.remove()</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>In a mod</th>
+<th>In client.lua</th>
+<th>In server.lua</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>before it runs</td>
+<td><code>hook.before(class, name, f, order)</code></td>
+<td><code>hook.before</code> for <code>Player_Control_scr</code>, <code>CONTROL</code>, <code>Weapon_scr</code>, <code>Magic_scr</code>, <code>AI_simple</code>, and <code>on_call</code> for all others</td>
+<td><code>server.on_call</code>, it only tells you</td>
+</tr>
+<tr>
+<td>after it ran</td>
+<td><code>hook.after</code></td>
+<td><code>hook.after</code>, the same five</td>
+<td></td>
+</tr>
+<tr>
+<td>always, also after an error</td>
+<td><code>hook.finally</code></td>
+<td><code>hook.finally</code>, the same five</td>
+<td></td>
+</tr>
+<tr>
+<td>instead of it</td>
+<td><code>hook.replace</code></td>
+<td><code>hook.before</code> with <code>return false</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- before: change what goes in, or stop it</span>
+hook.before(&quot;AI_simple&quot;, &quot;Hurt&quot;, function(enemy, call)
+  if enemy.health &gt; 500 then call.damage = call.damage * 0.5 end      <span style="color:#8a86a3">-- bosses take half</span>
+end)
+
+<span style="color:#8a86a3">-- after: look at what came out, or change it (mods)</span>
+hook.after(&quot;StaticFuncs&quot;, &quot;calcStat&quot;, function(_, call) call.result = call.result * 1.1 end)
+
+<span style="color:#8a86a3">-- before and finally together: change something for one call and put it back, whatever happens</span>
+hook.before(&quot;Weapon_scr&quot;, &quot;Attack&quot;, function(w, call) call.data.was = w.WEP_DAMAGE w.WEP_DAMAGE = w.WEP_DAMAGE * 2 end)
+hook.finally(&quot;Weapon_scr&quot;, &quot;Attack&quot;, function(w, call) w.WEP_DAMAGE = call.data.was end)
+
+<span style="color:#8a86a3">-- replace: yours instead of the game's (mods)</span>
+hook.replace(&quot;GOTO_LEVEL&quot;, &quot;OnEnable&quot;, function(self) print(&quot;no way to &quot; .. self.LVL) end)
+
+<span style="color:#8a86a3">-- the order: lower comes first. The handle: take it off again</span>
+local h = hook.before(&quot;Player_Control_scr&quot;, &quot;OnJump&quot;, function() return false end, -100)
+after(10, function() h.remove() end)
+
+<span style="color:#8a86a3">-- client.lua, any class of the game: f(object, args). false stops it</span>
+on_call(&quot;Door_scr.ACT&quot;, function(door) if door.name == &quot;GATE&quot; then return false end end)
+
+<span style="color:#8a86a3">-- server.lua: hears of it from every player's PC, too late to stop it</span>
+server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. &quot; used &quot; .. info.object) end)
+</code></pre>
+<h3 id="hits-between-players-fight">Hits between players: <code>fight</code></h3>
+<p>Only in client.lua, and only one script at a time does this. Leave out what you don't need. <code>hit</code> is <code>{ damage, element, flags, away, look, weapon, zone }</code>; <code>flags</code> are bits: 1 is a critical hit, 4 a weapon in the hand, 8 to 64 are yours.</p>
+<pre><code class="language-lua">fight{
+  attack = function(victim, hit)                     <span style="color:#8a86a3">-- on the attacker's PC, before it's sent. false: no hit</span>
+    if me.velocity().y &lt; -2 then hit.damage = hit.damage * 1.5 end          <span style="color:#8a86a3">-- out of a jump</span>
+  end,
+  accept = function(attacker, hit)                   <span style="color:#8a86a3">-- on the victim's PC, before it hurts. false: no damage</span>
+    if safe then return false end
+  end,
+  push = function(hit) me.push(hit.away * 6 + vec(0, 3, 0)) end,             <span style="color:#8a86a3">-- the victim is pushed away</span>
+  landed = function(victim, flags) ui.marker() end,  <span style="color:#8a86a3">-- back on the attacker's PC: it counted</span>
+  block = function() return 0.3 end,                 <span style="color:#8a86a3">-- how much still goes through a block, 0 to 1</span>
+  delay = function() return 0.4 end,                 <span style="color:#8a86a3">-- seconds until somebody can be hurt again</span>
+}
+</code></pre>
+<h2 id="every-function-of-a-server-script">Every function of a server script</h2>
+<p><code>server.lua</code>, each with an example. <code>p</code> is a player.</p>
+<table>
+<thead>
+<tr>
+<th><code>server.</code></th>
+<th>Example</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>print(server.name)</code></td>
+<td>the name of the script's folder</td>
+</tr>
+<tr>
+<td><code>on</code></td>
+<td><code>server.on("join", function(p) end)</code></td>
+<td>listens to an event. <code>.remove()</code> ends it, here and wherever something is handed back</td>
+</tr>
+<tr>
+<td><code>on_call</code></td>
+<td><code>server.on_call("Fountain.ACT", function(p, info) end)</code></td>
+<td>any function of the game, on any player's PC</td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td><code>server.command("dice", function(p) server.say(p.name .. " rolls " .. math.random(6)) end, "roll a die")</code></td>
+<td><code>/dice</code> in the chat. <code>{ help = "...", admin = true }</code>: only for admins</td>
+</tr>
+<tr>
+<td><code>keybind</code></td>
+<td><code>server.keybind{ id = "shop", name = "Shop", key = "B", down = function(p) end }</code></td>
+<td>a key on everybody's keyboard, see <em>Keys of a server</em></td>
+</tr>
+<tr>
+<td><code>receive</code></td>
+<td><code>server.receive("buy", function(p, what) end)</code></td>
+<td>what client.lua sent with <code>server.send</code></td>
+</tr>
+<tr>
+<td><code>send</code></td>
+<td><code>server.send(p, "open", 3)</code></td>
+<td>to one player's client.lua, or to a list of players</td>
+</tr>
+<tr>
+<td><code>broadcast</code></td>
+<td><code>server.broadcast("clock", 60)</code></td>
+<td>to everybody's client.lua</td>
+</tr>
+<tr>
+<td><code>players</code></td>
+<td><code>for _, p in ipairs(server.players()) do p:heal(1) end</code></td>
+<td>who's here</td>
+</tr>
+<tr>
+<td><code>player</code></td>
+<td><code>local p = server.player("Bo")</code></td>
+<td>by the start of a name, a whole serial, or a number. <code>nil</code> if there's nobody</td>
+</tr>
+<tr>
+<td><code>split</code></td>
+<td><code>local p, rest = server.split("Lady Ati 50")</code></td>
+<td>a player's name, also one with spaces, and the rest of the line</td>
+</tr>
+<tr>
+<td><code>say</code></td>
+<td><code>server.say("Round 2", "#FFB84A")</code></td>
+<td>into everybody's chat</td>
+</tr>
+<tr>
+<td><code>say_as</code></td>
+<td><code>server.say_as("Etna", "Welcome")</code></td>
+<td>as if somebody else had said it</td>
+</tr>
+<tr>
+<td><code>sound</code></td>
+<td><code>server.sound(p, "files/gong.ogg", { volume = 0.8 })</code></td>
+<td><code>nil</code> instead of <code>p</code>: everybody. See <em>Sounds and music</em></td>
+</tr>
+<tr>
+<td><code>music</code></td>
+<td><code>server.music(nil, "files/song.ogg")</code></td>
+<td><code>server.music(nil)</code> ends it</td>
+</tr>
+<tr>
+<td><code>store</code></td>
+<td><code>local s = server.store{ wins = {} }  s.wins[p.serial] = 3</code></td>
+<td>a table that's still there next time. Use the serial, names change</td>
+</tr>
+<tr>
+<td><code>save</code></td>
+<td><code>server.save()</code></td>
+<td>writes it down now and not within five seconds</td>
+</tr>
+<tr>
+<td><code>spawn</code></td>
+<td><code>server.spawn("HUB_01", vec(0, 1, 0), 90)</code></td>
+<td>where people start. Without anything: what's set</td>
+</tr>
+<tr>
+<td><code>map_spawn</code></td>
+<td><code>server.map_spawn("Arena", vec(0, 1, 0))</code></td>
+<td>a spawn for one map. <code>true</code>: the map's own start, <code>false</code>: none</td>
+</tr>
+<tr>
+<td><code>camera</code></td>
+<td><code>server.camera{ view = "third", side = 0.6 }</code></td>
+<td>how everybody sees themselves. <code>server.camera()</code> gives it back</td>
+</tr>
+<tr>
+<td><code>crosshair</code></td>
+<td><code>server.crosshair(false)</code></td>
+<td>hides everybody's crosshair, <code>true</code> shows it again. Hit markers stay</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td><code>server.rules{ pvp = false, damage = 1, voice = "near", voice_range = 20 }</code></td>
+<td>also <code>loot</code>, <code>roam</code>, <code>warp</code>. Until the server closes</td>
+</tr>
+<tr>
+<td><code>setting</code></td>
+<td><code>server.setting("name")</code></td>
+<td>one value of server.json</td>
+</tr>
+<tr>
+<td><code>settings</code>, <code>set</code></td>
+<td><code>server.set("players", 16)</code></td>
+<td>everything an admin can change, and changing it for good</td>
+</tr>
+<tr>
+<td><code>share</code></td>
+<td><code>server.share("me.weather", "rain")</code></td>
+<td>for mods the players have, <code>together.shared("me.weather")</code> there</td>
+</tr>
+<tr>
+<td><code>start</code>, <code>stop</code>, <code>running</code></td>
+<td><code>if not server.running("pvp") then server.start("pvp") end</code></td>
+<td>other scripts</td>
+</tr>
+<tr>
+<td><code>get</code></td>
+<td><code>server.get("progress").pay(p, 25)</code></td>
+<td>what another script's server.lua returned</td>
+</tr>
+<tr>
+<td><code>scripts</code>, <code>switch</code></td>
+<td><code>server.switch("music", false)</code></td>
+<td>all scripts, and switching one so that it's remembered</td>
+</tr>
+<tr>
+<td><code>admins</code>, <code>bans</code>, <code>unban</code></td>
+<td><code>for _, b in ipairs(server.bans()) do print(b.name) server.unban(b.id) end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>read</code>, <code>write</code></td>
+<td><code>server.write("log.txt", text)</code></td>
+<td>a file in the script's own folder</td>
+</tr>
+<tr>
+<td><code>files</code></td>
+<td><code>for _, f in ipairs(server.files("maps")) do print(f) end</code></td>
+<td>the files in a folder of the script</td>
+</tr>
+<tr>
+<td><code>stamp</code></td>
+<td><code>if server.stamp("a.json") ~= last then reload() end</code></td>
+<td>changes whenever the file does</td>
+</tr>
+<tr>
+<td><code>console</code></td>
+<td><code>local answer = server.console("ban Bob 24 cheating", p.name)</code></td>
+<td>a line of the server's console</td>
+</tr>
+<tr>
+<td><code>log</code></td>
+<td><code>server.log("money", p.name, 25)</code></td>
+<td>into the server's window and its log</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>A player</th>
+<th>Example</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>name</code>, <code>account</code>, <code>serial</code>, <code>address</code></td>
+<td><code>p.name</code></td>
+<td><code>account</code> is the name from their settings, <code>name</code> what everybody sees</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>p.data.team = "red"</code></td>
+<td>a table for you, gone when they leave</td>
+</tr>
+<tr>
+<td><code>here</code></td>
+<td><code>if p:here() then p:heal(1) end</code></td>
+<td>are they still on the server? Ask after <code>wait</code> and <code>after</code></td>
+</tr>
+<tr>
+<td><code>is_admin</code>, <code>ping</code>, <code>level</code>, <code>pos</code>, <code>yaw</code></td>
+<td><code>if p:level() == "FFA" and p:pos().y &lt; -20 then p:kill() end</code></td>
+<td><code>pos</code> is <code>nil</code> while they load</td>
+</tr>
+<tr>
+<td><code>health</code>, <code>max_health</code>, <code>mana</code>, <code>gold</code></td>
+<td><code>if p:gold() &gt;= 100 then p:take("gold", 100) end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>stat</code></td>
+<td><code>p:stat("strength")</code></td>
+<td>also level, xp, defense, speed, dexterity, intelligence, resistance, class, model</td>
+</tr>
+<tr>
+<td><code>bag</code></td>
+<td><code>for name, n in pairs(p:bag("item")) do print(name, n) end</code></td>
+<td>weapons and rings are a plain list of names</td>
+</tr>
+<tr>
+<td><code>has</code></td>
+<td><code>if p:has("item", "Bomb") then end</code></td>
+<td>how many, or <code>false</code></td>
+</tr>
+<tr>
+<td><code>equipped</code></td>
+<td><code>p:equipped("weapon1")</code></td>
+<td>weapon1 to weapon3, ring1, ring2, item1 to item5</td>
+</tr>
+<tr>
+<td><code>say</code>, <code>message</code>, <code>toast</code></td>
+<td><code>p:toast("+25", "good")</code></td>
+<td>their chat, the game's text at the bottom, a note at the top</td>
+</tr>
+<tr>
+<td><code>send</code></td>
+<td><code>p:send("open", 3)</code></td>
+<td>to their client.lua</td>
+</tr>
+<tr>
+<td><code>give</code>, <code>take</code>, <code>clear</code></td>
+<td><code>p:give("item", "Bomb", 5)  p:take("weapon", "RAPIER")  p:clear("ring")</code></td>
+<td>kinds: weapon, ring, item, material, gold</td>
+</tr>
+<tr>
+<td><code>equip</code></td>
+<td><code>p:equip("weapon", "RAPIER", 1)</code></td>
+<td>into that slot. An empty name takes off what's there</td>
+</tr>
+<tr>
+<td><code>wear</code></td>
+<td><code>p:wear{ weapon1 = "RAPIER", ring2 = "ICE SPEAR" }</code></td>
+<td>the whole page at once. <code>worn</code> says when it's done</td>
+</tr>
+<tr>
+<td><code>set</code></td>
+<td><code>p:set("max_health", 200)  p:set("strength", 40)</code></td>
+<td><code>max_health</code> and <code>max_mana</code> hold until you set them to <code>nil</code></td>
+</tr>
+<tr>
+<td><code>heal</code>, <code>hurt</code>, <code>kill</code></td>
+<td><code>p:heal(0.5)  p:hurt(20, 1)</code></td>
+<td>heal takes a share, hurt a number and an element</td>
+</tr>
+<tr>
+<td><code>respawn</code></td>
+<td><code>p:respawn()</code></td>
+<td>like after dying. <code>true</code>: to the server's spawn and not the map's</td>
+</tr>
+<tr>
+<td><code>to_spawn</code></td>
+<td><code>p:to_spawn()</code></td>
+<td>there, but health stays as it is</td>
+</tr>
+<tr>
+<td><code>reload</code></td>
+<td><code>p:reload()</code></td>
+<td>the level is built anew</td>
+</tr>
+<tr>
+<td><code>teleport</code></td>
+<td><code>p:teleport(vec(0, 1, 0), 90, "HUB_01")</code></td>
+<td><code>yaw</code> and <code>level</code> can be left out</td>
+</tr>
+<tr>
+<td><code>push</code></td>
+<td><code>p:push(vec(0, 12, 0))</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>speed</code>, <code>jump</code>, <code>gravity</code></td>
+<td><code>p:speed(1.5)</code></td>
+<td>factors, 1 is normal</td>
+</tr>
+<tr>
+<td><code>freeze</code>, <code>god</code>, <code>noclip</code></td>
+<td><code>p:freeze(true)</code></td>
+<td><code>false</code> ends it</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>p:model("Frog Knight")</code></td>
+<td>which character they are</td>
+</tr>
+<tr>
+<td><code>set_name</code></td>
+<td><code>p:set_name("&amp;4[Admin] &amp;f" .. p.account)</code></td>
+<td><code>p:set_name()</code> gives back their own</td>
+</tr>
+<tr>
+<td><code>effect</code></td>
+<td><code>p:effect("EFFECTS/ICE")</code></td>
+<td>one of the game's effects where they stand</td>
+</tr>
+<tr>
+<td><code>set_spawn</code>, <code>spawn_point</code></td>
+<td><code>p:set_spawn("Arena", vec(5, 1, 0))</code></td>
+<td>only for them. <code>spawn_point()</code> is where they'd come back now</td>
+</tr>
+<tr>
+<td><code>camera</code></td>
+<td><code>p:camera{ view = "first" }</code></td>
+<td>goes before <code>server.camera</code>. <code>p:camera()</code> gives it back</td>
+</tr>
+<tr>
+<td><code>crosshair</code></td>
+<td><code>p:crosshair(false)</code></td>
+<td>goes before <code>server.crosshair</code>. <code>p:crosshair()</code>: like everybody's</td>
+</tr>
+<tr>
+<td><code>mute</code>, <code>muted</code></td>
+<td><code>p:mute(true)</code></td>
+<td>nobody hears them</td>
+</tr>
+<tr>
+<td><code>kick</code>, <code>ban</code></td>
+<td><code>p:kick("away too long")  p:ban("cheating", 24)</code></td>
+<td>hours, or nothing for good</td>
+</tr>
+</tbody>
+</table>
+<h2 id="every-function-of-a-client-script">Every function of a client script</h2>
+<table>
+<thead>
+<tr>
+<th><code>me.</code></th>
+<th>Example</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code>, <code>name</code>, <code>account</code>, <code>admin</code></td>
+<td><code>if me.admin() then show_button = true end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>playing</code>, <code>level</code>, <code>pos</code>, <code>eyes</code>, <code>look</code>, <code>axes</code>, <code>velocity</code></td>
+<td><code>local hit = world.ray(me.eyes(), me.look(), 50)</code></td>
+<td><code>axes()</code> gives ahead, right and up</td>
+</tr>
+<tr>
+<td><code>grounded</code>, <code>touching</code>, <code>swimming</code>, <code>crouching</code>, <code>frozen</code></td>
+<td><code>if me.touching(0.3) then end</code></td>
+<td><code>touching(reach)</code> feels for the floor, <code>grounded</code> is the game's word and a bit late</td>
+</tr>
+<tr>
+<td><code>health</code>, <code>max_health</code>, <code>heal</code>, <code>hurt</code>, <code>safe</code></td>
+<td><code>me.safe(true)</code></td>
+<td><code>safe</code>: nothing hurts them until <code>me.safe(false)</code></td>
+</tr>
+<tr>
+<td><code>message</code></td>
+<td><code>me.message("Round over")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>set_velocity</code>, <code>push</code>, <code>teleport</code></td>
+<td><code>me.push(vec(0, 10, 0))</code></td>
+<td><code>set_velocity(v, true)</code> keeps the feet on the ground</td>
+</tr>
+<tr>
+<td><code>speed</code>, <code>jump</code>, <code>gravity</code>, <code>freeze</code></td>
+<td><code>me.gravity(0.4)</code></td>
+<td>factors for this script. Its end gives them back</td>
+</tr>
+<tr>
+<td><code>wish</code>, <code>walk_speed</code>, <code>jump_speed</code>, <code>fall_gravity</code>, <code>no_fall</code>, <code>jump_sound</code></td>
+<td><code>me.set_velocity(me.wish() * me.walk_speed(), true)</code></td>
+<td>for moving somebody yourself</td>
+</tr>
+<tr>
+<td><code>crouch</code>, <code>crouch_key</code>, <code>reload_key</code></td>
+<td><code>me.crouch(me.crouch_key(), 0.7)</code></td>
+<td>crouches for real, on the ground and in the air: hitbox, body and camera. 0.7 of the height is left</td>
+</tr>
+<tr>
+<td><code>feet</code></td>
+<td><code>me.feet(function(what) world.sound("files/" .. what .. ".wav", me.pos(), 0.5) end)</code></td>
+<td><code>what</code>: step, land, jump</td>
+</tr>
+<tr>
+<td><code>weapon</code>, <code>hand</code>, <code>swing</code></td>
+<td><code>if me.weapon() == "RAPIER" then end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>model</code>, <code>picture</code></td>
+<td><code>server.send("face", me.picture())</code></td>
+<td>the profile picture as text, <code>ui.picture(text)</code> shows it</td>
+</tr>
+<tr>
+<td><code>third_person</code>, <code>camera</code></td>
+<td><code>me.camera{ view = "third" }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>zoom</code>, <code>kick</code></td>
+<td><code>me.zoom(scoped and 4 or 1)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>inventory</code></td>
+<td><code>me.inventory{ weapons = 3 }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>kit</code></td>
+<td><code>me.kit{ health = 200, mana = 100, lend = false }</code></td>
+<td>everybody gets the same. <code>me.kit()</code> ends it</td>
+</tr>
+<tr>
+<td><code>highlight</code></td>
+<td><code>me.highlight{ 2, 5 }</code></td>
+<td>a line around these players</td>
+</tr>
+<tr>
+<td><code>map_title</code></td>
+<td><code>me.map_title("The Arena")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>claim</code>, <code>claimed</code>, <code>shoot</code>, <code>view</code>, <code>busy</code>, <code>inspecting</code>, <code>flat</code></td>
+<td>see <em>Guns and knives</em></td>
+<td><code>me.flat("PRIVATEER MUSKET", 65, "BULLET_CAST")</code>: one of the game's own weapons takes exactly that much from a player</td>
+</tr>
+<tr>
+<td><code>facing_player</code>, <code>knocked</code></td>
+<td><code>if me.facing_player(4, 30) then end</code></td>
+<td>is somebody closer than 4 m, within 30 degrees</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>ui.</code></th>
+<th>Example</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>window</code></td>
+<td><code>local w = ui.window{ title = "Shop", width = 500, draw = function(g) if g:button("Buy") then server.send("buy") end end }  w.open()</code></td>
+<td>also <code>w.close()</code>, <code>w.toggle()</code>, <code>w.is_open()</code></td>
+</tr>
+<tr>
+<td><code>hud</code></td>
+<td><code>ui.hud(function(g, w, h) g:write(w / 2 - 50, 20, 100, 30, "12", { align = "center", size = 24 }) end)</code></td>
+<td>always on screen</td>
+</tr>
+<tr>
+<td><code>crosshair</code></td>
+<td><code>ui.crosshair(not scoped)</code></td>
+<td><code>false</code> hides the player's own crosshair, the hit marker stays. Call it as often as you like. <code>true</code> and the end of the script bring it back</td>
+</tr>
+<tr>
+<td><code>marker</code></td>
+<td><code>ui.marker(true)</code></td>
+<td>the hit marker. <code>true</code>: red, the second one: bigger</td>
+</tr>
+<tr>
+<td><code>toast</code></td>
+<td><code>ui.toast("Saved", "good")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>image</code>, <code>picture</code></td>
+<td><code>local logo = ui.image("files/logo.png")</code></td>
+<td>for <code>g:image(x, y, w, h, logo)</code></td>
+</tr>
+<tr>
+<td><code>mouse</code></td>
+<td><code>ui.mouse(true)</code></td>
+<td>frees the mouse without a menu</td>
+</tr>
+<tr>
+<td><code>typing</code></td>
+<td><code>if not ui.typing() then end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>shows</code></td>
+<td><code>if ui.shows("sprint") then end</code></td>
+<td>does the player want to see that?</td>
+</tr>
+<tr>
+<td><code>voice</code></td>
+<td><code>local symbol, color = ui.voice(id)</code></td>
+<td>their microphone's symbol</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>world.</code></th>
+<th>Example</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>box</code>, <code>ball</code>, <code>pillar</code></td>
+<td><code>local b = world.box{ at = vec(0, 1, 5), size = vec(2, 2, 2), color = "#884422" }  b.turn(0, 45, 0)</code></td>
+<td><code>solid = false</code>: to walk through</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>world.model{ file = "files/statue.glb", at = vec(0, 0, 8), rotation = vec(0, 90, 0), scale = 2 }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>light</code></td>
+<td><code>local l = world.light{ at = vec(0, 3, 0), color = "#FFD9A0", range = 12 }  l.glow(3)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td><code>local rope = world.line{ width = 0.04, color = "#5A4632" }  rope.set{ me.hand(), target }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>zone</code></td>
+<td><code>world.zone{ at = vec(0, 1, 0), size = vec(6, 4, 6), enter = function() server.send("in") end }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>sound</code>, <code>weapon_sound</code></td>
+<td><code>world.sound("files/bell.ogg", vec(0, 2, 0), 1, { far = 60 })</code></td>
+<td>without a place it's heard everywhere</td>
+</tr>
+<tr>
+<td><code>effect</code></td>
+<td><code>world.effect("IMPACTS/IMPACT_METAL", hit.pos)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ray</code></td>
+<td><code>local hit = world.ray(me.eyes(), me.look(), 100)  if hit and hit.player then print(hit.player) end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>screen</code></td>
+<td><code>local x, y = world.screen(vec(0, 2, 0))</code></td>
+<td>where on the screen, or nothing if it's behind you</td>
+</tr>
+<tr>
+<td><code>shot</code></td>
+<td><code>local barrel = world.shot(id, hit.pos)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>hide</code></td>
+<td><code>world.hide("LEVEL/Props/CRYSTAL")</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>content.</code></th>
+<th>Example</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>weapon</code>, <code>ring</code>, <code>item</code>, <code>material</code></td>
+<td><code>content.weapon("ICE FANG", { base = "RAPIER", damage = 18 })</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>edit</code></td>
+<td><code>content.edit("weapon", "RAPIER", { damage = 40 })</code></td>
+<td>one of the game's own</td>
+</tr>
+<tr>
+<td><code>character</code></td>
+<td><code>content.character("Frog Knight", { model = "files/frog.glb" })</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td><code>content.map("Arena", { model = "files/arena.glb" })</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td><code>content.text("Lore/BOOK1", "Go away.")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>names</code>, <code>portraits</code></td>
+<td><code>for _, n in ipairs(content.names("weapon")) do print(n) end</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="every-function-of-a-mod">Every function of a mod</h2>
+<p>Mods of your own, in singleplayer too. The tables in the chapters above say more, this is one line to copy for each.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Example</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>game.player</code></td>
+<td><code>game.player().jumpHeight = 6</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.control</code>, <code>game.data</code></td>
+<td><code>print(game.data().GOLD, game.control().PLAYER_MAX_HP)</code></td>
+<td>the save's values. Both are nil in the menu</td>
+</tr>
+<tr>
+<td><code>game.playing</code>, <code>game.scene</code></td>
+<td><code>if game.playing() and game.scene() == "HUB_01" then print("home") end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.give</code></td>
+<td><code>game.give("item", "Bomb", 5)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.equip_item</code></td>
+<td><code>game.equip_item("Bomb")</code></td>
+<td>onto a free quick slot</td>
+</tr>
+<tr>
+<td><code>game.has</code>, <code>game.bag</code></td>
+<td><code>if not game.has("weapon", "RAPIER") then game.give("weapon", "RAPIER") end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.bare</code></td>
+<td><code>for _, s in ipairs(game.bag("weapon")) do print(game.bare(s)) end</code></td>
+<td>the name without the level and number the game keeps behind it</td>
+</tr>
+<tr>
+<td><code>game.teleport</code>, <code>game.go</code></td>
+<td><code>game.go("HUB_01", vec(0, 1, 0), 90)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.heal</code>, <code>game.hurt</code></td>
+<td><code>game.heal(0.5)  game.hurt(10, 1)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.message</code></td>
+<td><code>game.message("The door is open")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.all</code></td>
+<td><code>for _, e in ipairs(game.all("AI_simple")) do e.health = 1 end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.look</code></td>
+<td><code>local hit = game.look(20)  if hit then print(hit.collider.name) end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>game.effect</code></td>
+<td><code>game.effect("EFFECTS/ICE", game.player().transform.position)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>assets.texture</code>, <code>assets.sprite</code></td>
+<td><code>local wall = assets.texture("wall.png")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>assets.sound</code>, <code>assets.play</code></td>
+<td><code>assets.play("bell.ogg", vec(0, 2, 0), 0.8)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>assets.model</code></td>
+<td><code>Object.Instantiate(assets.model("statue.glb")).transform.position = vec(0, 0, 5)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>assets.portrait</code></td>
+<td><code>local face = assets.portrait("knight.glb", 20)</code></td>
+<td>a picture of a model, turned by so many degrees</td>
+</tr>
+<tr>
+<td><code>assets.bundle</code></td>
+<td><code>local prefab = assets.bundle("things"):LoadAsset("Lamp")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>assets.paint</code></td>
+<td><code>local dots = assets.paint(8, 8, function(x, y) return x / 8, y / 8, 1, 1 end, true)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>assets.replace_texture</code>, <code>assets.replace_sound</code></td>
+<td><code>assets.replace_sound("name of the clip", "mine.ogg")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>assets.forget</code></td>
+<td><code>assets.forget("wall.png")</code></td>
+<td>the file is read again the next time</td>
+</tr>
+<tr>
+<td><code>content.weapon</code>, <code>content.ring</code>, <code>content.item</code>, <code>content.material</code></td>
+<td><code>content.item("Tea", { base = "Bomb", use = function() game.heal(0.5) return true end })</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>content.edit</code></td>
+<td><code>content.edit("ring", "FLAME FLARE", { cost = 2 })</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>content.recipe</code></td>
+<td><code>content.recipe{ needs = { "Star Iron", "Star Iron", "Star Iron" }, gives = { "item", "Bomb", 5 } }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>content.loot</code>, <code>content.shop</code></td>
+<td><code>content.loot{ from = "MUMMY", kind = "item", name = "Bomb", chance = 20 }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>content.drop</code>, <code>content.give</code></td>
+<td><code>content.drop("weapon", "RAPIER", vec(0, 1, 3))</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>content.enemy</code></td>
+<td><code>content.enemy("MUMMY", { health = 300, scale = 1.5 })</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>content.class</code>, <code>content.dialog</code>, <code>content.text</code></td>
+<td><code>content.text("Weapons/RAPIER", "Pointy Thing")</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>content.names</code>, <code>content.find</code></td>
+<td><code>if content.find("weapon", "RAPIER") then print("it exists") end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>maps.add</code>, <code>maps.go</code>, <code>maps.gate</code>, <code>maps.current</code></td>
+<td><code>if maps.current() ~= "Old Cellar" then maps.go("Old Cellar") end</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>map:box</code>, <code>map:ball</code>, <code>map:pillar</code>, <code>map:ramp</code>, <code>map:room</code></td>
+<td><code>map:box(vec(0, 0, 0), vec(20, 1, 20), { color = "#554433", surface = "STONE" })</code></td>
+<td>inside <code>build</code></td>
+</tr>
+<tr>
+<td><code>map:model</code>, <code>map:put</code>, <code>map:drop</code></td>
+<td><code>map:model("cellar.glb", vec(0, 0, 0), { scale = 1 })</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>map:light</code>, <code>map:sun</code></td>
+<td><code>map:sun(vec(50, 30, 0), { color = "#FFE0B0" })</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>map:zone</code>, <code>map:use</code>, <code>map:exit</code></td>
+<td><code>map:zone(vec(0, 1, 5), vec(4, 4, 4), function() game.message("Cold in here") end)</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ui.window</code>, <code>ui.hud</code>, <code>ui.toast</code></td>
+<td><code>ui.window{ key = "F5", title = "Mine", draw = function(g) g:text("Hello") end }</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ui.open</code>, <code>ui.close</code></td>
+<td><code>if ui.open() then ui.close() end</code></td>
+<td>is a menu open? And closing it</td>
+</tr>
+<tr>
+<td><code>ui.copy</code>, <code>ui.paste</code></td>
+<td><code>ui.copy(game.scene())</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>config</code>, <code>saved</code></td>
+<td><code>local cfg = config{ speed = 5 }  local mine = saved{ visits = 0 }</code></td>
+<td>the first is the same in every save, the second belongs to one save</td>
+</tr>
+<tr>
+<td><code>mods.get</code></td>
+<td><code>local together = mods.get("lunacid.together")</code></td>
+<td>another mod</td>
+</tr>
+<tr>
+<td><code>core.undo</code></td>
+<td><code>core.undo(function() Time.timeScale = 1 end)</code></td>
+<td>runs when your mod is switched off or read again</td>
+</tr>
+</tbody>
+</table>
+<p>And the small helpers, which server scripts have as well:</p>
+<pre><code class="language-lua">print(clamp(12, 0, 10))                                   <span style="color:#8a86a3">-- 10</span>
+print(lerp(0, 100, 0.25))                                 <span style="color:#8a86a3">-- 25</span>
+print(round(3.14159, 0.01))                               <span style="color:#8a86a3">-- 3.14</span>
+print(approach(5, 10, 2))                                 <span style="color:#8a86a3">-- 7, never past the goal</span>
+print(keys{ b = 1, a = 2 })                               <span style="color:#8a86a3">-- { &quot;a&quot;, &quot;b&quot; }</span>
+print(contains({ &quot;red&quot;, &quot;blue&quot; }, &quot;blue&quot;))                <span style="color:#8a86a3">-- 2, its place, or nil</span>
+print(filter({ 1, 5, 9 }, function(v) return v &gt; 3 end))  <span style="color:#8a86a3">-- { 5, 9 }</span>
+print(map({ 1, 2 }, function(v) return v * 2 end))        <span style="color:#8a86a3">-- { 2, 4 }</span>
+print(split(&quot;a,b,c&quot;, &quot;,&quot;))                                <span style="color:#8a86a3">-- { &quot;a&quot;, &quot;b&quot;, &quot;c&quot; }</span>
+print(trim(&quot;  hi &quot;))                                      <span style="color:#8a86a3">-- &quot;hi&quot;</span>
+print(json.decode(json.encode{ level = 3 }).level)        <span style="color:#8a86a3">-- 3</span>
+</code></pre>
+<h2 id="whole-examples">Whole examples</h2>
+<p>Small scripts to copy. Each is a folder in <code>scripts/</code> with a <code>resource.json</code> like <code>{ "name": "Race", "server": "server.lua", "client": ["client.lua"] }</code>.</p>
+<p><strong>Two teams that only hear each other</strong></p>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- server.lua</span>
+local function team(p, name) p.data.team = name p:toast(&quot;You're &quot; .. name, name == &quot;red&quot; and &quot;#FF5A5A&quot; or &quot;#6AA0FF&quot;) end
+server.on(&quot;join&quot;, function(p)
+  local red = #filter(server.players(), function(o) return o.data.team == &quot;red&quot; end)
+  team(p, red * 2 &lt; #server.players() and &quot;red&quot; or &quot;blue&quot;)
+  local marks = server.get(&quot;highlight&quot;) if marks then marks.team(p, p.data.team) end
+end)
+server.on(&quot;voice&quot;, function(from, to) return from.data.team == to.data.team end)
+server.on(&quot;died&quot;, function(p, killer) if killer and killer.data.team == p.data.team then killer:kick(&quot;shooting your own team&quot;) end end)
+</code></pre>
+<p><strong>A race with a clock</strong></p>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- server.lua</span>
+local best = server.store{ times = {} }
+server.receive(&quot;finished&quot;, function(p, seconds)
+  if type(seconds) ~= &quot;number&quot; or seconds &lt; 5 then return end              <span style="color:#8a86a3">-- never believe a number from a client: nobody is that fast</span>
+  local old = best.times[p.serial]
+  if not old or seconds &lt; old then best.times[p.serial] = seconds server.say(p.name .. &quot;: &quot; .. round(seconds, 0.01) .. &quot; s, a new best&quot;) end
+end)
+
+<span style="color:#8a86a3">-- client.lua</span>
+local since
+on(&quot;level&quot;, function(name)
+  if name ~= &quot;Track&quot; then return end
+  world.zone{ at = vec(0, 1, 0), size = vec(4, 4, 1), leave = function() since = time() end }
+  world.zone{ at = vec(80, 1, 0), size = vec(4, 4, 1), enter = function() if since then server.send(&quot;finished&quot;, time() - since) since = nil end end }
+end)
+ui.hud(function(g, w) if since then g:write(w / 2 - 60, 24, 120, 34, string.format(&quot;%.1f&quot;, time() - since), { align = &quot;center&quot;, size = 26 }) end end)
+</code></pre>
+<p><strong>A bow you can look through</strong></p>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- client.lua</span>
+local near = false
+on(&quot;weaponBlock&quot;, function(weapon, stage)
+  if weapon.name:find(&quot;BOW&quot;) then near = stage == 0 end
+end)
+on(&quot;weaponSwapped&quot;, function() near = false end)
+on(&quot;update&quot;, function()
+  me.zoom(near and 2.5 or 1)
+  ui.crosshair(not near)
+end)
+</code></pre>
+<p><strong>A shop key and a menu</strong></p>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- server.lua</span>
+local PRICES = { [&quot;Health Vial&quot;] = 20, Bomb = 35 }
+server.keybind{ id = &quot;shop&quot;, name = &quot;Shop&quot;, key = &quot;B&quot;, down = function(p) p:send(&quot;shop&quot;, PRICES, p:gold()) end }
+server.receive(&quot;buy&quot;, function(p, what)
+  local price = PRICES[what]
+  if not price or p:gold() &lt; price then return p:toast(&quot;You can't buy that&quot;, &quot;bad&quot;) end
+  p:take(&quot;gold&quot;, price) p:give(&quot;item&quot;, what)
+end)
+
+<span style="color:#8a86a3">-- client.lua</span>
+local prices, gold = {}, 0
+local w = ui.window{ title = &quot;Shop&quot;, width = 420, draw = function(g)
+  g:note(&quot;You have &quot; .. gold .. &quot; gold&quot;)
+  for _, name in ipairs(keys(prices)) do if g:item(name, { right = tostring(prices[name]) }) then server.send(&quot;buy&quot;, name) end end
+end }
+on(&quot;shop&quot;, function(p, g) prices, gold = p, g w.toggle() end)
+</code></pre>
+<p><strong>A singleplayer mod: harder nights</strong></p>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- main.lua of a mod</span>
+local cfg = config{ more = 1.5 }
+events.on(&quot;enemyStarted&quot;, function(enemy) enemy.health = enemy.health * cfg.more enemy.health_max = enemy.health end)
+events.on(&quot;enemyDied&quot;, function(enemy) if math.random() &lt; 0.2 then content.drop(&quot;item&quot;, &quot;Health Vial&quot;, enemy.transform.position) end end)
+events.on(&quot;xpGained&quot;, function(amount) return amount * cfg.more end)
+ui.window{ key = &quot;F4&quot;, title = &quot;Harder nights&quot;, draw = function(g) cfg.more = g:slider(&quot;How much harder&quot;, cfg.more, 1, 5, 0.1, &quot;x&quot;, 1.5) end }
+</code></pre>
 <h2 id="your-own-maps-gear-and-characters-on-a-server">Your own maps, gear and characters on a server</h2>
 <p>Everything goes into one script: the files into its folder, <code>client.lua</code> says what they are, <code>server.lua</code> says who gets them.
 Players download it all when they join. <code>scripts/example-content</code> has one of each.</p>
@@ -1183,6 +2983,14 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <td>decides it for them while your script runs, the same as <code>server.camera</code>. <code>me.camera()</code> gives it back</td>
 </tr>
 <tr>
+<td><code>me.act(what, seconds, { mag, load })</code></td>
+<td>your own body does a move with the weapon, for when you see yourself from outside: <code>equip</code>, <code>unsheathe</code>, <code>flip</code>, <code>magazine</code>, <code>drum</code>, <code>break</code>, <code>shell</code>, <code>bolt</code>, <code>lever</code>, <code>pump</code>. <code>aim</code> stays until <code>lower</code>, <code>stab</code> makes the next swing one. <code>mag</code>, <code>load</code>: where the magazine is and what loads it, seen from the fist</td>
+</tr>
+<tr>
+<td><code>me.inventory{ weapons = 3, settings = false }</code></td>
+<td>changes the inventory while your script runs: a third place for a weapon, no settings page. Without it the inventory is the game's own. <code>me.inventory()</code> gives it back</td>
+</tr>
+<tr>
 <td><code>me.highlight{ 2, 5 }</code></td>
 <td>a coloured line around these players, only where they can be seen. Call it again when the list changes, <code>me.highlight()</code> ends it. Each player picks the colour under F10 &gt; Settings &gt; Server settings, which shows it while a script uses this. Needs 2.45.0</td>
 </tr>
@@ -1191,16 +2999,16 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 <td>the big name in the middle when a map loads. <code>""</code> shows nothing at all, without the bars too. Set it once, or for each map in <code>on("level")</code>: the game shows it three seconds after a map begins. <code>me.map_title()</code> gives the game's own back from the next map on. Needs 2.47.0</td>
 </tr>
 <tr>
-<td><code>me.inventory{ weapons = 3, settings = false }</code></td>
-<td>changes the inventory while your script runs: a third place for a weapon, no settings page. Without it the inventory is the game's own. <code>me.inventory()</code> gives it back</td>
-</tr>
-<tr>
 <td><code>me.zoom(2.5)</code> <code>me.kick(up, right)</code> <code>me.swing()</code> <code>me.axes()</code></td>
 <td>closer, recoil, swinging arms for the others, and the directions ahead, right, up</td>
 </tr>
 <tr>
 <td><code>world.shot(id, at)</code></td>
 <td>that player's arms jump, and you get the place where their barrel ends. <code>at</code> is what they hit: their gun points there</td>
+</tr>
+<tr>
+<td><code>world.act(id, what, seconds, { mag, load })</code></td>
+<td>the same for that player's body. Your server script has to tell the others</td>
 </tr>
 <tr>
 <td><code>world.sound(file, at, volume, { pitch, far })</code></td>
@@ -1360,7 +3168,7 @@ talk(&quot;CLIVE&quot;, { level = &quot;HUB_01&quot;, text = &quot;Where to?&quo
 <p>The first thing is a part of the name the game has for them. <code>level</code> leaves the others alone, <code>name</code> writes another name over the window.
 It ends with the script.</p>
 <h2 id="voice-chat">Voice chat</h2>
-<p>Everybody on a server can talk. F10 &gt; Settings &gt; Server settings has the microphone, the key (B at first) and how it works: hold the key, press it
+<p>Everybody on a server can talk. F10 &gt; Settings &gt; Voice chat, also in the main menu, has the microphone, the key (B at first) and how it works: hold the key, press it
 on and off, or always open. The symbol next to a name, over the head and on the scoreboard: a microphone with waves is speaking, one without can
 speak, a crossed one has none or keeps it off, a red one is muted by you (F10 &gt; Players).</p>
 <p>Who hears whom is the server's choice, in its <code>server.json</code> or under F5 &gt; Settings:</p>
@@ -1386,6 +3194,19 @@ speak, a crossed one has none or keeps it off, a red one is muted by you (F10 &g
 </tr>
 </tbody>
 </table>
+<p>A script can decide it for each two players, and that goes before <code>"all"</code> and <code>"near"</code>. <code>"off"</code> stays off. It's asked while somebody talks, five times a second at most for each two:</p>
+<pre><code class="language-lua"><span style="color:#8a86a3">-- a radio for the team, everybody else has to stand close</span>
+server.on(&quot;voice&quot;, function(from, to)
+  if from.data.team ~= nil and from.data.team == to.data.team then return true end      <span style="color:#8a86a3">-- hears it wherever they are</span>
+  return 15                                                                              <span style="color:#8a86a3">-- out of their mouth, up to 15 m</span>
+end)
+
+server.on(&quot;voice&quot;, function(from, to) if from:health() &lt;= 0 and to:health() &gt; 0 then return false end end)     <span style="color:#8a86a3">-- the dead don't talk to the living</span>
+server.on(&quot;voice&quot;, function(from) if from.data.shouts then return 60 end end)                                 <span style="color:#8a86a3">-- a louder voice, further away</span>
+server.rules{ voice = &quot;near&quot;, voice_range = 12 }                                                              <span style="color:#8a86a3">-- the same for everybody, until the server closes</span>
+</code></pre>
+<p>The players' game follows by itself: with a number the voice comes out of the body, with <code>true</code> it's the same everywhere. The microphone itself, its loudness and muting
+somebody are always the player's own, a server can't switch a microphone on. Players need 1.0.23 for distances a script gives.</p>
 <p><code>/mute NAME</code> and <code>/unmute NAME</code> are for admins; in a script that's <code>player:mute(true)</code>, <code>player:mute(false)</code> and <code>player:muted()</code>. A client script
 sees it in <code>players()</code> as <code>.voice</code> ("speaking", "idle", "none" or "muted"), and <code>ui.voice(id)</code> gives the symbol and its colour for <code>g:image</code>.</p>
 <h2 id="sounds-and-music-from-the-server">Sounds and music from the server</h2>
