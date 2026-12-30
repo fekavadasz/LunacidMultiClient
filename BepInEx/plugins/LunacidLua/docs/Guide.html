@@ -2351,6 +2351,11 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <td>crouches for real, on the ground and in the air: hitbox, body and camera. 0.7 of the height is left</td>
 </tr>
 <tr>
+<td><code>act</code></td>
+<td><code>me.act("magazine", 2.5)</code></td>
+<td>your body does a move with the weapon, for when you see yourself from outside</td>
+</tr>
+<tr>
 <td><code>feet</code></td>
 <td><code>me.feet(function(what) world.sound("files/" .. what .. ".wav", me.pos(), 0.5) end)</code></td>
 <td><code>what</code>: step, land, jump</td>
@@ -2526,6 +2531,11 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <td><code>shot</code></td>
 <td><code>local barrel = world.shot(id, hit.pos)</code></td>
 <td></td>
+</tr>
+<tr>
+<td><code>act</code></td>
+<td><code>world.act(id, "pump", 0.6)</code></td>
+<td>the same as <code>me.act</code> for another player</td>
 </tr>
 <tr>
 <td><code>hide</code></td>
@@ -2948,11 +2958,15 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 </tr>
 <tr>
 <td><code>me.view.trigger(at)</code></td>
-<td>where the right index finger lies, <code>vec(0, 0.02, 0.05)</code> seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist</td>
+<td>where the right index finger lies, <code>vec(0, 0.02, 0.05)</code> seen from the fist: the trigger. The thumb goes along the gun then. Nothing given: a fist. With an open hand (<code>me.view.open</code>) the index finger stays bent while the others let go, for a ring that spins on it (1.0.24)</td>
 </tr>
 <tr>
 <td><code>me.view.right(at, turn)</code> <code>me.view.open(right, left)</code></td>
 <td>the right hand lets go this far; 0 a fist, 1 flat</td>
+</tr>
+<tr>
+<td>Left-handed players</td>
+<td>nothing to do: write everything for the right hand. Settings &gt; Gameplay &gt; Weapon hand mirrors the picture of your weapon and both hands, <code>me.view.point</code> follows, aiming and hits stay the same. Others see them left-handed (1.0.24)</td>
 </tr>
 <tr>
 <td><code>me.view.trail(on, "TIP", color, width)</code></td>
@@ -2984,7 +2998,7 @@ me.claim({ "BOOM STICK" }, { fire = function(down) if down then boom() end end, 
 </tr>
 <tr>
 <td><code>me.act(what, seconds, { mag, load })</code></td>
-<td>your own body does a move with the weapon, for when you see yourself from outside: <code>equip</code>, <code>unsheathe</code>, <code>flip</code>, <code>magazine</code>, <code>drum</code>, <code>break</code>, <code>shell</code>, <code>bolt</code>, <code>lever</code>, <code>pump</code>. <code>aim</code> stays until <code>lower</code>, <code>stab</code> makes the next swing one. <code>mag</code>, <code>load</code>: where the magazine is and what loads it, seen from the fist</td>
+<td>your own body does a move with the weapon, for when you see yourself from outside: <code>equip</code>, <code>unsheathe</code>, <code>flip</code>, <code>magazine</code>, <code>drum</code>, <code>break</code>, <code>shell</code>, <code>bolt</code>, <code>lever</code>, <code>pump</code>. <code>aim</code> stays until <code>lower</code>, <code>stab</code> makes the next swing one: a karambit, or anything else whose blade hangs below the fist, hooks upwards from 1.0.24 on. <code>mag</code>, <code>load</code>: where the magazine is and what loads it, seen from the fist</td>
 </tr>
 <tr>
 <td><code>me.inventory{ weapons = 3, settings = false }</code></td>
