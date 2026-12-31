@@ -17,6 +17,7 @@ function maps.current() return current and current.name or nil end
 
 --[[ Options: base = "PITT_A1" (the borrowed level), spawn, yaw, sky (color), fog = { color, start, stop } or false,
      light (ambient color), music (sound file or clip), borrow = { "SEWER_A1" }, build(map), started(map), update(map, dt),
+     sky_picture = "sky.jpg" (all around, twice as wide as high),
      models = { "level.glb" } (big files that build uses: they're read in small steps before the level changes, so nothing stands still) ]]
 function maps.add(name, def)
   if maps.all[name] then error("there is a map called " .. name .. " already", 2) end
@@ -47,6 +48,21 @@ local function first_read(x, go)
     coming = nil
     if maps.all[x.name] == x then go() end
   end)
+end
+
+--- The sky as a picture: a ball around you that's drawn before everything else. This shader knows no fog, shows both sides and leaves the depth alone.
+local function dome(map, picture)
+  local go = GameObject.CreatePrimitive("Sphere")
+  go.name = "Sky"
+  Object.DestroyImmediate(go:GetComponent(Collider))
+  go.transform.localScale = Vector3.one * 2160
+  local m, r = Material(Shader.Find("Sprites/Default")), go:GetComponent(Renderer)
+  m.mainTexture = picture m.renderQueue = 1000
+  r.sharedMaterial = m r.shadowCastingMode = "Off" r.receiveShadows = false
+  go.transform:SetParent(map.root.transform, true)
+  local function follow() if alive(map.player) then go.transform.position = map.player.transform.position end end
+  follow()
+  core.component(go, { LateUpdate = follow })
 end
 
 --- Goes there. Also works for the game's own levels.
@@ -337,10 +353,12 @@ local function open(x)
   end
   for _, c in ipairs(components(map.player, Camera)) do
     c.useOcclusionCulling = false                      -- worked out for the borrowed level, wrong for this one
-    if c.farClipPlane < 600 then c.farClipPlane = 600 end               -- the borrowed level may be a small one
+    local far = x.sky_picture and 1200 or 600
+    if c.farClipPlane < far then c.farClipPlane = far end               -- the borrowed level may be a small one
     if x.sky and c.clearFlags ~= CameraClearFlags.Nothing and c.clearFlags ~= CameraClearFlags.Depth then c.clearFlags = "SolidColor" c.backgroundColor = x.sky end
   end
   maps.map = map
+  if x.sky_picture then local ok, e = pcall(function() dome(map, type(x.sky_picture) == "string" and assets.texture(x.sky_picture) or x.sky_picture) end) if not ok then print("no sky: " .. tostring(e)) end end
   if x.build then x.build(map) end
   map:navigation()
   if x.music then

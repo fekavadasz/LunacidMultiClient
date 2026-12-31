@@ -2585,7 +2585,7 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <tr>
 <td><code>map</code></td>
 <td><code>content.map("Arena", { model = "files/arena.glb" })</code></td>
-<td><code>models = { "files/a.glb" }</code>: other big files that <code>build</code> or <code>started</code> use, read before the level changes</td>
+<td><code>models = { "files/a.glb" }</code>: other big files that <code>build</code> or <code>started</code> use, read before the level changes. <code>sky_picture</code>, <code>hide</code>, <code>holes</code>, <code>nosolid</code>: see "The mood" and "Ripped levels" in the next chapter</td>
 </tr>
 <tr>
 <td><code>text</code></td>
@@ -3077,7 +3077,7 @@ Textures belong into <em>Base Color</em> of the material (Principled BSDF) and a
 </tr>
 <tr>
 <td><code>LIGHT</code> or <code>LIGHT #FF8040</code></td>
-<td>a light; its scale is how far it reaches</td>
+<td>a light; its scale is how far it reaches. <code>Light_Lamp</code> or <code>LightFixture</code> are ordinary objects (from 1.0.34)</td>
 </tr>
 <tr>
 <td><code>NOSOLID</code> ...</td>
@@ -3122,6 +3122,18 @@ You may leave a test on while you work: export over the old file, and a moment l
 </code></pre>
 <p><code>light</code> is how bright the shadows are. <code>fog</code> is the colour, where it begins and where nothing is visible any more. <code>"fog": false</code> and <code>"sun": false</code> switch
 them off, for caves. The music lies in the same folder. <code>spawn</code> is for maps without a <code>SPAWN</code> object.</p>
+<p><strong>A picture as the sky</strong> (from 1.0.34): <code>"sky_picture": "clouds.jpg"</code>, a .jpg or .png in the same folder, twice as wide as high, the horizon in the middle
+(a 360 degree panorama). <code>sky</code> stays the colour for whoever has an older version. Fog doesn't cover the picture, so give the fog the colour of the horizon.</p>
+<p><strong>Ripped levels</strong> (from 1.0.34) often bring things nobody should see. These lists take names from the file as Blender shows them, <code>*</code> stands for anything:</p>
+<pre><code>{
+  "hide":    ["SkyDome*", "Waterfall_*"],
+  "holes":   ["Leaves_*", "Decal_*"],
+  "nosolid": ["Clouds_*"]
+}
+</code></pre>
+<p><code>hide</code> are objects that stay out, with everything below them. <code>holes</code> are materials whose see-through parts should be cut out: leaves, signs, painted clouds
+that otherwise look like solid cards. <code>nosolid</code> are objects you can walk through. Blender's importer for Unreal levels also leaves one extra copy of everything
+in the middle of the map (first in every group called <code>...-GRP</code>): those stay out by themselves.</p>
 <p><strong>What things are made of</strong> (from 2.17.0). Metallic, roughness, normal map, emission and transmission of Blender's Principled BSDF come along in the
 <code>.glb</code> by themselves. Or say it in <code>arena.json</code>, by a word in the name of the material:</p>
 <pre><code>{

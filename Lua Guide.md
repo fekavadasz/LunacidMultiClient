@@ -1700,7 +1700,7 @@ fight{
 | `weapon`, `ring`, `item`, `material` | `content.weapon("ICE FANG", { base = "RAPIER", damage = 18 })` | |
 | `edit` | `content.edit("weapon", "RAPIER", { damage = 40 })` | one of the game's own |
 | `character` | `content.character("Frog Knight", { model = "files/frog.glb" })` | |
-| `map` | `content.map("Arena", { model = "files/arena.glb" })` | `models = { "files/a.glb" }`: other big files that `build` or `started` use, read before the level changes |
+| `map` | `content.map("Arena", { model = "files/arena.glb" })` | `models = { "files/a.glb" }`: other big files that `build` or `started` use, read before the level changes. `sky_picture`, `hide`, `holes`, `nosolid`: see "The mood" and "Ripped levels" in the next chapter |
 | `text` | `content.text("Lore/BOOK1", "Go away.")` | |
 | `names`, `portraits` | `for _, n in ipairs(content.names("weapon")) do print(n) end` | |
 
@@ -1945,7 +1945,7 @@ Textures belong into *Base Color* of the material (Principled BSDF) and are pack
 | Name of the object | |
 |---|---|
 | `SPAWN` | people start here, looking along Blender's -Y |
-| `LIGHT` or `LIGHT #FF8040` | a light; its scale is how far it reaches |
+| `LIGHT` or `LIGHT #FF8040` | a light; its scale is how far it reaches. `Light_Lamp` or `LightFixture` are ordinary objects (from 1.0.34) |
 | `NOSOLID` ... | you can walk through it: banners, grass |
 | `HIDDEN` ... | invisible but solid: borders |
 | `EXIT HUB_01` | a box as big as the door. Whoever walks in goes to that level or map |
@@ -1982,6 +1982,21 @@ You may leave a test on while you work: export over the old file, and a moment l
 
 `light` is how bright the shadows are. `fog` is the colour, where it begins and where nothing is visible any more. `"fog": false` and `"sun": false` switch
 them off, for caves. The music lies in the same folder. `spawn` is for maps without a `SPAWN` object.
+
+**A picture as the sky** (from 1.0.34): `"sky_picture": "clouds.jpg"`, a .jpg or .png in the same folder, twice as wide as high, the horizon in the middle
+(a 360 degree panorama). `sky` stays the colour for whoever has an older version. Fog doesn't cover the picture, so give the fog the colour of the horizon.
+
+**Ripped levels** (from 1.0.34) often bring things nobody should see. These lists take names from the file as Blender shows them, `*` stands for anything:
+
+    {
+      "hide":    ["SkyDome*", "Waterfall_*"],
+      "holes":   ["Leaves_*", "Decal_*"],
+      "nosolid": ["Clouds_*"]
+    }
+
+`hide` are objects that stay out, with everything below them. `holes` are materials whose see-through parts should be cut out: leaves, signs, painted clouds
+that otherwise look like solid cards. `nosolid` are objects you can walk through. Blender's importer for Unreal levels also leaves one extra copy of everything
+in the middle of the map (first in every group called `...-GRP`): those stay out by themselves.
 
 **What things are made of** (from 2.17.0). Metallic, roughness, normal map, emission and transmission of Blender's Principled BSDF come along in the
 `.glb` by themselves. Or say it in `arena.json`, by a word in the name of the material:
