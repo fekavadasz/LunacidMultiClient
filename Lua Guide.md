@@ -239,6 +239,7 @@ File names count from your mod's folder. They're loaded once and kept.
 | `assets.sprite("a.png")` | For icons |
 | `assets.sound("a.ogg")` | WAV, OGG, MP3. `assets.play("a.ogg", position, volume)` |
 | `assets.model("a.glb")` | GLB or OBJ from Blender. Copy it with `Object.Instantiate` |
+| `assets.prepare({ "level.glb" }, function() ... end)` | Reads big GLB files in small steps, so the game doesn't stand still. `assets.model` has them at once afterwards |
 | `assets.bundle("things")` | A Unity asset bundle, made with **Unity 2020.3**. Animations and new shaders come this way |
 | `assets.paint(64, 64, function(x, y) return r, g, b, a end)` | A picture from code |
 | `assets.replace_texture("name", "mine.png")` | Everywhere in the game. Also `replace_sound`, `replace_sprite`, `replace_mesh` |
@@ -256,6 +257,7 @@ maps.add("Old Cellar", {
   sky = "#0A0B16", light = "#3A3F52", fog = { "#0A0B16", 10, 60 },
   music = "cellar.ogg",
   borrow = { SEWER_A1 = { slime = "SLIME" } },   -- copies of things from other levels
+  models = { "cellar.glb" },              -- big files that build uses: read in small steps before the level changes
   build = function(map)
     map:model("cellar.glb", vec(0, 0, 0))        -- your level from Blender, solid by itself
     map:room(vec(20, 0, 0), vec(10, 4, 10), { texture = "bricks.png", tile = { 4, 2 }, doors = { west = true }, surface = "STONE" })
@@ -277,10 +279,11 @@ maps.gate{ level = "HUB_01", at = vec(3, 0, 5), to = "Old Cellar" }     -- a way
 | `map:model(file or prefab, at, { scale, rotation, solid, surface })` | |
 | `map:put(what, at, { yaw, scale })` | A borrowed thing, a prefab, or a path of the game |
 | `map:light(at, look)`, `map:sun(rotation, look)` | |
+| `map:air{ light = "#5050A0", fog = { "#101030", 20, 300 } }` | Other light and fog, any time. Fog: colour, where it begins, where nothing is left |
 | `map:zone(at, size, enter, leave)` | Calls `enter(map)` when the player walks in |
 | `map:use(object, "Open", f)` | Something to interact with |
 | `map:exit(at, size, level, spawn, yaw)`, `map:drop(kind, name, at)` | |
-| `map:navigation()` | Where enemies can walk. Happens by itself after `build` |
+| `map:navigation()` | Where enemies can walk. Happens by itself after `build`. On a very big map only once somebody is there who walks, and in the background |
 | `map.root`, `map.player`, `map.control` | |
 
 - One unit is one metre. The player is about two metres tall.
@@ -1697,7 +1700,7 @@ fight{
 | `weapon`, `ring`, `item`, `material` | `content.weapon("ICE FANG", { base = "RAPIER", damage = 18 })` | |
 | `edit` | `content.edit("weapon", "RAPIER", { damage = 40 })` | one of the game's own |
 | `character` | `content.character("Frog Knight", { model = "files/frog.glb" })` | |
-| `map` | `content.map("Arena", { model = "files/arena.glb" })` | |
+| `map` | `content.map("Arena", { model = "files/arena.glb" })` | `models = { "files/a.glb" }`: other big files that `build` or `started` use, read before the level changes. `sky_picture`, `hide`, `holes`, `nosolid`: see "The mood" and "Ripped levels" in the next chapter |
 | `text` | `content.text("Lore/BOOK1", "Go away.")` | |
 | `names`, `portraits` | `for _, n in ipairs(content.names("weapon")) do print(n) end` | |
 
@@ -1942,7 +1945,7 @@ Textures belong into *Base Color* of the material (Principled BSDF) and are pack
 | Name of the object | |
 |---|---|
 | `SPAWN` | people start here, looking along Blender's -Y |
-| `LIGHT` or `LIGHT #FF8040` | a light; its scale is how far it reaches |
+| `LIGHT` or `LIGHT #FF8040` | a light; its scale is how far it reaches. `Light_Lamp` or `LightFixture` are ordinary objects (from 1.0.34) |
 | `NOSOLID` ... | you can walk through it: banners, grass |
 | `HIDDEN` ... | invisible but solid: borders |
 | `EXIT HUB_01` | a box as big as the door. Whoever walks in goes to that level or map |
@@ -1979,6 +1982,21 @@ You may leave a test on while you work: export over the old file, and a moment l
 
 `light` is how bright the shadows are. `fog` is the colour, where it begins and where nothing is visible any more. `"fog": false` and `"sun": false` switch
 them off, for caves. The music lies in the same folder. `spawn` is for maps without a `SPAWN` object.
+
+**A picture as the sky** (from 1.0.34): `"sky_picture": "clouds.jpg"`, a .jpg or .png in the same folder, twice as wide as high, the horizon in the middle
+(a 360 degree panorama). `sky` stays the colour for whoever has an older version. Fog doesn't cover the picture, so give the fog the colour of the horizon.
+
+**Ripped levels** (from 1.0.34) often bring things nobody should see. These lists take names from the file as Blender shows them, `*` stands for anything:
+
+    {
+      "hide":    ["SkyDome*", "Waterfall_*"],
+      "holes":   ["Leaves_*", "Decal_*"],
+      "nosolid": ["Clouds_*"]
+    }
+
+`hide` are objects that stay out, with everything below them. `holes` are materials whose see-through parts should be cut out: leaves, signs, painted clouds
+that otherwise look like solid cards. `nosolid` are objects you can walk through. Blender's importer for Unreal levels also leaves one extra copy of everything
+in the middle of the map (first in every group called `...-GRP`): those stay out by themselves.
 
 **What things are made of** (from 2.17.0). Metallic, roughness, normal map, emission and transmission of Blender's Principled BSDF come along in the
 `.glb` by themselves. Or say it in `arena.json`, by a word in the name of the material:
@@ -2085,6 +2103,15 @@ talk("CLIVE", { level = "HUB_01", text = "Where to?", choices = { "Bind", "Haven
 
 The first thing is a part of the name the game has for them. `level` leaves the others alone, `name` writes another name over the window.
 It ends with the script.
+
+Somebody of your own, a model or only a voice, talks in the same window (since 1.0.31):
+
+```lua
+dialogue{ name = "Old Tom", text = "The well is deep.", choices = { "How deep?", "Farewell" }, voice = "sounds/tom.ogg",
+  answer = function(n) if n == 1 then server.send("deeper") end end }
+```
+
+It answers `true` when it's on the screen, and `false` when there's no window to be had, because a menu is open for example. The last answer closes the window. After another one it stays open for two seconds: say the next thing by then. `dialogue(false)` closes it. `voice` is heard a syllable at a time while the letters come.
 
 ## Voice chat
 

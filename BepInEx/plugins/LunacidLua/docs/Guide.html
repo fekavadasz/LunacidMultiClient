@@ -434,6 +434,10 @@ data.visits = data.visits + 1
 <td>GLB or OBJ from Blender. Copy it with <code>Object.Instantiate</code></td>
 </tr>
 <tr>
+<td><code>assets.prepare({ "level.glb" }, function() ... end)</code></td>
+<td>Reads big GLB files in small steps, so the game doesn't stand still. <code>assets.model</code> has them at once afterwards</td>
+</tr>
+<tr>
 <td><code>assets.bundle("things")</code></td>
 <td>A Unity asset bundle, made with <strong>Unity 2020.3</strong>. Animations and new shaders come this way</td>
 </tr>
@@ -456,6 +460,7 @@ data.visits = data.visits + 1
   sky = &quot;#0A0B16&quot;, light = &quot;#3A3F52&quot;, fog = { &quot;#0A0B16&quot;, 10, 60 },
   music = &quot;cellar.ogg&quot;,
   borrow = { SEWER_A1 = { slime = &quot;SLIME&quot; } },   <span style="color:#8a86a3">-- copies of things from other levels</span>
+  models = { &quot;cellar.glb&quot; },              <span style="color:#8a86a3">-- big files that build uses: read in small steps before the level changes</span>
   build = function(map)
     map:model(&quot;cellar.glb&quot;, vec(0, 0, 0))        <span style="color:#8a86a3">-- your level from Blender, solid by itself</span>
     map:room(vec(20, 0, 0), vec(10, 4, 10), { texture = &quot;bricks.png&quot;, tile = { 4, 2 }, doors = { west = true }, surface = &quot;STONE&quot; })
@@ -497,6 +502,10 @@ maps.gate{ level = &quot;HUB_01&quot;, at = vec(3, 0, 5), to = &quot;Old Cellar&
 <td></td>
 </tr>
 <tr>
+<td><code>map:air{ light = "#5050A0", fog = { "#101030", 20, 300 } }</code></td>
+<td>Other light and fog, any time. Fog: colour, where it begins, where nothing is left</td>
+</tr>
+<tr>
 <td><code>map:zone(at, size, enter, leave)</code></td>
 <td>Calls <code>enter(map)</code> when the player walks in</td>
 </tr>
@@ -510,7 +519,7 @@ maps.gate{ level = &quot;HUB_01&quot;, at = vec(3, 0, 5), to = &quot;Old Cellar&
 </tr>
 <tr>
 <td><code>map:navigation()</code></td>
-<td>Where enemies can walk. Happens by itself after <code>build</code></td>
+<td>Where enemies can walk. Happens by itself after <code>build</code>. On a very big map only once somebody is there who walks, and in the background</td>
 </tr>
 <tr>
 <td><code>map.root</code>, <code>map.player</code>, <code>map.control</code></td>
@@ -2576,7 +2585,7 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <tr>
 <td><code>map</code></td>
 <td><code>content.map("Arena", { model = "files/arena.glb" })</code></td>
-<td></td>
+<td><code>models = { "files/a.glb" }</code>: other big files that <code>build</code> or <code>started</code> use, read before the level changes. <code>sky_picture</code>, <code>hide</code>, <code>holes</code>, <code>nosolid</code>: see "The mood" and "Ripped levels" in the next chapter</td>
 </tr>
 <tr>
 <td><code>text</code></td>
@@ -3068,7 +3077,7 @@ Textures belong into <em>Base Color</em> of the material (Principled BSDF) and a
 </tr>
 <tr>
 <td><code>LIGHT</code> or <code>LIGHT #FF8040</code></td>
-<td>a light; its scale is how far it reaches</td>
+<td>a light; its scale is how far it reaches. <code>Light_Lamp</code> or <code>LightFixture</code> are ordinary objects (from 1.0.34)</td>
 </tr>
 <tr>
 <td><code>NOSOLID</code> ...</td>
@@ -3113,6 +3122,18 @@ You may leave a test on while you work: export over the old file, and a moment l
 </code></pre>
 <p><code>light</code> is how bright the shadows are. <code>fog</code> is the colour, where it begins and where nothing is visible any more. <code>"fog": false</code> and <code>"sun": false</code> switch
 them off, for caves. The music lies in the same folder. <code>spawn</code> is for maps without a <code>SPAWN</code> object.</p>
+<p><strong>A picture as the sky</strong> (from 1.0.34): <code>"sky_picture": "clouds.jpg"</code>, a .jpg or .png in the same folder, twice as wide as high, the horizon in the middle
+(a 360 degree panorama). <code>sky</code> stays the colour for whoever has an older version. Fog doesn't cover the picture, so give the fog the colour of the horizon.</p>
+<p><strong>Ripped levels</strong> (from 1.0.34) often bring things nobody should see. These lists take names from the file as Blender shows them, <code>*</code> stands for anything:</p>
+<pre><code>{
+  "hide":    ["SkyDome*", "Waterfall_*"],
+  "holes":   ["Leaves_*", "Decal_*"],
+  "nosolid": ["Clouds_*"]
+}
+</code></pre>
+<p><code>hide</code> are objects that stay out, with everything below them. <code>holes</code> are materials whose see-through parts should be cut out: leaves, signs, painted clouds
+that otherwise look like solid cards. <code>nosolid</code> are objects you can walk through. Blender's importer for Unreal levels also leaves one extra copy of everything
+in the middle of the map (first in every group called <code>...-GRP</code>): those stay out by themselves.</p>
 <p><strong>What things are made of</strong> (from 2.17.0). Metallic, roughness, normal map, emission and transmission of Blender's Principled BSDF come along in the
 <code>.glb</code> by themselves. Or say it in <code>arena.json</code>, by a word in the name of the material:</p>
 <pre><code>{
@@ -3194,6 +3215,11 @@ talk(&quot;CLIVE&quot;, { level = &quot;HUB_01&quot;, text = &quot;Where to?&quo
 </code></pre>
 <p>The first thing is a part of the name the game has for them. <code>level</code> leaves the others alone, <code>name</code> writes another name over the window.
 It ends with the script.</p>
+<p>Somebody of your own, a model or only a voice, talks in the same window (since 1.0.31):</p>
+<pre><code class="language-lua">dialogue{ name = &quot;Old Tom&quot;, text = &quot;The well is deep.&quot;, choices = { &quot;How deep?&quot;, &quot;Farewell&quot; }, voice = &quot;sounds/tom.ogg&quot;,
+  answer = function(n) if n == 1 then server.send(&quot;deeper&quot;) end end }
+</code></pre>
+<p>It answers <code>true</code> when it's on the screen, and <code>false</code> when there's no window to be had, because a menu is open for example. The last answer closes the window. After another one it stays open for two seconds: say the next thing by then. <code>dialogue(false)</code> closes it. <code>voice</code> is heard a syllable at a time while the letters come.</p>
 <h2 id="voice-chat">Voice chat</h2>
 <p>Everybody on a server can talk. F10 &gt; Settings &gt; Voice chat, also in the main menu, has the microphone, the key (B at first) and how it works: hold the key, press it
 on and off, or always open. The symbol next to a name, over the head and on the scoreboard: a microphone with waves is speaking, one without can

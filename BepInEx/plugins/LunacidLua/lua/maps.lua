@@ -16,14 +16,53 @@ local donors = {}
 function maps.current() return current and current.name or nil end
 
 --[[ Options: base = "PITT_A1" (the borrowed level), spawn, yaw, sky (color), fog = { color, start, stop } or false,
-     light (ambient color), music (sound file or clip), borrow = { "SEWER_A1" }, build(map), started(map), update(map, dt) ]]
+     light (ambient color), music (sound file or clip), borrow = { "SEWER_A1" }, build(map), started(map), update(map, dt),
+     sky_picture = "sky.jpg" (all around, twice as wide as high),
+     models = { "level.glb" } (big files that build uses: they're read in small steps before the level changes, so nothing stands still) ]]
 function maps.add(name, def)
   if maps.all[name] then error("there is a map called " .. name .. " already", 2) end
   local m = core.current()
   local x = copy(def) x.name = name x.mod = m x.base = def.base or "PITT_A1" x.spawn = def.spawn or vec(0, 1, 0)
+  if x.models then
+    local function at(f) return core.exists(f) and f or m and m.path(f) or f end
+    x.models = copy(x.models)
+    for i, f in ipairs(x.models) do x.models[i] = type(f) == "table" and { at(f[1]), shader = f.shader } or at(f) end
+  end
   maps.all[name] = x
   core.undo(function() maps.all[name] = nil end)
   return x
+end
+
+local coming                 -- the map whose files are being read right now: { x, far }
+--- The name of the map whose files are being read, and how far that is, 0 to 1. nil if there's none.
+function maps.loading() if coming then return coming.x.name, coming.far and coming.far() or 0 end end
+--- Stays where we are.
+function maps.stay() coming = nil end
+
+--- Reads what the map needs, then goes. Until then you stay in the level you're in.
+local function first_read(x, go)
+  local c = { x = x }
+  coming = c
+  c.far = assets.prepare(x.models or {}, function()
+    if coming ~= c then return end
+    coming = nil
+    if maps.all[x.name] == x then go() end
+  end)
+end
+
+--- The sky as a picture: a ball around you that's drawn before everything else. This shader knows no fog, shows both sides and leaves the depth alone.
+local function dome(map, picture)
+  local go = GameObject.CreatePrimitive("Sphere")
+  go.name = "Sky"
+  Object.DestroyImmediate(go:GetComponent(Collider))
+  go.transform.localScale = Vector3.one * 2160
+  local m, r = Material(Shader.Find("Sprites/Default")), go:GetComponent(Renderer)
+  m.mainTexture = picture m.renderQueue = 1000
+  r.sharedMaterial = m r.shadowCastingMode = "Off" r.receiveShadows = false
+  go.transform:SetParent(map.root.transform, true)
+  local function follow() if alive(map.player) then go.transform.position = map.player.transform.position end end
+  follow()
+  core.component(go, { LateUpdate = follow })
 end
 
 --- Goes there. Also works for the game's own levels.
@@ -32,23 +71,24 @@ function maps.go(name, at, yaw)
   if not x then return game.go(name, at, yaw) end
   local d = game.data()
   if not d then return false end
-  pending = x
-  game.go(x.base, at or x.spawn, yaw or x.yaw or 0)
+  first_read(x, function() if game.data() then pending = x game.go(x.base, at or x.spawn, yaw or x.yaw or 0) end end)
   return true
 end
 
 --- For whoever has put the character into Hold_Data already: opens a map or a level, nothing else.
 function maps.load(name)
   local x = maps.all[name]
-  if x then pending = x end
-  SceneManager.LoadScene(x and x.base or name)
+  if not x then SceneManager.LoadScene(name) return end
+  first_read(x, function() pending = x SceneManager.LoadScene(x.base) end)
 end
 
 -- a map's name works wherever the game takes the name of a level
 for _, f in ipairs{ "LoadScene", "LoadSceneAsync" } do
   hook.before(SceneManager, f, { "String" }, function(_, call)
     local x = maps.all[call[1]]
-    if x then pending = x call[1] = x.base end
+    if not x then return end
+    if f == "LoadScene" and x.models then maps.load(x.name) return false end
+    pending = x call[1] = x.base
   end)
 end
 
@@ -162,11 +202,16 @@ function Map:model(what, at, o)
   local go = Object.Instantiate(type(what) == "string" and assets.model(what, o.shader) or what, at or Vector3.zero, Quaternion.Euler(o.rotation or Vector3.zero))
   if o.scale then go.transform.localScale = go.transform.localScale * o.scale end
   if o.solid ~= false then
-    for _, f in ipairs(components(go, MeshFilter)) do
-      if not f:GetComponent(Collider) and f.sharedMesh then f.gameObject:AddComponent(MeshCollider).sharedMesh = f.sharedMesh end
-    end
+    core.solid(go)
   end
   return finish(self, go, o)
+end
+
+--- Light and fog, any time: map:air{ light = "#5050A0", fog = { "#101030", 20, 300 } }
+function Map:air(o)
+  if maps.map ~= self then return end
+  if o.light then RenderSettings.ambientLight = o.light end
+  if o.fog then RenderSettings.fogColor = o.fog[1] RenderSettings.fogStartDistance = o.fog[2] RenderSettings.fogEndDistance = o.fog[3] end
 end
 
 --- Copies something into the map: a prefab, a game path ("ENEMIES/..."), or the name of something borrowed.
@@ -188,9 +233,22 @@ function Map:put(what, at, o)
   go.transform.position = at or Vector3.zero
   go.transform.rotation = Quaternion.Euler(0, o.yaw or 0, 0)
   if o.scale then go.transform.localScale = go.transform.localScale * o.scale end
-  go:SetActive(true)
+  -- somebody who walks gets up once it's known where
+  if go:GetComponentInChildren(NavMeshAgent, true) and not (self.walked and core.nav_need(go)) then self.asleep = self.asleep or {} go:SetActive(false) table.insert(self.asleep, go) else go:SetActive(true) end
   go.transform:SetParent(self.root.transform, true)
   return go
+end
+local function wake(map)
+  local l = map.asleep or {}
+  map.asleep = nil
+  for _, go in ipairs(l) do
+    if alive(go) then if core.nav_need(go) then go:SetActive(true) else map.asleep = map.asleep or {} table.insert(map.asleep, go) end end
+  end
+end
+events.on("navigation", function() if maps.map then wake(maps.map) end end)
+-- the game's own way of making somebody, for a map so big that it's only worked out for those who are there
+for class, f in pairs{ AI_simple = "Start", AI_companion = "Start", WalkAI = "Start", Basic_AI = "OnEnable", Advanced_AI = "OnEnable" } do
+  hook.after(class, f, function(self) if maps.map then core.nav_need(self.gameObject) end end)
 end
 
 function Map:light(at, o)
@@ -236,8 +294,14 @@ local usable = {}
 function Map:use(go, text, f) usable[#usable + 1] = { go = go, text = text, f = f, map = self } return go end
 function Map:drop(kind, name, at) return content.drop(kind, name, at) end
 
---- Works out where enemies can walk. Happens by itself after build; call it again when you change the map later.
-function Map:navigation() return core.nav{ root = self.root, clear = true } end
+--- Works out where enemies can walk. Happens by itself after build; call it again when you change the map later. On a big map it only
+--- happens once somebody is there who walks, and next to the game, so they may stand still for a while first.
+function Map:navigation()
+  local ok = core.nav{ root = self.root, clear = true }
+  self.walked = true
+  wake(self)
+  return ok
+end
 
 local function aimed()
   if #usable == 0 or not game.playing() then return nil end
@@ -248,6 +312,10 @@ end
 events.on("sceneLoaded", function(_, _, additive) if not additive then usable = {} end end, -2000)
 hook.before("Player_Control_scr", "OnActivate", function() local u = aimed() if u then u.f(u.map, u.go) return false end end)
 ui.hud(function(g, w, h) local u = aimed() if u and u.text then g:write(w / 2 - 200, h * 0.62, 400, 30, u.text, { align = "center", size = 18 }) end end)
+ui.hud(function(g, w, h)
+  local name, far = maps.loading()
+  if name then g:write(w / 2 - 200, h * 0.8, 400, 30, "Loading " .. name .. " " .. math.floor(far * 100) .. " %", { align = "center", size = 18 }) end
+end)
 
 -- ---------------------------------------------------------------- doors from the game's levels into maps
 
@@ -285,10 +353,12 @@ local function open(x)
   end
   for _, c in ipairs(components(map.player, Camera)) do
     c.useOcclusionCulling = false                      -- worked out for the borrowed level, wrong for this one
-    if c.farClipPlane < 600 then c.farClipPlane = 600 end               -- the borrowed level may be a small one
+    local far = x.sky_picture and 1200 or 600
+    if c.farClipPlane < far then c.farClipPlane = far end               -- the borrowed level may be a small one
     if x.sky and c.clearFlags ~= CameraClearFlags.Nothing and c.clearFlags ~= CameraClearFlags.Depth then c.clearFlags = "SolidColor" c.backgroundColor = x.sky end
   end
   maps.map = map
+  if x.sky_picture then local ok, e = pcall(function() dome(map, type(x.sky_picture) == "string" and assets.texture(x.sky_picture) or x.sky_picture) end) if not ok then print("no sky: " .. tostring(e)) end end
   if x.build then x.build(map) end
   map:navigation()
   if x.music then
@@ -301,6 +371,19 @@ local function open(x)
   print("Welcome to " .. x.name)
 end
 
+-- Big models stay in memory only as long as their map is of use.
+local held = {}
+local function tidy(x)
+  for i = #held, 1, -1 do
+    local h = held[i]
+    if h ~= x and (maps.all[h.name] ~= h or x and h.heavy) then
+      table.remove(held, i)
+      for _, f in ipairs(h.models) do if not x or type(f) == "table" or not contains(x.models or {}, f) then assets.drop(f) end end
+    end
+  end
+  if x and x.models and not contains(held, x) then held[#held + 1] = x end
+end
+
 local onway             -- the map still waiting for things from other levels
 local function run(x, f, ...)
   local ok, e = pcall(f, ...)
@@ -309,8 +392,10 @@ end
 
 events.on("sceneLoaded", function(scene, name, additive)
   if additive then return end
-  current = nil maps.map = nil
+  current = nil maps.map = nil coming = nil
+  core.nav_forget()
   local x = onway or pending
+  tidy(x)
   if not x then
     for _, d in ipairs(gates) do
       if d.level == name then
