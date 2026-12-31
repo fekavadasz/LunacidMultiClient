@@ -709,19 +709,19 @@ events.on("together.message", function(channel, sender, value) ... end)
 </table>
 <p>Events: <code>together.session</code> (joined or left) <code>together.playing</code> (in the level) <code>together.shared</code> <code>together.message</code> <code>together.respawned</code> <code>together.hit</code></p>
 <h2 id="your-own-server">Your own server</h2>
-<p><code>LunacidServer</code> is a program of its own. It doesn't need the game, a graphics card or Steam, only Windows 10 or 11.</p>
+<p><code>LunacidServer</code> is a program of its own. It doesn't need the game, a graphics card or Steam, only Windows 10 or 11, or a 64-bit Linux.</p>
 <p><strong>From the game:</strong> main menu &gt; <em>Host a server</em>, pick one of three, <em>Start and join</em>. You're its first admin.</p>
 <ul>
 <li><em>Share a save</em>: friends come into the world of one of your saves, where you saved it, each with a character of their own. The save is copied to <code>BepInEx/hosting/save copies</code> first and only changes with <em>Save into this slot</em>.</li>
 <li><em>Temporary server</em>: nothing people do there is kept, only the settings on the page.</li>
-<li><em>Saved servers</em>: every folder beside LUNACID.exe with a <code>server.json</code> in it. <em>Save a basic server</em> makes a new one, with the admin menu and the script <code>welcome</code> to start from.</li>
+<li><em>Saved servers</em>: every folder beside LUNACID.exe with a <code>server.json</code> in it. <em>Save a basic server</em> makes a new one, with the admin menu and the script <code>welcome</code> to start from, and the newest server program. <em>Get the Linux server</em> (1.0.30) downloads the program for Linux into the folder you picked.</li>
 </ul>
 <p>The program for all of them is in <code>BepInEx/server-program</code> and comes with the client. A saved folder has its own copy for <code>start-server.cmd</code>: <code>start-server.cmd</code> takes a newer one from there by itself, as long as the folder is beside LUNACID.exe. A folder saved before 1.0.10 needs the new <code>start-server.cmd</code> from there once, and on another PC you copy the program over by hand.</p>
 <p><strong>On a server PC:</strong> copy the server's folder (a saved one, or <code>LunacidServer</code>) there and start <code>start-server.cmd</code> (or <code>LunacidServer.exe</code> in cmd). Forward
 the UDP port (27777) in the router. Type <code>serial</code> in your F8 console, click it to copy, and in the server's window: <code>admin add YOUR-SERIAL</code>. From then on you can do everything
 from inside the game with <strong>F5</strong> (the script <code>admin</code>).</p>
 <pre><code>LunacidServer.exe --port 27778 --name "Second server" --dir D:\\servers\\two      several on one PC
-sh start-server.sh                                                              on Linux, with the Linux program LunacidServer beside it
+sh start-server.sh                                                              on Linux, with the Linux program LunacidServer beside it ("Get the Linux server" in the menu puts it there)
 dotnet publish standalone -c Release -f net8.0 -r linux-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true      makes that program, from the source in LunacidLua
 </code></pre>
 <p>Files next to it: <code>server.json</code> (settings, with comments), <code>scripts/</code>, <code>data/</code> (admins, bans, keys, characters, what scripts
@@ -2090,7 +2090,7 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <tr>
 <td><code>get</code></td>
 <td><code>server.get("progress").pay(p, 25)</code></td>
-<td>what another script's server.lua returned</td>
+<td>what another script's server.lua returned. Its functions send as that script, so the messages reach its own client part (1.0.30)</td>
 </tr>
 <tr>
 <td><code>scripts</code>, <code>switch</code></td>

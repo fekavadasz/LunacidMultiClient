@@ -400,13 +400,13 @@ Events: `together.session` (joined or left) `together.playing` (in the level) `t
 
 ## Your own server
 
-`LunacidServer` is a program of its own. It doesn't need the game, a graphics card or Steam, only Windows 10 or 11.
+`LunacidServer` is a program of its own. It doesn't need the game, a graphics card or Steam, only Windows 10 or 11, or a 64-bit Linux.
 
 **From the game:** main menu > *Host a server*, pick one of three, *Start and join*. You're its first admin.
 
 - *Share a save*: friends come into the world of one of your saves, where you saved it, each with a character of their own. The save is copied to `BepInEx/hosting/save copies` first and only changes with *Save into this slot*.
 - *Temporary server*: nothing people do there is kept, only the settings on the page.
-- *Saved servers*: every folder beside LUNACID.exe with a `server.json` in it. *Save a basic server* makes a new one, with the admin menu and the script `welcome` to start from.
+- *Saved servers*: every folder beside LUNACID.exe with a `server.json` in it. *Save a basic server* makes a new one, with the admin menu and the script `welcome` to start from, and the newest server program. *Get the Linux server* (1.0.30) downloads the program for Linux into the folder you picked.
 
 The program for all of them is in `BepInEx/server-program` and comes with the client. A saved folder has its own copy for `start-server.cmd`: `start-server.cmd` takes a newer one from there by itself, as long as the folder is beside LUNACID.exe. A folder saved before 1.0.10 needs the new `start-server.cmd` from there once, and on another PC you copy the program over by hand.
 
@@ -415,7 +415,7 @@ the UDP port (27777) in the router. Type `serial` in your F8 console, click it t
 from inside the game with **F5** (the script `admin`).
 
     LunacidServer.exe --port 27778 --name "Second server" --dir D:\\servers\\two      several on one PC
-    sh start-server.sh                                                              on Linux, with the Linux program LunacidServer beside it
+    sh start-server.sh                                                              on Linux, with the Linux program LunacidServer beside it ("Get the Linux server" in the menu puts it there)
     dotnet publish standalone -c Release -f net8.0 -r linux-x64 --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true      makes that program, from the source in LunacidLua
 
 Files next to it: `server.json` (settings, with comments), `scripts/`, `data/` (admins, bans, keys, characters, what scripts
@@ -1594,7 +1594,7 @@ fight{
 | `settings`, `set` | `server.set("players", 16)` | everything an admin can change, and changing it for good |
 | `share` | `server.share("me.weather", "rain")` | for mods the players have, `together.shared("me.weather")` there |
 | `start`, `stop`, `running` | `if not server.running("pvp") then server.start("pvp") end` | other scripts |
-| `get` | `server.get("progress").pay(p, 25)` | what another script's server.lua returned |
+| `get` | `server.get("progress").pay(p, 25)` | what another script's server.lua returned. Its functions send as that script, so the messages reach its own client part (1.0.30) |
 | `scripts`, `switch` | `server.switch("music", false)` | all scripts, and switching one so that it's remembered |
 | `admins`, `bans`, `unban` | `for _, b in ipairs(server.bans()) do print(b.name) server.unban(b.id) end` | |
 | `read`, `write` | `server.write("log.txt", text)` | a file in the script's own folder |

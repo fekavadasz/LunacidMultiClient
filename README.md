@@ -109,7 +109,7 @@ Open **Host a server** in the main menu. There are three ways:
 |---|---|
 | **Share a save** | Friends come into the world of one of your saves, at the place where you saved it, each with a character of their own. A copy of the save is kept first. |
 | **Temporary server** | For one evening. What people did there is gone afterwards, the settings on the page stay. |
-| **Saved servers** | A folder beside `LUNACID.exe` with its own settings, scripts and players. **Save a basic server** makes a new one. |
+| **Saved servers** | A folder beside `LUNACID.exe` with its own settings, scripts and players. **Save a basic server** makes a new one with the newest server program. |
 
 Set the name, password and number of players (without a name it's called after you, like "Ann's server"), click **Start and join**, and send your friends the code from **How people join**.
 
@@ -147,6 +147,8 @@ admin add YOUR-SERIAL
 After that, **F5** in the game opens the admin menu. `help` in the server's window lists every command, `restart` closes the server and opens it again. You type in the line at the bottom that starts with `>`.
 
 Servers started from the game always use the newest server program. `start-server.cmd` takes it from `BepInEx/server-program` by itself while the server's folder is beside `LUNACID.exe`. A server saved before 1.0.10 needs the new `start-server.cmd` from there once. On another PC, copy the `.exe`, `.dll` and `.config` files over after a client update.
+
+**On Linux** (64-bit PC, since 1.0.30): pick the server under **Host a server > Saved servers** and click **Get the Linux server**. It downloads the program (28 MB) from this repository into the server's folder. Copy that folder to the Linux PC and run `sh start-server.sh` in it. .NET doesn't have to be installed. It was tried on Ubuntu. After a client update, click the button again and copy the file `LunacidServer` over.
 
 ### `server.json`
 
