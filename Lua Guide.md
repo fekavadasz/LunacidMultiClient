@@ -239,6 +239,7 @@ File names count from your mod's folder. They're loaded once and kept.
 | `assets.sprite("a.png")` | For icons |
 | `assets.sound("a.ogg")` | WAV, OGG, MP3. `assets.play("a.ogg", position, volume)` |
 | `assets.model("a.glb")` | GLB or OBJ from Blender. Copy it with `Object.Instantiate` |
+| `assets.prepare({ "level.glb" }, function() ... end)` | Reads big GLB files in small steps, so the game doesn't stand still. `assets.model` has them at once afterwards |
 | `assets.bundle("things")` | A Unity asset bundle, made with **Unity 2020.3**. Animations and new shaders come this way |
 | `assets.paint(64, 64, function(x, y) return r, g, b, a end)` | A picture from code |
 | `assets.replace_texture("name", "mine.png")` | Everywhere in the game. Also `replace_sound`, `replace_sprite`, `replace_mesh` |
@@ -256,6 +257,7 @@ maps.add("Old Cellar", {
   sky = "#0A0B16", light = "#3A3F52", fog = { "#0A0B16", 10, 60 },
   music = "cellar.ogg",
   borrow = { SEWER_A1 = { slime = "SLIME" } },   -- copies of things from other levels
+  models = { "cellar.glb" },              -- big files that build uses: read in small steps before the level changes
   build = function(map)
     map:model("cellar.glb", vec(0, 0, 0))        -- your level from Blender, solid by itself
     map:room(vec(20, 0, 0), vec(10, 4, 10), { texture = "bricks.png", tile = { 4, 2 }, doors = { west = true }, surface = "STONE" })
@@ -281,7 +283,7 @@ maps.gate{ level = "HUB_01", at = vec(3, 0, 5), to = "Old Cellar" }     -- a way
 | `map:zone(at, size, enter, leave)` | Calls `enter(map)` when the player walks in |
 | `map:use(object, "Open", f)` | Something to interact with |
 | `map:exit(at, size, level, spawn, yaw)`, `map:drop(kind, name, at)` | |
-| `map:navigation()` | Where enemies can walk. Happens by itself after `build` |
+| `map:navigation()` | Where enemies can walk. Happens by itself after `build`. On a very big map only once somebody is there who walks, and in the background |
 | `map.root`, `map.player`, `map.control` | |
 
 - One unit is one metre. The player is about two metres tall.
@@ -1698,7 +1700,7 @@ fight{
 | `weapon`, `ring`, `item`, `material` | `content.weapon("ICE FANG", { base = "RAPIER", damage = 18 })` | |
 | `edit` | `content.edit("weapon", "RAPIER", { damage = 40 })` | one of the game's own |
 | `character` | `content.character("Frog Knight", { model = "files/frog.glb" })` | |
-| `map` | `content.map("Arena", { model = "files/arena.glb" })` | |
+| `map` | `content.map("Arena", { model = "files/arena.glb" })` | `models = { "files/a.glb" }`: other big files that `build` or `started` use, read before the level changes |
 | `text` | `content.text("Lore/BOOK1", "Go away.")` | |
 | `names`, `portraits` | `for _, n in ipairs(content.names("weapon")) do print(n) end` | |
 

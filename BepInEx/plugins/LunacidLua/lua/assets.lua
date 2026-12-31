@@ -48,6 +48,32 @@ function assets.model(name, shader)
   end)
 end
 
+--- Reads .glb files ahead over many frames, so the picture doesn't stand still: assets.prepare({ "level.glb", { "sky.glb", shader = "Unlit/Texture" } }, done). Once done is
+--- called, assets.model has them at once, or says what's wrong. Returns a function that says how far it is, 0 to 1.
+function assets.prepare(list, done)
+  local files, at, far = {}, 0, nil
+  for i, x in ipairs(list) do files[i] = type(x) == "table" and { file(x[1]), x.shader } or { file(x) } end
+  local function next_one()
+    at = at + 1
+    local f, shader = files[at] and files[at][1], files[at] and files[at][2]
+    if not f then far = nil done() return end
+    local k = "m" .. (shader or "") .. f
+    if alive(cache[k]) or broken[k] or not f:lower():match("%.glb$") then return next_one() end
+    far = core.glb_soon(f, shader, function(model, wrong)
+      if model then cache[k] = model else broken[k] = tostring(wrong) end
+      next_one()
+    end)
+  end
+  next_one()
+  return function() return clamp((at - 1 + (far and far() or 0)) / math.max(1, #files), 0, 1) end
+end
+
+--- Nobody needs this model any more: its pictures and meshes go as well. Whatever still shows it turns blank.
+function assets.drop(name)
+  local k = type(name) == "table" and "m" .. (name.shader or "") .. name[1] or "m" .. name
+  if cache[k] then core.glb_drop(cache[k]) cache[k] = nil end
+end
+
 --- Head and shoulders of a model as a picture, for a character nobody made a portrait of.
 function assets.portrait(name, turn) return cached("p", name, function() return core.portrait(assets.model(name), turn or 0) or error("nothing to see in " .. name, 0) end) end
 

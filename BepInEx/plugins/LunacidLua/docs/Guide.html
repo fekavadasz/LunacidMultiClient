@@ -434,6 +434,10 @@ data.visits = data.visits + 1
 <td>GLB or OBJ from Blender. Copy it with <code>Object.Instantiate</code></td>
 </tr>
 <tr>
+<td><code>assets.prepare({ "level.glb" }, function() ... end)</code></td>
+<td>Reads big GLB files in small steps, so the game doesn't stand still. <code>assets.model</code> has them at once afterwards</td>
+</tr>
+<tr>
 <td><code>assets.bundle("things")</code></td>
 <td>A Unity asset bundle, made with <strong>Unity 2020.3</strong>. Animations and new shaders come this way</td>
 </tr>
@@ -456,6 +460,7 @@ data.visits = data.visits + 1
   sky = &quot;#0A0B16&quot;, light = &quot;#3A3F52&quot;, fog = { &quot;#0A0B16&quot;, 10, 60 },
   music = &quot;cellar.ogg&quot;,
   borrow = { SEWER_A1 = { slime = &quot;SLIME&quot; } },   <span style="color:#8a86a3">-- copies of things from other levels</span>
+  models = { &quot;cellar.glb&quot; },              <span style="color:#8a86a3">-- big files that build uses: read in small steps before the level changes</span>
   build = function(map)
     map:model(&quot;cellar.glb&quot;, vec(0, 0, 0))        <span style="color:#8a86a3">-- your level from Blender, solid by itself</span>
     map:room(vec(20, 0, 0), vec(10, 4, 10), { texture = &quot;bricks.png&quot;, tile = { 4, 2 }, doors = { west = true }, surface = &quot;STONE&quot; })
@@ -514,7 +519,7 @@ maps.gate{ level = &quot;HUB_01&quot;, at = vec(3, 0, 5), to = &quot;Old Cellar&
 </tr>
 <tr>
 <td><code>map:navigation()</code></td>
-<td>Where enemies can walk. Happens by itself after <code>build</code></td>
+<td>Where enemies can walk. Happens by itself after <code>build</code>. On a very big map only once somebody is there who walks, and in the background</td>
 </tr>
 <tr>
 <td><code>map.root</code>, <code>map.player</code>, <code>map.control</code></td>
@@ -2580,7 +2585,7 @@ server.on_call(&quot;Door_scr.ACT&quot;, function(p, info) server.log(p.name .. 
 <tr>
 <td><code>map</code></td>
 <td><code>content.map("Arena", { model = "files/arena.glb" })</code></td>
-<td></td>
+<td><code>models = { "files/a.glb" }</code>: other big files that <code>build</code> or <code>started</code> use, read before the level changes</td>
 </tr>
 <tr>
 <td><code>text</code></td>
