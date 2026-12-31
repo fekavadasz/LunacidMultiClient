@@ -497,6 +497,10 @@ maps.gate{ level = &quot;HUB_01&quot;, at = vec(3, 0, 5), to = &quot;Old Cellar&
 <td></td>
 </tr>
 <tr>
+<td><code>map:air{ light = "#5050A0", fog = { "#101030", 20, 300 } }</code></td>
+<td>Other light and fog, any time. Fog: colour, where it begins, where nothing is left</td>
+</tr>
+<tr>
 <td><code>map:zone(at, size, enter, leave)</code></td>
 <td>Calls <code>enter(map)</code> when the player walks in</td>
 </tr>
@@ -3194,6 +3198,11 @@ talk(&quot;CLIVE&quot;, { level = &quot;HUB_01&quot;, text = &quot;Where to?&quo
 </code></pre>
 <p>The first thing is a part of the name the game has for them. <code>level</code> leaves the others alone, <code>name</code> writes another name over the window.
 It ends with the script.</p>
+<p>Somebody of your own, a model or only a voice, talks in the same window (since 1.0.31):</p>
+<pre><code class="language-lua">dialogue{ name = &quot;Old Tom&quot;, text = &quot;The well is deep.&quot;, choices = { &quot;How deep?&quot;, &quot;Farewell&quot; }, voice = &quot;sounds/tom.ogg&quot;,
+  answer = function(n) if n == 1 then server.send(&quot;deeper&quot;) end end }
+</code></pre>
+<p>It answers <code>true</code> when it's on the screen, and <code>false</code> when there's no window to be had, because a menu is open for example. The last answer closes the window. After another one it stays open for two seconds: say the next thing by then. <code>dialogue(false)</code> closes it. <code>voice</code> is heard a syllable at a time while the letters come.</p>
 <h2 id="voice-chat">Voice chat</h2>
 <p>Everybody on a server can talk. F10 &gt; Settings &gt; Voice chat, also in the main menu, has the microphone, the key (B at first) and how it works: hold the key, press it
 on and off, or always open. The symbol next to a name, over the head and on the scoreboard: a microphone with waves is speaking, one without can

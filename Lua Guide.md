@@ -277,6 +277,7 @@ maps.gate{ level = "HUB_01", at = vec(3, 0, 5), to = "Old Cellar" }     -- a way
 | `map:model(file or prefab, at, { scale, rotation, solid, surface })` | |
 | `map:put(what, at, { yaw, scale })` | A borrowed thing, a prefab, or a path of the game |
 | `map:light(at, look)`, `map:sun(rotation, look)` | |
+| `map:air{ light = "#5050A0", fog = { "#101030", 20, 300 } }` | Other light and fog, any time. Fog: colour, where it begins, where nothing is left |
 | `map:zone(at, size, enter, leave)` | Calls `enter(map)` when the player walks in |
 | `map:use(object, "Open", f)` | Something to interact with |
 | `map:exit(at, size, level, spawn, yaw)`, `map:drop(kind, name, at)` | |
@@ -2085,6 +2086,15 @@ talk("CLIVE", { level = "HUB_01", text = "Where to?", choices = { "Bind", "Haven
 
 The first thing is a part of the name the game has for them. `level` leaves the others alone, `name` writes another name over the window.
 It ends with the script.
+
+Somebody of your own, a model or only a voice, talks in the same window (since 1.0.31):
+
+```lua
+dialogue{ name = "Old Tom", text = "The well is deep.", choices = { "How deep?", "Farewell" }, voice = "sounds/tom.ogg",
+  answer = function(n) if n == 1 then server.send("deeper") end end }
+```
+
+It answers `true` when it's on the screen, and `false` when there's no window to be had, because a menu is open for example. The last answer closes the window. After another one it stays open for two seconds: say the next thing by then. `dialogue(false)` closes it. `voice` is heard a syllable at a time while the letters come.
 
 ## Voice chat
 

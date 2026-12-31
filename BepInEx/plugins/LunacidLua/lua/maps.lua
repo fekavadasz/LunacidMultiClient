@@ -169,6 +169,13 @@ function Map:model(what, at, o)
   return finish(self, go, o)
 end
 
+--- Light and fog, any time: map:air{ light = "#5050A0", fog = { "#101030", 20, 300 } }
+function Map:air(o)
+  if maps.map ~= self then return end
+  if o.light then RenderSettings.ambientLight = o.light end
+  if o.fog then RenderSettings.fogColor = o.fog[1] RenderSettings.fogStartDistance = o.fog[2] RenderSettings.fogEndDistance = o.fog[3] end
+end
+
 --- Copies something into the map: a prefab, a game path ("ENEMIES/..."), or the name of something borrowed.
 function Map:put(what, at, o)
   o = o or {}
